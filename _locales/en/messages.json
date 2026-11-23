@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "CCbd Desk Pet",
+    "description": "Extension name"
+  },
+  "extDesc": {
+    "message": "A cute desktop companion pet for social and video sites that speaks your mind while you browse, post, and like — with custom characters and scenes.",
+    "description": "Extension description"
+  },
+  "actionTitle": {
+    "message": "CCbd Desk Pet · Quick Toggle",
+    "description": "Browser action tooltip"
+  }
+}

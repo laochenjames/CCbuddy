@@ -175,10 +175,11 @@
   let chabitEl = null, chabitImg = null, chabitEyeImg = null, chabitState = '', chabitBlinkTimer = null, sleepySince = 0;
   const chabitUrl = (name) => {
     try {
-      const look = ['chabit', 'deepseek', 'grok'].includes(activeChar()?.look) ? activeChar().look : 'chabit';
+      const look = ['chabit', 'deepseek', 'grok', 'baozou1', 'baozou2'].includes(activeChar()?.look) ? activeChar().look : 'chabit';
       return chrome.runtime.getURL('sprites/' + look + '/' + name + '.webp');
     } catch (e) { return ''; }
   };
+  const isFullEyeLook = () => ['baozou1', 'baozou2'].includes(activeChar()?.look);
   function chabitFatigue() {
     const h = new Date().getHours();
     if (h < 5) return 'tired'; // 深夜
@@ -186,7 +187,12 @@
     return 'normal';
   }
   function chabitSetEyes(kind) {
-    if (chabitEyeImg && chabitState === 'working') chabitEyeImg.src = chabitUrl('eye_' + kind);
+    if (chabitState !== 'working') return;
+    if (isFullEyeLook()) {
+      if (chabitImg) chabitImg.src = chabitUrl(kind === 'half' ? 'working' : 'working_' + kind);
+    } else if (chabitEyeImg) {
+      chabitEyeImg.src = chabitUrl('eye_' + kind);
+    }
   }
   function chabitScheduleBlink() {
     clearTimeout(chabitBlinkTimer);
@@ -214,8 +220,11 @@
     chabitEl.appendChild(chabitImg);
     chabitEl.appendChild(chabitEyeImg);
     body.appendChild(chabitEl);
-    // 预加载 9 张图，避免第一次换姿态、第一次眨眼时因为图片还没解码而闪一下空白
-    ['working', 'daydreaming', 'sleeping', 'stretching', 'drinking', 'eye_normal', 'eye_half', 'eye_tired', 'eye_closed'].forEach((n) => { const im = new Image(); im.src = chabitUrl(n); });
+    // 预加载状态与眨眼图，避免第一次换姿态、第一次眨眼时闪空白
+    const preloadList = isFullEyeLook()
+      ? ['working', 'working_normal', 'working_tired', 'working_closed', 'daydreaming', 'sleeping', 'stretching', 'drinking']
+      : ['working', 'daydreaming', 'sleeping', 'stretching', 'drinking', 'eye_normal', 'eye_half', 'eye_tired', 'eye_closed'];
+    preloadList.forEach((n) => { const im = new Image(); im.src = chabitUrl(n); });
     chabitState = '';
     chabitScheduleBlink();
   }
@@ -231,9 +240,15 @@
     body.classList.add('xpet-has-sprite');
     if (st !== chabitState) {
       chabitState = st;
-      chabitImg.src = chabitUrl(st);
-      chabitEyeImg.style.display = st === 'working' ? 'block' : 'none'; // 其他姿态自带表情
-      if (st === 'working') chabitEyeImg.src = chabitUrl('eye_' + chabitFatigue());
+      if (isFullEyeLook()) {
+        chabitEyeImg.style.display = 'none';
+        if (st === 'working') chabitSetEyes(chabitFatigue());
+        else chabitImg.src = chabitUrl(st);
+      } else {
+        chabitImg.src = chabitUrl(st);
+        chabitEyeImg.style.display = st === 'working' ? 'block' : 'none'; // 其他姿态自带表情
+        if (st === 'working') chabitEyeImg.src = chabitUrl('eye_' + chabitFatigue());
+      }
     }
   }
   // 发呆转睡着需要时间推进：每 20 秒复查一次；页面隐藏时不跑
@@ -337,7 +352,7 @@
     body.appendChild(spriteEl);
     spriteState = null;
     stopChabit();
-    if (!c.img && ['chabit', 'deepseek', 'grok'].includes(c.look)) buildChabit();
+    if (!c.img && ['chabit', 'deepseek', 'grok', 'baozou1', 'baozou2'].includes(c.look)) buildChabit();
     applySize();
     updatePose(lastPoseActive);
     renderGear();
@@ -555,6 +570,7 @@
   async function reloadSettings() {
     try {
       settings = await XPET.loadSettings();
+      if (typeof CCBD_I18N !== 'undefined') CCBD_I18N.setLang(settings.lang);
       settingsLoaded = true;
       applySettings();
       // 旧版（0.9.1 之前）的收藏/想法数据已废弃，清掉
@@ -598,7 +614,7 @@
 
   // 取一句台词（带占位符替换）；没有台词返回空字符串
   function lineFor(type) {
-    const list = activeChar().phrases[type] || [];
+    const list = XPET.phraseListFor(activeChar(), type) || [];
     const lines = list.filter((s) => s && s.trim());
     if (!lines.length) return '';
     const raw = lines[Math.floor(Math.random() * lines.length)];
@@ -788,47 +804,69 @@
     closeMenu();
     menu = document.createElement('div');
     menu.id = 'xpet-menu';
-    addItem(menu, '切换角色', null, 'xpet-menu-title');
+    const en = typeof CCBD_I18N !== 'undefined' && CCBD_I18N.isEn();
+    addItem(menu, en ? 'Switch Character' : '切换角色', null, 'xpet-menu-title');
     chars.forEach((c) => {
       addItem(menu, (c.id === activeId ? '✓ ' : '　') + c.name, () => {
         try { chrome.storage.local.set({ [XPET.KEYS.active]: c.id }); } catch (_) {}
       });
     });
-    addItem(menu, '切换形象', null, 'xpet-menu-title xpet-menu-sep');
+    addItem(menu, en ? 'Switch Look' : '切换形象', null, 'xpet-menu-title xpet-menu-sep');
     const curLook = activeChar()?.look || 'chabit';
-    [['chabit', '🧸 小桌宠'], ['deepseek', '🐋 DeepSeek'], ['grok', '🤖 Grok']].forEach(([lookId, label]) => {
-      addItem(menu, (curLook === lookId ? '✓ ' : '　') + label, () => {
-        const target = activeChar();
-        if (!target) return;
-        target.look = lookId;
-        try { chrome.storage.local.set({ [XPET.KEYS.chars]: chars }); } catch (_) {}
-      });
+    const setLook = (lookId) => {
+      const target = activeChar();
+      if (!target) return;
+      target.look = lookId;
+      try { chrome.storage.local.set({ [XPET.KEYS.chars]: chars }); } catch (_) {}
+    };
+    [['chabit', en ? '🧸 Chabit' : '🧸 小桌宠'], ['deepseek', '🐋 DeepSeek'], ['grok', '🤖 Grok']].forEach(([lookId, label]) => {
+      addItem(menu, (curLook === lookId ? '✓ ' : '　') + label, () => setLook(lookId));
     });
-    addItem(menu, '今日小结', openSummary, 'xpet-menu-sep');
-    addItem(menu, '今日统计', () => showChipFor(5000));
-    addItem(menu, (isQuietToday() ? '✓ ' : '') + '今天安静（只保留动画）', toggleQuietToday);
+    // 暴走漫画二级换装菜单
+    const isBaozou = curLook === 'baozou1' || curLook === 'baozou2';
+    const baozouParent = document.createElement('div');
+    baozouParent.className = 'xpet-menu-item xpet-has-sub';
+    baozouParent.innerHTML = `<span>${isBaozou ? '✓ ' : '　'}${en ? '🤪 Rage Comic' : '🤪 暴走漫画'}</span><span class="xpet-submenu-arrow">▶</span>`;
+    const baozouSub = document.createElement('div');
+    baozouSub.className = 'xpet-submenu';
+    [
+      ['baozou1', en ? 'Classic' : '经典原版'],
+      ['baozou2', en ? 'DeepSeek Cosplay' : '女仆大肥鱼'],
+    ].forEach(([lookId, skinLabel]) => {
+      addItem(baozouSub, (curLook === lookId ? '✓ ' : '　') + skinLabel, () => setLook(lookId));
+    });
+    baozouParent.appendChild(baozouSub);
+    menu.appendChild(baozouParent);
+    addItem(menu, en ? 'Today\'s Summary' : '今日小结', openSummary, 'xpet-menu-sep');
+    addItem(menu, en ? 'Today\'s Stats' : '今日统计', () => showChipFor(5000));
+    addItem(menu, (isQuietToday() ? '✓ ' : '') + (en ? 'Quiet Today (anim only)' : '今天安静（只保留动画）'), toggleQuietToday);
 
     // 背景场景二级扩展菜单（鼠标悬浮展开）
     const sc = (settings && settings.scene) || { mode: 'off', id: 'rain' };
-    const curLabel = sc.mode === 'off' ? '关闭' : sc.mode === 'time' ? '跟随时段' : (XPET.SCENES.find((s) => s.id === sc.id) || {}).label || '手选';
+    const matchedScene = XPET.SCENES.find((s) => s.id === sc.id);
+    const curLabel = sc.mode === 'off'
+      ? (en ? 'Off' : '关闭')
+      : sc.mode === 'time'
+        ? (en ? 'Time' : '跟随时段')
+        : (matchedScene ? XPET.sceneDisplayLabel(matchedScene) : (en ? 'Custom' : '手选'));
 
     const sceneMenuParent = document.createElement('div');
     sceneMenuParent.className = 'xpet-menu-item xpet-has-sub';
-    sceneMenuParent.innerHTML = `<span>背景场景 (${curLabel})</span><span class="xpet-submenu-arrow">▶</span>`;
+    sceneMenuParent.innerHTML = `<span>${en ? 'Scene' : '背景场景'} (${curLabel})</span><span class="xpet-submenu-arrow">▶</span>`;
 
     const subMenu = document.createElement('div');
     subMenu.className = 'xpet-submenu';
-    addItem(subMenu, (sc.mode === 'off' ? '✓ ' : '　') + '关闭（透明）', () => {
+    addItem(subMenu, (sc.mode === 'off' ? '✓ ' : '　') + (en ? 'Off (Transparent)' : '关闭（透明）'), () => {
       settings.scene = { ...sc, mode: 'off' };
       XPET.saveSettings(settings);
     });
-    addItem(subMenu, (sc.mode === 'time' ? '✓ ' : '　') + '跟随时段（自动）', () => {
+    addItem(subMenu, (sc.mode === 'time' ? '✓ ' : '　') + (en ? 'Follow Time (Auto)' : '跟随时段（自动）'), () => {
       settings.scene = { ...sc, mode: 'time' };
       XPET.saveSettings(settings);
     });
     XPET.SCENES.forEach((s) => {
       const active = sc.mode === 'manual' && sc.id === s.id;
-      addItem(subMenu, (active ? '✓ ' : '　') + s.label, () => {
+      addItem(subMenu, (active ? '✓ ' : '　') + XPET.sceneDisplayLabel(s), () => {
         settings.scene = { mode: 'manual', id: s.id };
         XPET.saveSettings(settings);
       });
@@ -1718,9 +1756,10 @@
     summaryEl = mk('div');
     summaryEl.id = 'xpet-summary';
 
+    const en = typeof CCBD_I18N !== 'undefined' && CCBD_I18N.isEn();
     // ① 头部：标题 + 今日在线总时长（整张卡片里最大的数字）
     const head = mk('div', 'xpet-sum-head');
-    head.appendChild(mk('div', 'xpet-sum-title', '今日小结'));
+    head.appendChild(mk('div', 'xpet-sum-title', en ? 'Today\'s Summary' : '今日小结'));
     head.appendChild(mk('div', 'xpet-sum-time', XPET.fmtDur(mins)));
     summaryEl.appendChild(head);
 
@@ -1728,7 +1767,10 @@
 
     // ③ 五项互动：数字在上、名称在下；为 0 的项变淡
     const grid = mk('div', 'xpet-sum-grid');
-    [['post', '发文'], ['like', '点赞'], ['bookmark', '收藏'], ['repost', '转发'], ['follow', '关注']].forEach(([k, label]) => {
+    const gridLabels = en
+      ? [['post', 'Posts'], ['like', 'Likes'], ['bookmark', 'Saved'], ['repost', 'Reposts'], ['follow', 'Follows']]
+      : [['post', '发文'], ['like', '点赞'], ['bookmark', '收藏'], ['repost', '转发'], ['follow', '关注']];
+    gridLabels.forEach(([k, label]) => {
       const n = counts[k] || 0;
       const cell = mk('div', 'xpet-sum-cell' + (n ? '' : ' zero'));
       cell.appendChild(mk('div', 'xpet-sum-num', String(n)));
@@ -1740,34 +1782,37 @@
     // ④ 分站明细：每站一块，第一行站名 + 时长，第二行互动数（没有就不显示这一行）
     const bs = counts.bySite || {};
     const blocks = [];
+    const shortLabels = en
+      ? [['post', 'Post'], ['like', 'Like'], ['bookmark', 'Save'], ['repost', 'Repost'], ['follow', 'Follow']]
+      : [['post', '发文'], ['like', '赞'], ['bookmark', '藏'], ['repost', '转'], ['follow', '关注']];
     XPET.SITES.forEach((siteMeta) => {
       const k = siteMeta.key;
       const s = bs[k];
       if (!(s && ((s.seconds && s.seconds >= 30) || s.post || s.like || s.bookmark || s.repost || s.follow))) return;
       const smins = Math.floor((s.seconds || 0) / 60);
       const acts = [];
-      [['post', '发文'], ['like', '赞'], ['bookmark', '藏'], ['repost', '转'], ['follow', '关注']].forEach(([f, l]) => { if (s[f]) acts.push(`${l} ${s[f]}`); });
+      shortLabels.forEach(([f, l]) => { if (s[f]) acts.push(`${l} ${s[f]}`); });
       const block = mk('div', 'xpet-sum-site');
       const top = mk('div', 'xpet-sum-site-top');
-      top.appendChild(mk('span', 'xpet-sum-site-name', `${siteMeta.icon} ${siteMeta.name}`));
-      top.appendChild(mk('span', 'xpet-sum-site-time', smins > 0 ? XPET.fmtDur(smins) : (s.seconds ? '<1分' : '0分')));
+      top.appendChild(mk('span', 'xpet-sum-site-name', `${siteMeta.icon} ${XPET.siteDisplayName(siteMeta)}`));
+      top.appendChild(mk('span', 'xpet-sum-site-time', smins > 0 ? XPET.fmtDur(smins) : (s.seconds ? (en ? '<1m' : '<1分') : (en ? '0m' : '0分'))));
       block.appendChild(top);
       if (siteMeta.level === 'L1') {
-        block.appendChild(mk('div', 'xpet-sum-site-acts', '该站暂不统计互动'));
+        block.appendChild(mk('div', 'xpet-sum-site-acts', en ? 'Interaction stats not yet enabled' : '该站暂不统计互动'));
       } else if (acts.length) {
-        block.appendChild(mk('div', 'xpet-sum-site-acts', acts.join('　')));
+        block.appendChild(mk('div', 'xpet-sum-site-acts', acts.join(en ? ' · ' : '　')));
       }
       blocks.push(block);
     });
     if (blocks.length) {
-      summaryEl.appendChild(mk('div', 'xpet-sum-sec', '分站明细'));
+      summaryEl.appendChild(mk('div', 'xpet-sum-sec', en ? 'By Site' : '分站明细'));
       blocks.forEach((b) => summaryEl.appendChild(b));
     }
 
     // ⑤ 陪伴：累计天数；下一件桌上的东西还差几天（若开启了桌搭）
     const next = XPET.ACCESSORIES_ENABLED ? XPET.ACCESSORIES.find((a) => a.need > xpDays) : null;
-    summaryEl.appendChild(mk('div', 'xpet-sum-sec', '陪伴'));
-    summaryEl.appendChild(mk('div', 'xpet-sum-sub', `一起 ${xpDays} 天` + (XPET.ACCESSORIES_ENABLED ? (next ? `　${next.icon}${next.name} 还差 ${next.need - xpDays} 天` : '　桌上的东西都齐了') : '')));
+    summaryEl.appendChild(mk('div', 'xpet-sum-sec', en ? 'Companion' : '陪伴'));
+    summaryEl.appendChild(mk('div', 'xpet-sum-sub', (en ? `${xpDays} days together` : `一起 ${xpDays} 天`) + (XPET.ACCESSORIES_ENABLED ? (next ? `　${next.icon}${next.name} 还差 ${next.need - xpDays} 天` : '　桌上的东西都齐了') : '')));
     document.body.appendChild(summaryEl);
 
     const r = root.getBoundingClientRect();

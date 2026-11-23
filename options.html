@@ -7,77 +7,87 @@
 </head>
 <body>
   <main>
-    <h1>CCbd 伴宠 · 设置</h1>
-    <p class="hint">修改会自动保存，已打开的页面会立刻生效，不需要刷新。在页面上<b>右键点击伴宠</b>也可以快速切换角色。</p>
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+      <h1 data-i18n="opt.title" style="margin:0;">CCbd 伴宠 · 设置</h1>
+      <label style="font-size:13px; display:flex; align-items:center; gap:6px;">
+        <span data-i18n="opt.langLabel">界面语言 / Language：</span>
+        <select id="s-lang">
+          <option value="auto" data-i18n="opt.langAuto">自动跟随浏览器 (Auto)</option>
+          <option value="zh" data-i18n="opt.langZh">简体中文</option>
+          <option value="en" data-i18n="opt.langEn">English</option>
+        </select>
+      </label>
+    </div>
+    <p class="hint" data-i18n-html="opt.hintHtml">修改会自动保存，已打开的页面会立刻生效，不需要刷新。在页面上<b>右键点击伴宠</b>也可以快速切换角色。</p>
     <div id="status" role="status"></div>
     <section class="cal-sec">
-      <h2>日历</h2>
+      <h2 data-i18n="opt.calTitle">日历</h2>
       <div class="cal-nav">
-        <button id="cal-prev" type="button" aria-label="上个月">‹</button>
+        <button id="cal-prev" type="button" data-i18n-aria="opt.calPrev" aria-label="上个月">‹</button>
         <span id="cal-title"></span>
-        <button id="cal-next" type="button" aria-label="下个月">›</button>
-        <button id="cal-today" type="button">回到本月</button>
+        <button id="cal-next" type="button" data-i18n-aria="opt.calNext" aria-label="下个月">›</button>
+        <button id="cal-today" type="button" data-i18n="opt.calToday">回到本月</button>
       </div>
       <div id="cal"></div>
-      <div id="cal-detail" class="hint">点一天看详情。有颜色的日子表示那天有陪伴记录。</div>
+      <div id="cal-detail" class="hint" data-i18n="opt.calDetailHint">点一天看详情。有颜色的日子表示那天有陪伴记录。</div>
       <div id="cal-month" class="cal-month"></div>
       <div class="cal-legend" id="cal-legend"></div>
-      <details><summary>数据管理</summary>
-        <p class="hint">在线时长只在页面可见、窗口有焦点、且最近 1 分钟内有操作时才计时。滚动距离按屏幕像素折算成米，只是估算值。历史保留 90 天，陪伴天数记录保留 400 天（累计天数只增不减）。</p>
-        <p class="hint"><b>备份</b>：包含角色（含图片）、历史统计、陪伴天数、设置。换电脑、重装扩展前先导出一份。</p>
-        <button id="backup-export" type="button">导出备份</button>
-        <button id="backup-import" type="button">导入备份…</button>
+      <details><summary data-i18n="opt.dataMgmt">数据管理</summary>
+        <p class="hint" data-i18n="opt.dataMgmtHint1">在线时长只在页面可见、窗口有焦点、且最近 1 分钟内有操作时才计时。滚动距离按屏幕像素折算成米，只是估算值。历史保留 90 天，陪伴天数记录保留 400 天（累计天数只增不减）。</p>
+        <p class="hint" data-i18n-html="opt.dataMgmtHint2Html"><b>备份</b>：包含角色（含图片）、历史统计、陪伴天数、设置。换电脑、重装扩展前先导出一份。</p>
+        <button id="backup-export" type="button" data-i18n="opt.backupExport">导出备份</button>
+        <button id="backup-import" type="button" data-i18n="opt.backupImport">导入备份…</button>
         <input type="file" id="backup-file" accept="application/json,.json" hidden>
         <hr>
-        <button id="clear-hist" class="danger" type="button">清除历史数据</button>
+        <button id="clear-hist" class="danger" type="button" data-i18n="opt.clearHist">清除历史数据</button>
       </details>
     </section>
 
     <section class="book-sec">
       <details id="book">
-        <summary id="book-sum">宠物的日记</summary>
-        <p class="hint">宠物自己的日记：随累计陪伴天数解锁（不要求连续），全部可见、没有隐藏内容。</p>
+        <summary id="book-sum" data-i18n="opt.diarySummary">宠物的日记</summary>
+        <p class="hint" data-i18n="opt.diaryHint">宠物自己的日记：随累计陪伴天数解锁（不要求连续），全部可见、没有隐藏内容。</p>
         <div id="book-list"></div>
       </details>
     </section>
 
     <div class="char-toolbar">
-      <button id="ai-modal-open-btn" class="primary ai-btn" type="button">✨ AI 设定与台词一键生成 / 导入</button>
-      <button id="add" type="button">＋ 手动新建角色</button>
+      <button id="ai-modal-open-btn" class="primary ai-btn" type="button" data-i18n="opt.aiBtn">✨ AI 设定与台词一键生成 / 导入</button>
+      <button id="add" type="button" data-i18n="opt.addCharBtn">＋ 手动新建角色</button>
     </div>
     <div id="list"></div>
     <section class="history" id="settings">
-      <h2>显示与提醒</h2>
-      <p class="hint">点开分组查看；不需要的功能可以在这里关掉，修改会立刻生效。</p>
+      <h2 data-i18n="opt.settingsTitle">显示与提醒</h2>
+      <p class="hint" data-i18n="opt.settingsHint">点开分组查看；不需要的功能可以在这里关掉，修改会立刻生效。</p>
 
-      <details class="grp" open><summary>伴宠画像（选几个选项，让它更像你）</summary>
-        <p class="hint">不用写台词，选几个选项就行。「作息」「话多话少」选完立刻生效；「语气」要点下面的按钮才会套到当前角色，只改点击、发文、点赞、收藏、转发、关注、深夜、回来这几组台词，其他台词不动。</p>
-        <label class="row">作息：
+      <details class="grp" open><summary data-i18n="opt.profileSummary">伴宠画像（选几个选项，让它更像你）</summary>
+        <p class="hint" data-i18n="opt.profileHint">不用写台词，选几个选项就行。「作息」「话多话少」选完立刻生效；「语气」要点下面的按钮才会套到当前角色，只改点击、发文、点赞、收藏、转发、关注、深夜、回来这几组台词，其他台词不动。</p>
+        <label class="row"><span data-i18n="opt.rhythmLabel">作息：</span>
           <select id="p-rhythm">
-            <option value="owl">夜猫子（凌晨 3–6 点才说「好晚」）</option>
-            <option value="normal">普通（凌晨 1–5 点）</option>
-            <option value="early">早睡型（晚上 11 点到凌晨 5 点）</option>
+            <option value="owl" data-i18n="opt.rhythmOwl">夜猫子（凌晨 3–6 点才说「好晚」）</option>
+            <option value="normal" data-i18n="opt.rhythmNormal">普通（凌晨 1–5 点）</option>
+            <option value="early" data-i18n="opt.rhythmEarly">早睡型（晚上 11 点到凌晨 5 点）</option>
           </select>
         </label>
-        <label class="row">话多话少：
+        <label class="row"><span data-i18n="opt.talkLabel">话多话少：</span>
           <select id="p-talk">
-            <option value="quiet">话少（点赞、收藏几乎不说）</option>
-            <option value="normal">适中</option>
-            <option value="chatty">话多</option>
+            <option value="quiet" data-i18n="opt.talkQuiet">话少（点赞、收藏几乎不说）</option>
+            <option value="normal" data-i18n="opt.talkNormal">适中</option>
+            <option value="chatty" data-i18n="opt.talkChatty">话多</option>
           </select>
         </label>
-        <label class="row">语气：
+        <label class="row"><span data-i18n="opt.voiceLabel">语气：</span>
           <select id="p-voice">
-            <option value="lazy">懒散</option>
-            <option value="playful">俏皮</option>
+            <option value="lazy" data-i18n="opt.voiceLazy">懒散</option>
+            <option value="playful" data-i18n="opt.voicePlayful">俏皮</option>
           </select>
-          <button id="p-apply" type="button">套用到当前角色</button>
+          <button id="p-apply" type="button" data-i18n="opt.voiceApply">套用到当前角色</button>
         </label>
         <p class="hint" id="p-msg"></p>
       </details>
 
-      <details class="grp" open><summary>生效站点（推特 / 币安广场 / OK星球 / 微博 / 知乎 / 小红书 / B站 / 抖音）</summary>
-        <p class="hint">选择伴宠在哪些平台出现。伴宠<b>仅在类似推特的社交广场 / 星球页面</b>生效，绝不会在交易所行情、交易、盯盘等页面打扰你。</p>
+      <details class="grp" open><summary data-i18n="opt.sitesSummary">生效站点</summary>
+        <p class="hint" data-i18n-html="opt.sitesHintHtml">选择伴宠在哪些平台出现。伴宠<b>仅在类似推特的社交广场 / 星球页面</b>生效，绝不会在交易所行情、交易、盯盘等页面打扰你。</p>
         <div class="sub">
           <label class="row" style="margin-bottom:6px;"><input type="checkbox" id="site-x"> <b>X / Twitter (推特)</b> <span class="hint">（支持主页 Feed、发推、点赞、关注等）</span></label>
           <label class="row" style="margin-bottom:6px;"><input type="checkbox" id="site-binance"> <b>币安广场 (Binance Square)</b> <span class="hint">（仅在 <code>binance.com/*/square*</code> 等广场社区页面展示）</span></label>
@@ -210,6 +220,8 @@
                   <option value="chabit">🧸 小桌宠</option>
                   <option value="deepseek">🐋 DeepSeek</option>
                   <option value="grok">🤖 Grok</option>
+                  <option value="baozou1">🤪 暴走漫画（经典原版）</option>
+                  <option value="baozou2">🤪 暴走漫画（女仆大肥鱼）</option>
                 </select>
               </div>
               <div class="ai-field">
@@ -274,6 +286,7 @@
       </div>
     </div>
   </main>
+  <script src="i18n.js"></script>
   <script src="shared.js"></script>
   <script src="stories.js"></script>
   <script src="options.js"></script>

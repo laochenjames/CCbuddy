@@ -17,6 +17,7 @@ OUTPUT_ZIP = os.path.join(BASE_DIR, f'ccbd-v{VERSION}.zip')
 
 INCLUDE_FILES = [
     'manifest.json',
+    'i18n.js',
     'background.js',
     'content.js',
     'popup.html',
@@ -31,13 +32,14 @@ INCLUDE_FILES = [
 ]
 
 INCLUDE_DIRS = [
+    '_locales',
     'icons',
     'sprites',
     'scenes',
 ]
 
 # 这一版只带小桌宠：teddy / cat / doge / pepe 的素材仍留在仓库里，但不打进包（恢复角色时把目录名加回这里）
-SPRITE_DIRS_IN_PACKAGE = {'chabit', 'deepseek', 'grok'}
+SPRITE_DIRS_IN_PACKAGE = {'chabit', 'deepseek', 'grok', 'baozou1', 'baozou2'}
 
 def make_zip():
     if os.path.exists(OUTPUT_ZIP):
@@ -55,11 +57,14 @@ def make_zip():
                 print(f' ! Warning: file not found: {fname}')
 
         # 2. Add directories
+        SKIP_FILES = {'desktop.ini', 'thumbs.db', '.ds_store'}
         for dname in INCLUDE_DIRS:
             dpath = os.path.join(BASE_DIR, dname)
             if os.path.exists(dpath):
                 for root, dirs, files in os.walk(dpath):
                     for file in files:
+                        if file.lower() in SKIP_FILES:
+                            continue
                         full_path = os.path.join(root, file)
                         rel_path = os.path.relpath(full_path, BASE_DIR)
                         if dname == 'sprites' and rel_path.split(os.sep)[1] not in SPRITE_DIRS_IN_PACKAGE:
@@ -78,7 +83,7 @@ def run_tests():
         return
 
     # 1. 语法检查 (node --check)
-    check_files = ['content.js', 'options.js', 'background.js', 'popup.js', 'shared.js', 'stories.js']
+    check_files = ['i18n.js', 'content.js', 'options.js', 'background.js', 'popup.js', 'shared.js', 'stories.js']
     for js_file in check_files:
         fpath = os.path.join(BASE_DIR, js_file)
         result = subprocess.run([node, '--check', fpath], cwd=BASE_DIR)

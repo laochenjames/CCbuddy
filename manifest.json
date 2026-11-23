@@ -1,8 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "CCbd 伴宠",
-  "version": "0.14.1",
-  "description": "一只陪你逛社交与视频平台的卡通伴宠，在你发帖、点赞、刷视频的时候替你说句心里话，可自定义角色和装扮。",
+  "default_locale": "zh_CN",
+  "name": "__MSG_extName__",
+  "version": "0.15.0",
+  "description": "__MSG_extDesc__",
   "permissions": [
     "storage",
     "unlimitedStorage",
@@ -18,7 +19,7 @@
     "service_worker": "background.js"
   },
   "action": {
-    "default_title": "CCbd 伴宠 · 快捷开关",
+    "default_title": "__MSG_actionTitle__",
     "default_popup": "popup.html",
     "default_icon": {
       "16": "icons/icon16.png",
@@ -58,6 +59,7 @@
         "https://*.douyin.com/*"
       ],
       "js": [
+        "i18n.js",
         "shared.js",
         "stories.js",
         "content.js"

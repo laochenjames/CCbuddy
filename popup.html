@@ -12,23 +12,26 @@
       <div class="brand">
         <span class="logo">🐾</span>
         <div>
-          <h1 class="title">CCbd 伴宠</h1>
-          <span class="sub">工位伴侣 · 快捷站点控制</span>
+          <h1 class="title" data-i18n="popup.brand">CCbd 伴宠</h1>
+          <span class="sub" data-i18n="popup.sub">工位伴侣 · 快捷站点控制</span>
         </div>
       </div>
-      <span class="badge" id="pop-ver">v0.12.0</span>
+      <div style="display:flex; align-items:center; gap:6px;">
+        <button id="btn-lang" type="button" class="badge" style="cursor:pointer; border:1px solid rgba(128,128,128,0.25); background:transparent;" title="Switch Language">EN</button>
+        <span class="badge" id="pop-ver">v0.15.0</span>
+      </div>
     </header>
 
     <!-- 当前标签页状态检测 -->
     <div id="tab-status" class="status-card">
       <span class="dot"></span>
-      <span id="tab-text" class="status-text">检测当前页面中…</span>
+      <span id="tab-text" class="status-text" data-i18n="popup.detecting">检测当前页面中…</span>
     </div>
 
     <!-- 生效站点快捷开关 -->
     <section class="section">
       <div class="section-head">
-        <span class="section-title">生效站点开关</span>
+        <span class="section-title" data-i18n="popup.sitesTitle">生效站点开关</span>
       </div>
 
       <div class="site-list">
@@ -37,8 +40,8 @@
           <div class="site-info">
             <span class="site-icon">𝕏</span>
             <div class="site-text">
-              <span class="site-name">X / Twitter (推特)</span>
-              <span class="site-desc">主页动态、发推、点赞、关注</span>
+              <span class="site-name" data-i18n="popup.site.x.name">X / Twitter (推特)</span>
+              <span class="site-desc" data-i18n="popup.site.x.desc">主页动态、发推、点赞、关注</span>
             </div>
           </div>
           <input type="checkbox" id="pop-x" class="toggle-input">
@@ -50,8 +53,8 @@
           <div class="site-info">
             <span class="site-icon">🟡</span>
             <div class="site-text">
-              <span class="site-name">币安广场 (Binance Square)</span>
-              <span class="site-desc">广场动态、创作者 Feed、发文</span>
+              <span class="site-name" data-i18n="popup.site.binance.name">币安广场 (Binance Square)</span>
+              <span class="site-desc" data-i18n="popup.site.binance.desc">广场动态、创作者 Feed、发文</span>
             </div>
           </div>
           <input type="checkbox" id="pop-binance" class="toggle-input">
@@ -63,8 +66,8 @@
           <div class="site-info">
             <span class="site-icon">🔵</span>
             <div class="site-text">
-              <span class="site-name">OK星球 (OKX Orbit / 社区)</span>
-              <span class="site-desc">星球观点、动态讨论、创作者</span>
+              <span class="site-name" data-i18n="popup.site.okx.name">OK星球 (OKX Orbit / 社区)</span>
+              <span class="site-desc" data-i18n="popup.site.okx.desc">星球观点、动态讨论、创作者</span>
             </div>
           </div>
           <input type="checkbox" id="pop-okx" class="toggle-input">
@@ -76,8 +79,8 @@
           <div class="site-info">
             <span class="site-icon">🔴</span>
             <div class="site-text">
-              <span class="site-name">微博 (weibo.com)</span>
-              <span class="site-desc">首页、热搜、个人主页（暂不统计互动）</span>
+              <span class="site-name" data-i18n="popup.site.weibo.name">微博 (weibo.com)</span>
+              <span class="site-desc" data-i18n="popup.site.weibo.desc">首页、热搜、个人主页</span>
             </div>
           </div>
           <input type="checkbox" id="pop-weibo" class="toggle-input">
@@ -89,8 +92,8 @@
           <div class="site-info">
             <span class="site-icon">🟣</span>
             <div class="site-text">
-              <span class="site-name">知乎 (zhihu.com)</span>
-              <span class="site-desc">首页、问答、专栏（暂不统计互动）</span>
+              <span class="site-name" data-i18n="popup.site.zhihu.name">知乎 (zhihu.com)</span>
+              <span class="site-desc" data-i18n="popup.site.zhihu.desc">首页、问答、专栏</span>
             </div>
           </div>
           <input type="checkbox" id="pop-zhihu" class="toggle-input">
@@ -102,8 +105,8 @@
           <div class="site-info">
             <span class="site-icon">🤫</span>
             <div class="site-text">
-              <span class="site-name">今天安静（不主动弹气泡）</span>
-              <span class="site-desc">今日 24:00 前只保留动画与点击回应</span>
+              <span class="site-name" data-i18n="popup.site.quiet.name">今天安静（不主动弹气泡）</span>
+              <span class="site-desc" data-i18n="popup.site.quiet.desc">今日 24:00 前只保留动画与点击回应</span>
             </div>
           </div>
           <input type="checkbox" id="pop-quiet" class="toggle-input">
@@ -116,15 +119,15 @@
     <div class="tip-card">
       <div class="tip-content">
         <span class="tip-icon">💡</span>
-        <span class="tip-msg">修改开关后，已打开的页面<b>刷新即可生效</b>（绝不打扰交易盘）。</span>
+        <span class="tip-msg" data-i18n-html="popup.tipHtml">修改开关后，已打开的页面<b>刷新即可生效</b>（绝不打扰交易盘）。</span>
       </div>
-      <button id="btn-reload" type="button" class="btn-refresh">🔄 立即刷新当前页</button>
+      <button id="btn-reload" type="button" class="btn-refresh" data-i18n="popup.reload">🔄 立即刷新当前页</button>
     </div>
 
     <!-- 今日摸鱼概览卡片 -->
     <div class="today-card">
       <div class="today-head">
-        <span class="today-label">📊 今日陪伴统计</span>
+        <span class="today-label" data-i18n="popup.todayTitle">📊 今日陪伴统计</span>
         <span id="pop-today-total" class="today-total">0分</span>
       </div>
       <div id="pop-today-acts" class="today-acts"></div>
@@ -137,10 +140,11 @@
 
     <!-- 底部操作入口 -->
     <footer class="footer">
-      <button id="btn-options" type="button" class="btn-sub">⚙️ 完整设置与宠物日记日历…</button>
+      <button id="btn-options" type="button" class="btn-sub" data-i18n="popup.optionsBtn">⚙️ 完整设置与宠物日记日历…</button>
     </footer>
   </div>
 
+  <script src="i18n.js"></script>
   <script src="shared.js"></script>
   <script src="popup.js"></script>
 </body>

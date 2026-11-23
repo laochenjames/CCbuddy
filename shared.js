@@ -477,10 +477,71 @@ const XPET = {
   // 时长与滚动距离的显示（1 CSS 像素按 96dpi 折算，约 0.2646 毫米，是估算值）
   fmtDur(mins) {
     mins = Math.max(0, Math.floor(mins));
+    if (typeof CCBD_I18N !== 'undefined' && CCBD_I18N.isEn()) {
+      return mins >= 60 ? `${Math.floor(mins / 60)}h ${mins % 60}m` : `${mins}m`;
+    }
     return mins >= 60 ? `${Math.floor(mins / 60)}时${mins % 60}分` : `${mins}分`;
   },
   fmtScroll(px) {
-    return (px * 0.000264583).toFixed(1) + '米';
+    const unit = (typeof CCBD_I18N !== 'undefined' && CCBD_I18N.isEn()) ? 'm' : '米';
+    return (px * 0.000264583).toFixed(1) + unit;
+  },
+  siteDisplayName(site) {
+    if (!site) return '';
+    if (typeof CCBD_I18N !== 'undefined' && CCBD_I18N.isEn() && CCBD_I18N.SITES_EN[site.key]) {
+      return CCBD_I18N.SITES_EN[site.key];
+    }
+    return site.name;
+  },
+  sceneDisplayLabel(scene) {
+    if (!scene) return '';
+    if (typeof CCBD_I18N !== 'undefined' && CCBD_I18N.isEn() && CCBD_I18N.SCENES_EN[scene.id]) {
+      return CCBD_I18N.SCENES_EN[scene.id];
+    }
+    return scene.label;
+  },
+  storyLocalized(s) {
+    if (!s) return s;
+    if (typeof CCBD_I18N !== 'undefined' && CCBD_I18N.isEn() && CCBD_I18N.STORIES_EN[s.id]) {
+      return { ...s, ...CCBD_I18N.STORIES_EN[s.id] };
+    }
+    return s;
+  },
+  phraseListFor(c, act) {
+    const cur = (c && c.phrases && Array.isArray(c.phrases[act])) ? c.phrases[act] : [];
+    if (typeof CCBD_I18N !== 'undefined' && CCBD_I18N.isEn()) {
+      const defZh = XPET.DEFAULT_PHRASES[act];
+      const playZh = XPET.VOICE_PLAYFUL[act];
+      if (defZh && JSON.stringify(cur) === JSON.stringify(defZh) && CCBD_I18N.PHRASES_EN[act]) {
+        return CCBD_I18N.PHRASES_EN[act];
+      }
+      if (playZh && JSON.stringify(cur) === JSON.stringify(playZh) && CCBD_I18N.VOICE_PLAYFUL_EN[act]) {
+        return CCBD_I18N.VOICE_PLAYFUL_EN[act];
+      }
+    }
+    return cur;
+  },
+  slotLinesFor(slot) {
+    if (!slot || !Array.isArray(slot.lines)) return [];
+    if (typeof CCBD_I18N !== 'undefined' && CCBD_I18N.isEn()) {
+      const defSlot = XPET.defaultSlots().find((d) => d.id === slot.id);
+      const enSlot = CCBD_I18N.SLOTS_EN[slot.id];
+      if (defSlot && enSlot && JSON.stringify(slot.lines) === JSON.stringify(defSlot.lines)) {
+        return enSlot.lines;
+      }
+    }
+    return slot.lines;
+  },
+  holidayLinesFor(h) {
+    if (!h || !Array.isArray(h.lines)) return [];
+    if (typeof CCBD_I18N !== 'undefined' && CCBD_I18N.isEn()) {
+      const defH = XPET.defaultHolidays().find((d) => d.id === h.id);
+      const enH = CCBD_I18N.HOLIDAYS_EN[h.id];
+      if (defH && enH && JSON.stringify(h.lines) === JSON.stringify(defH.lines)) {
+        return enH.lines;
+      }
+    }
+    return h.lines;
   },
 
   defaultPhrases() {
@@ -493,9 +554,9 @@ const XPET = {
     XPET.VOICE_KEYS.forEach((k) => { if (src[k]) c.phrases[k] = src[k].slice(); });
   },
 
-  // 内置形象：'chabit'（小桌宠，默认名 CICI）、'deepseek'、'grok'；没有上传自定义图片时使用
+  // 内置形象：'chabit'（小桌宠，默认名 CICI）、'deepseek'、'grok'、'baozou1'、'baozou2'；没有上传自定义图片时使用
   builtinChar(look) {
-    const names = { chabit: 'CICI', deepseek: 'DeepSeek', grok: 'Grok' };
+    const names = { chabit: 'CICI', deepseek: 'DeepSeek', grok: 'Grok', baozou1: '暴走漫画', baozou2: '暴走·大肥鱼' };
     return { id: look, name: names[look] || look, img: null, look, accessory: "none", size: XPET.DEFAULT_SIZE, sprites: {}, phrases: XPET.defaultPhrases() };
   },
 
@@ -557,6 +618,7 @@ const XPET = {
   },
   defaultSettings() {
     return {
+      lang: 'auto', // 界面与台词语言：'auto' | 'zh' | 'en'
       chipMode: 'click', // 统计条：'click' 点击宠物时显示 | 'always' 常驻 | 'off' 不显示（右键菜单仍可查看）
       chipItems: { post: true, like: true, bookmark: true, repost: true, follow: true, time: true, scroll: false },
       reminders: { night: true, nightStart: 1, nightEnd: 5 }, // 深夜：这个时段内还在用时，宠物说一句「好晚啊」之类的心里话
@@ -637,6 +699,7 @@ const XPET = {
     const stv = raw.stories && typeof raw.stories === 'object' ? raw.stories : {};
     return {
       v: 4,
+      lang: ['auto', 'zh', 'en'].includes(raw.lang) ? raw.lang : 'auto',
       sites: Object.fromEntries(XPET.SITES.map((s) => [s.key, bool(st[s.key], (d.sites && d.sites[s.key]) !== false)])),
       holidays: { enabled: bool(hd.enabled, d.holidays.enabled), items: hItems },
       back: { enabled: bool(bk.enabled, d.back.enabled), minutes: int(bk.minutes, 10, 720, d.back.minutes) },
@@ -742,7 +805,7 @@ const XPET = {
     if (Array.isArray(phrases.unlock) && phrases.unlock.some((t) => OLD_UNLOCK.includes(t))) {
       phrases.unlock = XPET.DEFAULT_PHRASES.unlock.slice();
     }
-    const validLooks = ['chabit', 'deepseek', 'grok'];
+    const validLooks = ['chabit', 'deepseek', 'grok', 'baozou1', 'baozou2'];
     const look = validLooks.includes(c.look) ? c.look : 'chabit'; // 旧数据里的 teddy / slime / cat / doge / pepe 回退为小桌宠
     const sprites = {};
     const raw = c.sprites && typeof c.sprites === 'object' ? c.sprites : {};
@@ -997,6 +1060,8 @@ const XPET = {
       chabit: '小桌宠',
       deepseek: 'DeepSeek',
       grok: 'Grok',
+      baozou1: '暴走漫画（经典原版）',
+      baozou2: '暴走漫画（女仆大肥鱼）',
     },
 
     buildPrompt(opts = {}) {
@@ -1156,7 +1221,7 @@ JSON 数据结构必须严格符合以下格式：
           return { ok: false, error: '未能从数据中提取到任何有效的伴宠台词分类。' };
         }
 
-        const validLooks = ['chabit', 'deepseek', 'grok'];
+        const validLooks = ['chabit', 'deepseek', 'grok', 'baozou1', 'baozou2'];
         const look = validLooks.includes(parsed.look) ? parsed.look : 'chabit';
         const name = (parsed.name && typeof parsed.name === 'string') ? parsed.name.trim().slice(0, 20) : (XPET.AI.LOOK_NAMES[look] || '新伴宠');
         const persona = typeof parsed.persona === 'string' ? parsed.persona.trim() : '';

@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "CCbd 伴宠",
+    "description": "Extension name"
+  },
+  "extDesc": {
+    "message": "一只陪你逛社交与视频平台的卡通伴宠，在你发帖、点赞、刷视频的时候替你说句心里话，可自定义角色和装扮。",
+    "description": "Extension description"
+  },
+  "actionTitle": {
+    "message": "CCbd 伴宠 · 快捷开关",
+    "description": "Browser action tooltip"
+  }
+}

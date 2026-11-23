@@ -153,7 +153,7 @@
     // 头部：头像、名称、按钮
     const avatar = el('div', { className: 'avatar' });
     if (c.img) avatar.appendChild(el('img', { src: c.img, alt: c.name }));
-    else avatar.textContent = c.look === 'deepseek' ? '🐋' : c.look === 'grok' ? '🤖' : c.look === 'teddy' ? '🐶' : c.look === 'cat' ? '🐱' : c.look === 'doge' ? '🐕' : c.look === 'pepe' ? '🐸' : c.look === 'chabit' ? '🧸' : '🟢';
+    else avatar.textContent = c.look === 'deepseek' ? '🐋' : c.look === 'grok' ? '🤖' : (c.look === 'baozou1' || c.look === 'baozou2') ? '🤪' : c.look === 'teddy' ? '🐶' : c.look === 'cat' ? '🐱' : c.look === 'doge' ? '🐕' : c.look === 'pepe' ? '🐸' : c.look === 'chabit' ? '🧸' : '🟢';
 
     const nameInput = el('input', { className: 'name', type: 'text', value: c.name, maxLength: 20, placeholder: '角色名称' });
     nameInput.addEventListener('input', () => { c.name = nameInput.value.trim() || '未命名'; saveSoon(); });
@@ -194,15 +194,40 @@
       el('div', { className: 'btns' }, [uploadBtn, resetImgBtn, useBtn, delBtn, fileInput]),
     ]));
 
-    // 内置形象选择（没有上传自己的图片时使用）
+    // 内置形象选择（没有上传自己的图片时使用；暴走漫画支持换装）
     const lookRow = el('div', { className: 'acc-row' });
-    lookRow.appendChild(el('span', { textContent: '内置形象：' }));
+    const en = typeof CCBD_I18N !== 'undefined' && CCBD_I18N.isEn();
+    lookRow.appendChild(el('span', { textContent: en ? 'Built-in Look: ' : '内置形象：' }));
     const lookSel = el('select');
-    [['chabit', '🧸 小桌宠'], ['deepseek', '🐋 DeepSeek'], ['grok', '🤖 Grok']].forEach(([v, t]) => lookSel.appendChild(el('option', { value: v, textContent: t })));
-    lookSel.value = c.look || 'chabit';
-    lookSel.addEventListener('change', () => { c.look = lookSel.value; render(); saveNow(); });
-    lookRow.appendChild(el('span', { className: 'hint', textContent: '　上传了自己的图片后，以图片为准' }));
-    lookRow.insertBefore(lookSel, lookRow.lastChild);
+    [
+      ['chabit', en ? '🧸 Chabit' : '🧸 小桌宠'],
+      ['deepseek', '🐋 DeepSeek'],
+      ['grok', '🤖 Grok'],
+      ['baozou', en ? '🤪 Rage Comic' : '🤪 暴走漫画'],
+    ].forEach(([v, t]) => lookSel.appendChild(el('option', { value: v, textContent: t })));
+    const isBaozou = c.look === 'baozou1' || c.look === 'baozou2';
+    lookSel.value = isBaozou ? 'baozou' : (c.look || 'chabit');
+    const skinSel = el('select');
+    [
+      ['baozou1', en ? 'Classic' : '经典原版'],
+      ['baozou2', en ? 'DeepSeek Cosplay' : '女仆大肥鱼'],
+    ].forEach(([v, t]) => skinSel.appendChild(el('option', { value: v, textContent: t })));
+    skinSel.value = isBaozou ? c.look : 'baozou1';
+    skinSel.style.display = isBaozou ? '' : 'none';
+    skinSel.style.marginLeft = '6px';
+    lookSel.addEventListener('change', () => {
+      c.look = lookSel.value === 'baozou' ? skinSel.value : lookSel.value;
+      render();
+      saveNow();
+    });
+    skinSel.addEventListener('change', () => {
+      c.look = skinSel.value;
+      render();
+      saveNow();
+    });
+    lookRow.appendChild(lookSel);
+    lookRow.appendChild(skinSel);
+    lookRow.appendChild(el('span', { className: 'hint', textContent: en ? '  (Custom uploaded image takes priority)' : '　上传了自己的图片后，以图片为准' }));
     card.appendChild(lookRow);
 
     // 工位伴侣装备：用累计陪伴天数解锁（自动解锁，不需要领取）
@@ -403,6 +428,23 @@
 
   // ---------- 显示与提醒设置 ----------
   const settings = await XPET.loadSettings();
+  function applyOptionsLang() {
+    if (typeof CCBD_I18N === 'undefined') return;
+    CCBD_I18N.setLang(settings.lang);
+    CCBD_I18N.applyDom(document);
+    document.title = CCBD_I18N.t('opt.title');
+  }
+  applyOptionsLang();
+  const langSel = document.getElementById('s-lang');
+  if (langSel) {
+    langSel.value = settings.lang || 'auto';
+    langSel.addEventListener('change', async () => {
+      settings.lang = langSel.value;
+      await XPET.saveSettings(settings);
+      applyOptionsLang();
+      showStatus(CCBD_I18N.t('opt.saved'), true);
+    });
+  }
 
   if (aiImportApplyBtn) {
     aiImportApplyBtn.addEventListener('click', async () => {
@@ -486,6 +528,7 @@
   };
 
   function syncSettingsUI() {
+    if ($('s-lang')) $('s-lang').value = settings.lang || 'auto';
     $('s-chipMode').value = settings.chipMode;
     itemBoxes.forEach((b) => { b.checked = !!settings.chipItems[b.dataset.item]; });
     const r = settings.reminders;
@@ -887,6 +930,10 @@
       const ns = XPET.mergeSettings(changes[XPET.SETTINGS_KEY].newValue);
       settings.scene = ns.scene;
       settings.quietUntil = ns.quietUntil;
+      if (ns.lang !== settings.lang) {
+        settings.lang = ns.lang;
+        applyOptionsLang();
+      }
       syncSettingsUI();
     }
   });

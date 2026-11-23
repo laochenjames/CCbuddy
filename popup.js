@@ -12,6 +12,7 @@
   const checkQuiet = document.getElementById('pop-quiet');
   const btnReload = document.getElementById('btn-reload');
   const btnOptions = document.getElementById('btn-options');
+  const btnLang = document.getElementById('btn-lang');
 
   let currentTab = null;
   let settings = null;
@@ -33,6 +34,23 @@
     settings = XPET.defaultSettings();
   }
 
+  function applyPopupLang() {
+    CCBD_I18N.setLang(settings.lang);
+    CCBD_I18N.applyDom(document);
+    document.title = CCBD_I18N.t('popup.title');
+    if (btnLang) btnLang.textContent = CCBD_I18N.isEn() ? '中文' : 'EN';
+    renderTabStatus();
+    renderTodayStats();
+  }
+
+  if (btnLang) {
+    btnLang.addEventListener('click', async () => {
+      settings.lang = CCBD_I18N.isEn() ? 'zh' : 'en';
+      await XPET.saveSettings(settings);
+      applyPopupLang();
+    });
+  }
+
   const sites = settings.sites || { x: true, binance: true, okx: true };
   checkX.checked = sites.x !== false;
   checkBinance.checked = sites.binance !== false;
@@ -45,7 +63,7 @@
   function renderTabStatus() {
     if (!currentTab || !currentTab.url) {
       tabStatusEl.className = 'status-card inactive';
-      tabTextEl.textContent = '未检测到活跃网页';
+      tabTextEl.textContent = CCBD_I18N.t('popup.noActiveTab');
       return;
     }
     const url = currentTab.url.toLowerCase();
@@ -54,20 +72,20 @@
     const sk = XPET.siteKeyOf(host);
     const siteMeta = sk !== 'other' ? XPET.siteByKey(sk) : null;
     const siteKey = siteMeta ? siteMeta.key : null;
-    const siteName = siteMeta ? `${siteMeta.icon} ${siteMeta.name}` : '';
+    const siteName = siteMeta ? `${siteMeta.icon} ${XPET.siteDisplayName(siteMeta)}` : '';
 
     if (siteKey) {
       const isEnabled = settings.sites && settings.sites[siteKey] !== false;
       if (isEnabled) {
         tabStatusEl.className = 'status-card active';
-        tabTextEl.innerHTML = `当前页面：<b>${siteName}</b>（伴宠已启用）`;
+        tabTextEl.innerHTML = CCBD_I18N.t('popup.tabActiveHtml', { site: siteName });
       } else {
         tabStatusEl.className = 'status-card inactive';
-        tabTextEl.innerHTML = `当前页面：<b>${siteName}</b>（已关闭，勾选后刷新）`;
+        tabTextEl.innerHTML = CCBD_I18N.t('popup.tabInactiveHtml', { site: siteName });
       }
     } else {
       tabStatusEl.className = 'status-card inactive';
-      tabTextEl.textContent = `当前标签页非${XPET.SITES.map((s) => s.name).join('/')}页面`;
+      tabTextEl.textContent = CCBD_I18N.t('popup.tabOther', { sites: XPET.SITES.map((s) => XPET.siteDisplayName(s)).join('/') });
     }
   }
 
@@ -107,7 +125,7 @@
       try {
         chrome.tabs.reload(currentTab.id);
         const originalText = btnReload.textContent;
-        btnReload.textContent = '✅ 已触发刷新！';
+        btnReload.textContent = CCBD_I18N.t('popup.reloaded');
         btnReload.style.backgroundColor = '#00ba7c';
         setTimeout(() => {
           btnReload.textContent = originalText;
@@ -147,12 +165,18 @@
       totalEl.textContent = XPET.fmtDur(totalMins);
       const actsEl = document.getElementById('pop-today-acts');
       if (actsEl) {
-        const L = [['发文/回复', 'post'], ['点赞', 'like'], ['收藏', 'bookmark'], ['转发/引用', 'repost'], ['关注', 'follow']];
-        actsEl.textContent = L.map(([t, f]) => `${t} ${todayData[f] || 0}`).join('　');
+        const L = [
+          [CCBD_I18N.t('popup.act.post'), 'post'],
+          [CCBD_I18N.t('popup.act.like'), 'like'],
+          [CCBD_I18N.t('popup.act.bookmark'), 'bookmark'],
+          [CCBD_I18N.t('popup.act.repost'), 'repost'],
+          [CCBD_I18N.t('popup.act.follow'), 'follow'],
+        ];
+        actsEl.textContent = L.map(([t, f]) => `${t} ${todayData[f] || 0}`).join(CCBD_I18N.isEn() ? ' · ' : '　');
       }
 
       const bs = todayData.bySite || {};
-      const siteConfig = XPET.SITES.map((s) => ({ key: s.key, name: s.icon, fullName: s.name }));
+      const siteConfig = XPET.SITES.map((s) => ({ key: s.key, name: s.icon, fullName: XPET.siteDisplayName(s) }));
 
       sitesEl.innerHTML = '';
       siteConfig.forEach(({ key, name, fullName }) => {
@@ -160,14 +184,14 @@
         const mins = Math.floor((item.seconds || 0) / 60);
         const chip = document.createElement('span');
         chip.className = `site-chip chip-${key}` + (mins > 0 ? ' has-time' : '');
-        chip.textContent = `${name} ${mins}分`;
+        chip.textContent = `${name} ${mins}${CCBD_I18N.t('popup.unit.min')}`;
         const details = [];
-        if (item.post) details.push(`发 ${item.post}`);
-        if (item.like) details.push(`赞 ${item.like}`);
-        if (item.bookmark) details.push(`藏 ${item.bookmark}`);
-        if (item.repost) details.push(`转 ${item.repost}`);
-        if (item.follow) details.push(`关注 ${item.follow}`);
-        chip.title = `${fullName}：${XPET.fmtDur(mins)}` + (details.length ? ` (${details.join(' · ')})` : '');
+        if (item.post) details.push(`${CCBD_I18N.t('popup.short.post')} ${item.post}`);
+        if (item.like) details.push(`${CCBD_I18N.t('popup.short.like')} ${item.like}`);
+        if (item.bookmark) details.push(`${CCBD_I18N.t('popup.short.bookmark')} ${item.bookmark}`);
+        if (item.repost) details.push(`${CCBD_I18N.t('popup.short.repost')} ${item.repost}`);
+        if (item.follow) details.push(`${CCBD_I18N.t('popup.short.follow')} ${item.follow}`);
+        chip.title = `${fullName}: ${XPET.fmtDur(mins)}` + (details.length ? ` (${details.join(' · ')})` : '');
         sitesEl.appendChild(chip);
       });
     } catch (e) {
@@ -175,6 +199,6 @@
     }
   }
 
-  renderTodayStats();
+  applyPopupLang();
   try { const v = document.getElementById('pop-ver'); if (v) v.textContent = 'v' + chrome.runtime.getManifest().version; } catch (_) {}
 })();
