@@ -61,6 +61,12 @@
   document.body.appendChild(root);
   const sceneEl = root.querySelector('.xpet-scene');
   const sceneImg = sceneEl ? sceneEl.querySelector('img') : null;
+  let sceneFxEl = null;
+  if (sceneEl) {
+    sceneFxEl = document.createElement('div');
+    sceneFxEl.className = 'xpet-scene-fx';
+    sceneEl.appendChild(sceneFxEl);
+  }
   const bubble = root.querySelector('.xpet-bubble');
   const body = root.querySelector('.xpet-body');
   const chip = root.querySelector('.xpet-chip');
@@ -175,11 +181,11 @@
   let chabitEl = null, chabitImg = null, chabitEyeImg = null, chabitState = '', chabitBlinkTimer = null, sleepySince = 0;
   const chabitUrl = (name) => {
     try {
-      const look = ['chabit', 'deepseek', 'grok', 'baozou1', 'baozou2'].includes(activeChar()?.look) ? activeChar().look : 'chabit';
+      const look = XPET.VALID_LOOKS.includes(activeChar()?.look) ? activeChar().look : 'chabit';
       return chrome.runtime.getURL('sprites/' + look + '/' + name + '.webp');
     } catch (e) { return ''; }
   };
-  const isFullEyeLook = () => ['baozou1', 'baozou2'].includes(activeChar()?.look);
+  const isFullEyeLook = () => XPET.FULL_EYE_LOOKS.includes(activeChar()?.look);
   function chabitFatigue() {
     const h = new Date().getHours();
     if (h < 5) return 'tired'; // 深夜
@@ -352,7 +358,7 @@
     body.appendChild(spriteEl);
     spriteState = null;
     stopChabit();
-    if (!c.img && ['chabit', 'deepseek', 'grok', 'baozou1', 'baozou2'].includes(c.look)) buildChabit();
+    if (!c.img && XPET.VALID_LOOKS.includes(c.look)) buildChabit();
     applySize();
     updatePose(lastPoseActive);
     renderGear();
@@ -519,9 +525,34 @@
   // ---------- 背景场景渲染与时段同步 ----------
   let curSceneId = null;
   let sceneToken = 0;
+  function renderSceneFx(sceneId) {
+    if (!sceneFxEl) return;
+    sceneFxEl.textContent = '';
+    if (!sceneId) return;
+    // 纯 CSS 轻量粒子（6~10 个元素，GPU transform/opacity，几乎零 CPU 消耗）
+    const fxCount = sceneId === 'rain' ? 10 : (sceneId === 'spring' ? 7 : 8);
+    for (let i = 0; i < fxCount; i++) {
+      const p = document.createElement('i');
+      p.className = 'xpet-fx-p';
+      // 确定性分布，避免每次切换都重新随机跳动
+      const x = ((i * 37 + 13) % 86) + 7;
+      const y = ((i * 29 + 11) % 74) + 10;
+      const delay = -((i * 0.73) % 4.5);
+      const dur = sceneId === 'rain'
+        ? (0.65 + (i % 4) * 0.14)
+        : (sceneId === 'night' || sceneId === 'winternight')
+          ? (2.4 + (i % 4) * 0.65)
+          : (4.2 + (i % 5) * 0.9);
+      const sz = 0.75 + (i % 3) * 0.28;
+      p.style.cssText = `--x:${x}%;--y:${y}%;--d:${delay.toFixed(2)}s;--t:${dur.toFixed(2)}s;--s:${sz.toFixed(2)}`;
+      sceneFxEl.appendChild(p);
+    }
+  }
   function applyScene() {
     if (!sceneEl || !sceneImg) return;
-    const targetId = XPET.sceneFor(new Date().getHours(), settings.scene);
+    const now = new Date();
+    const dateKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    const targetId = XPET.sceneFor(now.getHours(), settings.scene, dateKey, now.getMonth() + 1);
     if (targetId === curSceneId) return;
     const hadScene = !!curSceneId;
     curSceneId = targetId;
@@ -536,12 +567,16 @@
     // 关闭场景分支：等待淡出完成（260ms）后彻底移除 src 属性
     if (!targetId) {
       setTimeout(() => {
-        if (token === sceneToken) sceneImg.removeAttribute('src');
+        if (token === sceneToken) {
+          sceneImg.removeAttribute('src');
+          renderSceneFx(null);
+        }
       }, 260);
       return;
     }
 
     root.classList.add(`xpet-scene-${targetId}`);
+    renderSceneFx(targetId);
     const def = XPET.SCENES.find((s) => s.id === targetId);
     if (!def) return;
     const sceneUrl = chrome.runtime.getURL(`scenes/${def.file}`);
@@ -805,13 +840,7 @@
     menu = document.createElement('div');
     menu.id = 'xpet-menu';
     const en = typeof CCBD_I18N !== 'undefined' && CCBD_I18N.isEn();
-    addItem(menu, en ? 'Switch Character' : '切换角色', null, 'xpet-menu-title');
-    chars.forEach((c) => {
-      addItem(menu, (c.id === activeId ? '✓ ' : '　') + c.name, () => {
-        try { chrome.storage.local.set({ [XPET.KEYS.active]: c.id }); } catch (_) {}
-      });
-    });
-    addItem(menu, en ? 'Switch Look' : '切换形象', null, 'xpet-menu-title xpet-menu-sep');
+    addItem(menu, en ? 'Switch Look' : '切换形象', null, 'xpet-menu-title');
     const curLook = activeChar()?.look || 'chabit';
     const setLook = (lookId) => {
       const target = activeChar();
@@ -819,35 +848,36 @@
       target.look = lookId;
       try { chrome.storage.local.set({ [XPET.KEYS.chars]: chars }); } catch (_) {}
     };
-    [['chabit', en ? '🧸 Chabit' : '🧸 小桌宠'], ['deepseek', '🐋 DeepSeek'], ['grok', '🤖 Grok']].forEach(([lookId, label]) => {
-      addItem(menu, (curLook === lookId ? '✓ ' : '　') + label, () => setLook(lookId));
+    XPET.LOOK_GROUPS.forEach((grp) => {
+      const isGrpActive = grp.skins.some((s) => s.id === curLook);
+      const grpName = `${grp.icon} ${en ? grp.nameEn : grp.nameZh}`;
+      const parent = document.createElement('div');
+      parent.className = 'xpet-menu-item xpet-has-sub';
+      parent.innerHTML = `<span>${isGrpActive ? '✓ ' : '　'}${grpName}</span><span class="xpet-submenu-arrow">▶</span>`;
+      const sub = document.createElement('div');
+      sub.className = 'xpet-submenu';
+      grp.skins.forEach((sk) => {
+        addItem(sub, (curLook === sk.id ? '✓ ' : '　') + (en ? sk.nameEn : sk.nameZh), () => setLook(sk.id));
+      });
+      parent.appendChild(sub);
+      menu.appendChild(parent);
     });
-    // 暴走漫画二级换装菜单
-    const isBaozou = curLook === 'baozou1' || curLook === 'baozou2';
-    const baozouParent = document.createElement('div');
-    baozouParent.className = 'xpet-menu-item xpet-has-sub';
-    baozouParent.innerHTML = `<span>${isBaozou ? '✓ ' : '　'}${en ? '🤪 Rage Comic' : '🤪 暴走漫画'}</span><span class="xpet-submenu-arrow">▶</span>`;
-    const baozouSub = document.createElement('div');
-    baozouSub.className = 'xpet-submenu';
-    [
-      ['baozou1', en ? 'Classic' : '经典原版'],
-      ['baozou2', en ? 'DeepSeek Cosplay' : '女仆大肥鱼'],
-    ].forEach(([lookId, skinLabel]) => {
-      addItem(baozouSub, (curLook === lookId ? '✓ ' : '　') + skinLabel, () => setLook(lookId));
-    });
-    baozouParent.appendChild(baozouSub);
-    menu.appendChild(baozouParent);
     addItem(menu, en ? 'Today\'s Summary' : '今日小结', openSummary, 'xpet-menu-sep');
     addItem(menu, en ? 'Today\'s Stats' : '今日统计', () => showChipFor(5000));
     addItem(menu, (isQuietToday() ? '✓ ' : '') + (en ? 'Quiet Today (anim only)' : '今天安静（只保留动画）'), toggleQuietToday);
 
     // 背景场景二级扩展菜单（鼠标悬浮展开）
-    const sc = (settings && settings.scene) || { mode: 'off', id: 'rain' };
+    const sc = (settings && settings.scene) || { mode: 'off', id: 'rain', season: 'auto' };
     const matchedScene = XPET.SCENES.find((s) => s.id === sc.id);
+    const seasonTag = sc.season === 'winter'
+      ? (en ? 'Winter' : '冬季')
+      : sc.season === 'summer'
+        ? (en ? 'Summer' : '夏季')
+        : (en ? 'Auto' : '自动');
     const curLabel = sc.mode === 'off'
       ? (en ? 'Off' : '关闭')
       : sc.mode === 'time'
-        ? (en ? 'Time' : '跟随时段')
+        ? (en ? `Time · ${seasonTag}` : `跟随时段·${seasonTag}`)
         : (matchedScene ? XPET.sceneDisplayLabel(matchedScene) : (en ? 'Custom' : '手选'));
 
     const sceneMenuParent = document.createElement('div');
@@ -860,9 +890,16 @@
       settings.scene = { ...sc, mode: 'off' };
       XPET.saveSettings(settings);
     });
-    addItem(subMenu, (sc.mode === 'time' ? '✓ ' : '　') + (en ? 'Follow Time (Auto)' : '跟随时段（自动）'), () => {
-      settings.scene = { ...sc, mode: 'time' };
-      XPET.saveSettings(settings);
+    [
+      ['auto', en ? 'Follow Time · Auto Season (+Rain)' : '跟随时段 · 自动季节（含随机雨）'],
+      ['summer', en ? 'Follow Time · Summer (+Rain)' : '跟随时段 · 夏季循环（含随机雨）'],
+      ['winter', en ? 'Follow Time · Winter (+Rain)' : '跟随时段 · 冬季循环（含随机雨）'],
+    ].forEach(([sv, slabel]) => {
+      const active = sc.mode === 'time' && (sc.season || 'auto') === sv;
+      addItem(subMenu, (active ? '✓ ' : '　') + slabel, () => {
+        settings.scene = { ...sc, mode: 'time', season: sv };
+        XPET.saveSettings(settings);
+      });
     });
     XPET.SCENES.forEach((s) => {
       const active = sc.mode === 'manual' && sc.id === s.id;

@@ -116,6 +116,10 @@ const CCBD_I18N = (() => {
     afternoon: 'Warm Afternoon',
     dusk: 'Sunset Glow',
     night: 'Starry Night',
+    wintermorning: 'Winter Morning',
+    winterafternoon: 'Winter Afternoon',
+    winterdusk: 'Winter Dusk',
+    winternight: 'Winter Night',
     spring: 'Spring Breeze',
     snow: 'First Snow',
     rain: 'Rainy Day',
@@ -164,9 +168,14 @@ const CCBD_I18N = (() => {
     poke: 'Clicked',
   };
   const LOOK_NAMES_EN = {
-    chabit: 'Chabit',
-    deepseek: 'DeepSeek',
-    grok: 'Grok',
+    chabit: 'CiCi (Classic)',
+    chabit2: 'CiCi (Bear Scarf)',
+    deepseek: 'DeepSeek (Maid Outfit)',
+    deepseek2: 'DeepSeek (Winter Cozy)',
+    deepseek3: 'DeepSeek (Academy Glasses)',
+    grok: 'Grok (Gothic Dress)',
+    grok2: 'Grok (Shrine Maiden)',
+    grok3: 'Grok (Varsity Jacket)',
     baozou1: 'Rage Comic (Classic)',
     baozou2: 'Rage Comic (DeepSeek Cosplay)',
   };
@@ -208,9 +217,9 @@ const CCBD_I18N = (() => {
   const UI = {
     zh: {
       // Popup
-      'popup.title': 'CCbd 伴宠 · 快捷开关',
-      'popup.brand': 'CCbd 伴宠',
-      'popup.sub': '工位伴侣 · 快捷站点控制',
+      'popup.title': 'CCbuddy 网页搭子 · 快捷开关',
+      'popup.brand': 'CCbuddy 网页搭子',
+      'popup.sub': '上网搭子 · 快捷站点控制',
       'popup.detecting': '检测当前页面中…',
       'popup.sitesTitle': '生效站点开关',
       'popup.site.x.name': 'X / Twitter (推特)',
@@ -270,8 +279,8 @@ const CCBD_I18N = (() => {
       'pet.hiddenToast': '伴宠已隐藏，按 Alt+P 可随时唤回',
 
       // Options
-      'opt.title': 'CCbd 伴宠 · 设置',
-      'opt.hintHtml': '修改会自动保存，已打开的页面会立刻生效，不需要刷新。在页面上<b>右键点击伴宠</b>也可以快速切换角色。',
+      'opt.title': 'CCbuddy 网页搭子 · 设置',
+      'opt.hintHtml': '修改会自动保存，已打开的页面会立刻生效，不需要刷新。在页面上<b>右键点击网页搭子</b>也可以快速切换形象与换装。',
       'opt.langLabel': '界面语言 / Language：',
       'opt.langAuto': '自动跟随浏览器 (Auto)',
       'opt.langZh': '简体中文',
@@ -354,9 +363,9 @@ const CCBD_I18N = (() => {
     },
     en: {
       // Popup
-      'popup.title': 'CCbd Desk Pet · Quick Toggle',
-      'popup.brand': 'CCbd Desk Pet',
-      'popup.sub': 'Desk Companion · Quick Site Control',
+      'popup.title': 'CCbuddy Web Buddy · Quick Toggle',
+      'popup.brand': 'CCbuddy Web Buddy',
+      'popup.sub': 'Web Buddy · Quick Site Control',
       'popup.detecting': 'Checking current page…',
       'popup.sitesTitle': 'Active Sites',
       'popup.site.x.name': 'X / Twitter',
@@ -416,8 +425,8 @@ const CCBD_I18N = (() => {
       'pet.hiddenToast': 'Pet hidden. Press Alt+P anytime to bring it back.',
 
       // Options
-      'opt.title': 'CCbd Desk Pet · Settings',
-      'opt.hintHtml': 'Changes save automatically and apply immediately without refreshing. You can also <b>right-click the pet</b> on any page to switch characters.',
+      'opt.title': 'CCbuddy Web Buddy · Settings',
+      'opt.hintHtml': 'Changes save automatically and apply immediately without refreshing. You can also <b>right-click your web buddy</b> on any page to switch looks & outfits.',
       'opt.langLabel': 'Language / 界面语言:',
       'opt.langAuto': 'Auto (Follow Browser)',
       'opt.langZh': '简体中文 (Chinese)',

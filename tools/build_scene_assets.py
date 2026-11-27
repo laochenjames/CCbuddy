@@ -21,12 +21,16 @@ PREVIEW_DIR = RAW_DIR / "_preview"
 OUT_SCENES.mkdir(parents=True, exist_ok=True)
 PREVIEW_DIR.mkdir(parents=True, exist_ok=True)
 
-# 7 场景配置表
+# 11 场景配置表（夏季4时段 + 冬季4时段 + 季节/天气3张）
 SCENE_SPECS = [
     {"id": "morning", "label": "清晨晴空", "file": "清晨晴空.jpg", "group": "time"},
     {"id": "afternoon", "label": "午后暖光", "file": "午后暖光.jpg", "group": "time"},
     {"id": "dusk", "label": "黄昏晚霞", "file": "黄昏晚霞.jpg", "group": "time"},
     {"id": "night", "label": "夜晚星空", "file": "夜晚星空.jpg", "group": "time"},
+    {"id": "wintermorning", "label": "冬日清晨", "file": "冬日清晨.jpg", "group": "winter"},
+    {"id": "winterafternoon", "label": "冬日午后", "file": "冬日午后.jpg", "group": "winter"},
+    {"id": "winterdusk", "label": "冬日黄昏", "file": "冬日黄昏.jpg", "group": "winter"},
+    {"id": "winternight", "label": "冬日夜晚", "file": "冬日夜晚.jpg", "group": "winter"},
     {"id": "spring", "label": "春日微风", "file": "春日微风.jpg", "group": "season"},
     {"id": "snow", "label": "冬日初雪", "file": "冬日初雪.jpg", "group": "season"},
     {"id": "rain", "label": "雨天", "file": "雨天.jpg", "group": "weather"},

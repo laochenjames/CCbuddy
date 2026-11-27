@@ -83,7 +83,7 @@ console.log('  -> mergeSettings 校验与旧版本兼容测试通过！');
 
 // 3. 测试静态一致性（防止打包或运行时 404）
 console.log('3. 测试静态一致性（文件存在、体积、manifest、打包清单）...');
-assert(Array.isArray(XPET.SCENES) && XPET.SCENES.length === 7, 'XPET.SCENES 必须包含 7 个场景');
+assert(Array.isArray(XPET.SCENES) && XPET.SCENES.length === 11, 'XPET.SCENES 必须包含 11 个场景');
 
 const ids = new Set();
 XPET.SCENES.forEach((s) => {

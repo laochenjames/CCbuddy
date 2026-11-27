@@ -2,13 +2,13 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <title>CCbd 伴宠 · 设置</title>
+  <title>CCbuddy 网页搭子 · 设置</title>
   <link rel="stylesheet" href="options.css">
 </head>
 <body>
   <main>
     <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
-      <h1 data-i18n="opt.title" style="margin:0;">CCbd 伴宠 · 设置</h1>
+      <h1 data-i18n="opt.title" style="margin:0;">CCbuddy 网页搭子 · 设置</h1>
       <label style="font-size:13px; display:flex; align-items:center; gap:6px;">
         <span data-i18n="opt.langLabel">界面语言 / Language：</span>
         <select id="s-lang">
@@ -191,7 +191,7 @@
         <li>台词里可以用 <code>{n}</code> 表示该动作今天的次数，用 <code>{stats}</code> 表示今日汇总，用 <code>{days}</code> 表示一起的天数，用 <code>{name}</code> 表示新出现的装扮，用 <code>{title}</code> 表示新日记的标题。</li>
         <li>图片支持 PNG / JPG / WebP / GIF。较大的图片会自动缩小到 160 像素以内；超过 1.5 MB 的 GIF 会只保留第一帧。建议使用透明背景的 PNG。</li>
         <li>所有数据只保存在你自己的浏览器里，不会上传。浏览器给扩展的存储空间有限（约 10 MB），角色太多或图片太大时会保存失败。</li>
-        <li>遇到问题，或者觉得哪句台词出戏、哪里被打扰到了，欢迎到 <a href="https://github.com/laochenjames/CCbd/issues" target="_blank" rel="noopener noreferrer">GitHub Issues</a> 反馈。插件本身没有任何数据上报，开发者看不到你的使用情况，所以你的反馈很重要（可以附上上面「诊断」里的内容）。</li>
+        <li>遇到问题，或者觉得哪句台词出戏、哪里被打扰到了，欢迎到 <a href="https://github.com/laochenjames/CCbuddy/issues" target="_blank" rel="noopener noreferrer">GitHub Issues</a> 反馈。插件本身没有任何数据上报，开发者看不到你的使用情况，所以你的反馈很重要（可以附上上面「诊断」里的内容）。</li>
       </ul>
     </section>
     <!-- AI 设定与台词一键生成 / 导入弹窗 -->
@@ -217,9 +217,14 @@
               <div class="ai-field">
                 <label for="ai-look-sel">角色内置形象：</label>
                 <select id="ai-look-sel">
-                  <option value="chabit">🧸 小桌宠</option>
-                  <option value="deepseek">🐋 DeepSeek</option>
-                  <option value="grok">🤖 Grok</option>
+                  <option value="chabit">🧸 CiCi（经典原版）</option>
+                  <option value="chabit2">🧸 CiCi（小熊围巾）</option>
+                  <option value="deepseek">🐋 DeepSeek（女仆大肥鱼）</option>
+                  <option value="deepseek2">🐋 DeepSeek（冬日暖帽）</option>
+                  <option value="deepseek3">🐋 DeepSeek（学院眼镜）</option>
+                  <option value="grok">🤖 Grok（哥特连衣裙）</option>
+                  <option value="grok2">🤖 Grok（红白巫女）</option>
+                  <option value="grok3">🤖 Grok（棒球夹克）</option>
                   <option value="baozou1">🤪 暴走漫画（经典原版）</option>
                   <option value="baozou2">🤪 暴走漫画（女仆大肥鱼）</option>
                 </select>

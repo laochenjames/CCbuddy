@@ -381,7 +381,135 @@
 #xpet-root.xpet-scene-rain .xpet-chabit {
   filter: saturate(0.88) brightness(0.96);
 }
-#xpet-root.xpet-scene-snow .xpet-chabit {
+#xpet-root.xpet-scene-snow .xpet-chabit,
+#xpet-root.xpet-scene-wintermorning .xpet-chabit,
+#xpet-root.xpet-scene-winterafternoon .xpet-chabit {
   filter: brightness(1.02) saturate(0.95);
+}
+#xpet-root.xpet-scene-winterdusk .xpet-chabit {
+  filter: sepia(0.10) saturate(1.02) brightness(0.96);
+}
+#xpet-root.xpet-scene-winternight .xpet-chabit {
+  filter: brightness(0.88) saturate(0.90);
+}
+
+/* ---------- 轻量纯 CSS 背景氛围动效层（GPU 合成，圆形羽化裁切） ---------- */
+#xpet-root .xpet-scene-fx {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: 50%;
+  -webkit-mask-image: radial-gradient(circle, #000 66%, transparent 94%);
+  mask-image: radial-gradient(circle, #000 66%, transparent 94%);
+}
+#xpet-root .xpet-fx-p {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+/* 1. 雨天：斜落细雨丝 */
+#xpet-root.xpet-scene-rain .xpet-fx-p {
+  left: var(--x);
+  top: -12%;
+  width: 1.5px;
+  height: calc(14px * var(--s));
+  border-radius: 2px;
+  background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(215,235,255,0.75));
+  animation: xpet-fx-rain var(--t) linear var(--d) infinite;
+}
+@keyframes xpet-fx-rain {
+  0%   { transform: translate3d(12px, -10%, 0) rotate(14deg); opacity: 0; }
+  15%  { opacity: 0.78; }
+  85%  { opacity: 0.65; }
+  100% { transform: translate3d(-26px, 240px, 0) rotate(14deg); opacity: 0; }
+}
+
+/* 2. 冬日 / 初雪（5 个冬日场景）：轻柔飘雪 */
+#xpet-root.xpet-scene-snow .xpet-fx-p,
+#xpet-root.xpet-scene-wintermorning .xpet-fx-p,
+#xpet-root.xpet-scene-winterafternoon .xpet-fx-p,
+#xpet-root.xpet-scene-winterdusk .xpet-fx-p,
+#xpet-root.xpet-scene-winternight .xpet-fx-p {
+  left: var(--x);
+  top: -8%;
+  width: calc(4.5px * var(--s));
+  height: calc(4.5px * var(--s));
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,255,255,0.95) 0%, rgba(235,245,255,0.4) 70%, transparent 100%);
+  box-shadow: 0 0 3px rgba(255,255,255,0.6);
+  animation: xpet-fx-snow var(--t) ease-in-out var(--d) infinite;
+}
+@keyframes xpet-fx-snow {
+  0%   { transform: translate3d(0, 0, 0); opacity: 0; }
+  15%  { opacity: 0.85; }
+  50%  { transform: translate3d(10px, 110px, 0); opacity: 0.8; }
+  85%  { opacity: 0.65; }
+  100% { transform: translate3d(-8px, 220px, 0); opacity: 0; }
+}
+
+/* 3. 夜晚星空：星星柔和呼吸闪烁 */
+#xpet-root.xpet-scene-night .xpet-fx-p {
+  left: var(--x);
+  top: var(--y);
+  width: calc(3.5px * var(--s));
+  height: calc(3.5px * var(--s));
+  border-radius: 50%;
+  background: #fff9dc;
+  box-shadow: 0 0 6px 1px rgba(255, 244, 196, 0.85);
+  animation: xpet-fx-twinkle var(--t) ease-in-out var(--d) infinite;
+}
+@keyframes xpet-fx-twinkle {
+  0%, 100% { transform: scale(0.5); opacity: 0.15; }
+  50%      { transform: scale(1.25); opacity: 0.95; }
+}
+
+/* 4. 春日微风：粉色花瓣缓慢飘落 */
+#xpet-root.xpet-scene-spring .xpet-fx-p {
+  left: var(--x);
+  top: -8%;
+  width: calc(6px * var(--s));
+  height: calc(4px * var(--s));
+  border-radius: 70% 30% 70% 30%;
+  background: linear-gradient(135deg, rgba(255,200,218,0.92), rgba(255,235,242,0.75));
+  animation: xpet-fx-petal var(--t) ease-in-out var(--d) infinite;
+}
+@keyframes xpet-fx-petal {
+  0%   { transform: translate3d(-10px, 0, 0) rotate(0deg); opacity: 0; }
+  15%  { opacity: 0.88; }
+  50%  { transform: translate3d(18px, 105px, 0) rotate(140deg); opacity: 0.82; }
+  85%  { opacity: 0.6; }
+  100% { transform: translate3d(34px, 215px, 0) rotate(280deg); opacity: 0; }
+}
+
+/* 5. 清晨 / 午后 / 黄昏：柔和光尘微浮 */
+#xpet-root.xpet-scene-morning .xpet-fx-p,
+#xpet-root.xpet-scene-afternoon .xpet-fx-p,
+#xpet-root.xpet-scene-dusk .xpet-fx-p {
+  left: var(--x);
+  top: var(--y);
+  width: calc(4.5px * var(--s));
+  height: calc(4.5px * var(--s));
+  border-radius: 50%;
+  animation: xpet-fx-mote var(--t) ease-in-out var(--d) infinite;
+}
+#xpet-root.xpet-scene-morning .xpet-fx-p {
+  background: radial-gradient(circle, rgba(255,253,235,0.9) 0%, transparent 75%);
+}
+#xpet-root.xpet-scene-afternoon .xpet-fx-p {
+  background: radial-gradient(circle, rgba(255,236,178,0.92) 0%, transparent 75%);
+}
+#xpet-root.xpet-scene-dusk .xpet-fx-p {
+  background: radial-gradient(circle, rgba(255,198,140,0.92) 0%, transparent 75%);
+}
+@keyframes xpet-fx-mote {
+  0%, 100% { transform: translate3d(0, 8px, 0) scale(0.7); opacity: 0.12; }
+  50%      { transform: translate3d(6px, -12px, 0) scale(1.25); opacity: 0.72; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #xpet-root .xpet-fx-p { animation: none !important; opacity: 0 !important; }
 }
 

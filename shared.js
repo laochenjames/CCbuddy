@@ -554,9 +554,65 @@ const XPET = {
     XPET.VOICE_KEYS.forEach((k) => { if (src[k]) c.phrases[k] = src[k].slice(); });
   },
 
-  // 内置形象：'chabit'（小桌宠，默认名 CICI）、'deepseek'、'grok'、'baozou1'、'baozou2'；没有上传自定义图片时使用
+  // 内置形象分组与换装定义（右键菜单、设置页共用）
+  LOOK_GROUPS: [
+    {
+      id: 'chabit',
+      icon: '🧸',
+      nameZh: 'CiCi',
+      nameEn: 'CiCi',
+      skins: [
+        { id: 'chabit', nameZh: '经典原版', nameEn: 'Classic' },
+        { id: 'chabit2', nameZh: '小熊围巾', nameEn: 'Bear Scarf' },
+      ],
+    },
+    {
+      id: 'deepseek',
+      icon: '🐋',
+      nameZh: 'DeepSeek',
+      nameEn: 'DeepSeek',
+      skins: [
+        { id: 'deepseek', nameZh: '女仆大肥鱼', nameEn: 'Maid Outfit' },
+        { id: 'deepseek2', nameZh: '冬日暖帽', nameEn: 'Winter Cozy' },
+        { id: 'deepseek3', nameZh: '学院眼镜', nameEn: 'Academy Glasses' },
+      ],
+    },
+    {
+      id: 'grok',
+      icon: '🤖',
+      nameZh: 'Grok',
+      nameEn: 'Grok',
+      skins: [
+        { id: 'grok', nameZh: '哥特连衣裙', nameEn: 'Gothic Dress' },
+        { id: 'grok2', nameZh: '红白巫女', nameEn: 'Shrine Maiden' },
+        { id: 'grok3', nameZh: '棒球夹克', nameEn: 'Varsity Jacket' },
+      ],
+    },
+    {
+      id: 'baozou',
+      icon: '🤪',
+      nameZh: '暴走漫画',
+      nameEn: 'Rage Comic',
+      skins: [
+        { id: 'baozou1', nameZh: '经典原版', nameEn: 'Classic' },
+        { id: 'baozou2', nameZh: '女仆大肥鱼', nameEn: 'DeepSeek Cosplay' },
+      ],
+    },
+  ],
+  VALID_LOOKS: ['chabit', 'chabit2', 'deepseek', 'deepseek2', 'deepseek3', 'grok', 'grok2', 'grok3', 'baozou1', 'baozou2'],
+  FULL_EYE_LOOKS: ['chabit2', 'deepseek2', 'deepseek3', 'grok2', 'grok3', 'baozou1', 'baozou2'],
+  lookGroupOf(lookId) {
+    return XPET.LOOK_GROUPS.find((g) => g.skins.some((s) => s.id === lookId)) || XPET.LOOK_GROUPS[0];
+  },
+
+  // 内置形象：没有上传自定义图片时使用
   builtinChar(look) {
-    const names = { chabit: 'CICI', deepseek: 'DeepSeek', grok: 'Grok', baozou1: '暴走漫画', baozou2: '暴走·大肥鱼' };
+    const names = {
+      chabit: 'CICI', chabit2: 'CICI',
+      deepseek: 'DeepSeek', deepseek2: 'DeepSeek', deepseek3: 'DeepSeek',
+      grok: 'Grok', grok2: 'Grok', grok3: 'Grok',
+      baozou1: '暴走漫画', baozou2: '暴走·大肥鱼',
+    };
     return { id: look, name: names[look] || look, img: null, look, accessory: "none", size: XPET.DEFAULT_SIZE, sprites: {}, phrases: XPET.defaultPhrases() };
   },
 
@@ -636,7 +692,7 @@ const XPET = {
         sound: false, // 点击轻柔气泡音效（Web Audio API，默认关闭以免打扰）
         hotkey: true, // 快捷键 Alt+P 暂时隐藏/显示伴宠
       },
-      scene: { mode: 'off', id: 'rain' }, // 背景手绘场景：'off' | 'manual' | 'time'
+      scene: { mode: 'off', id: 'rain', season: 'auto' }, // 背景手绘场景：mode 'off'|'manual'|'time'，season 'auto'|'summer'|'winter'
     };
   },
   mergeSettings(raw) {
@@ -730,21 +786,35 @@ const XPET = {
         id: (raw.scene && typeof raw.scene.id === 'string' && XPET.SCENES.some((s) => s.id === raw.scene.id))
           ? raw.scene.id
           : d.scene.id,
+        season: ['auto', 'summer', 'winter'].includes(raw.scene && raw.scene.season) ? raw.scene.season : d.scene.season,
       },
     };
   },
-  // 7 种手绘背景场景：有景深感，默认关闭
+  // 11 种手绘背景场景（夏季 4 时段 + 冬季 4 时段 + 季节/天气 3 张），默认关闭
   SCENES: [
     { id: 'morning', label: '清晨晴空', file: 'morning.webp', group: 'time' },
     { id: 'afternoon', label: '午后暖光', file: 'afternoon.webp', group: 'time' },
     { id: 'dusk', label: '黄昏晚霞', file: 'dusk.webp', group: 'time' },
     { id: 'night', label: '夜晚星空', file: 'night.webp', group: 'time' },
+    { id: 'wintermorning', label: '冬日清晨', file: 'wintermorning.webp', group: 'winter' },
+    { id: 'winterafternoon', label: '冬日午后', file: 'winterafternoon.webp', group: 'winter' },
+    { id: 'winterdusk', label: '冬日黄昏', file: 'winterdusk.webp', group: 'winter' },
+    { id: 'winternight', label: '冬日夜晚', file: 'winternight.webp', group: 'winter' },
     { id: 'spring', label: '春日微风', file: 'spring.webp', group: 'season' },
     { id: 'snow', label: '冬日初雪', file: 'snow.webp', group: 'season' },
     { id: 'rain', label: '雨天', file: 'rain.webp', group: 'weather' },
   ],
-  // 根据小时与场景设置返回要展示的场景 id；off 或无法匹配时返回 null
-  sceneFor(hour, sceneSettings) {
+  // 确定性哈希（0..99），同一天同一时段内保持一致，不因刷新闪烁
+  _sceneHash(str) {
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0) % 100;
+  },
+  // 根据小时、场景设置与可选日期/月份返回要展示的场景 id；off 或无法匹配时返回 null
+  sceneFor(hour, sceneSettings, dateKey, month) {
     if (!sceneSettings || typeof sceneSettings !== 'object') return null;
     const mode = sceneSettings.mode;
     if (mode === 'manual') {
@@ -752,11 +822,22 @@ const XPET = {
       return match ? match.id : null;
     }
     if (mode === 'time') {
-      let tid = null;
-      if (hour >= 5 && hour < 11) tid = 'morning';
-      else if (hour >= 11 && hour < 17) tid = 'afternoon';
-      else if (hour >= 17 && hour < 20) tid = 'dusk';
-      else tid = 'night'; // 20-23, 0-4
+      let slot = 'night';
+      if (hour >= 5 && hour < 11) slot = 'morning';
+      else if (hour >= 11 && hour < 17) slot = 'afternoon';
+      else if (hour >= 17 && hour < 20) slot = 'dusk';
+      // 传入 dateKey 时，每个时段有 20% 概率触发雨天（同一时段内稳定不变）
+      if (dateKey && XPET._sceneHash(`${dateKey}:${slot}`) < 20) {
+        return 'rain';
+      }
+      const seasonPref = sceneSettings.season || 'summer';
+      let isWinter = false;
+      if (seasonPref === 'winter') {
+        isWinter = true;
+      } else if (seasonPref === 'auto' && month) {
+        isWinter = (month === 11 || month === 12 || month === 1 || month === 2);
+      }
+      const tid = isWinter ? ('winter' + slot) : slot;
       const match = XPET.SCENES.find((s) => s.id === tid);
       return match ? match.id : null;
     }
@@ -805,7 +886,7 @@ const XPET = {
     if (Array.isArray(phrases.unlock) && phrases.unlock.some((t) => OLD_UNLOCK.includes(t))) {
       phrases.unlock = XPET.DEFAULT_PHRASES.unlock.slice();
     }
-    const validLooks = ['chabit', 'deepseek', 'grok', 'baozou1', 'baozou2'];
+    const validLooks = XPET.VALID_LOOKS;
     const look = validLooks.includes(c.look) ? c.look : 'chabit'; // 旧数据里的 teddy / slime / cat / doge / pepe 回退为小桌宠
     const sprites = {};
     const raw = c.sprites && typeof c.sprites === 'object' ? c.sprites : {};
@@ -1057,9 +1138,14 @@ const XPET = {
     ],
 
     LOOK_NAMES: {
-      chabit: '小桌宠',
-      deepseek: 'DeepSeek',
-      grok: 'Grok',
+      chabit: 'CiCi（经典原版）',
+      chabit2: 'CiCi（小熊围巾）',
+      deepseek: 'DeepSeek（女仆大肥鱼）',
+      deepseek2: 'DeepSeek（冬日暖帽）',
+      deepseek3: 'DeepSeek（学院眼镜）',
+      grok: 'Grok（哥特连衣裙）',
+      grok2: 'Grok（红白巫女）',
+      grok3: 'Grok（棒球夹克）',
       baozou1: '暴走漫画（经典原版）',
       baozou2: '暴走漫画（女仆大肥鱼）',
     },
@@ -1221,7 +1307,7 @@ JSON 数据结构必须严格符合以下格式：
           return { ok: false, error: '未能从数据中提取到任何有效的伴宠台词分类。' };
         }
 
-        const validLooks = ['chabit', 'deepseek', 'grok', 'baozou1', 'baozou2'];
+        const validLooks = XPET.VALID_LOOKS;
         const look = validLooks.includes(parsed.look) ? parsed.look : 'chabit';
         const name = (parsed.name && typeof parsed.name === 'string') ? parsed.name.trim().slice(0, 20) : (XPET.AI.LOOK_NAMES[look] || '新伴宠');
         const persona = typeof parsed.persona === 'string' ? parsed.persona.trim() : '';

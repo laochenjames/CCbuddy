@@ -153,7 +153,7 @@
     // 头部：头像、名称、按钮
     const avatar = el('div', { className: 'avatar' });
     if (c.img) avatar.appendChild(el('img', { src: c.img, alt: c.name }));
-    else avatar.textContent = c.look === 'deepseek' ? '🐋' : c.look === 'grok' ? '🤖' : (c.look === 'baozou1' || c.look === 'baozou2') ? '🤪' : c.look === 'teddy' ? '🐶' : c.look === 'cat' ? '🐱' : c.look === 'doge' ? '🐕' : c.look === 'pepe' ? '🐸' : c.look === 'chabit' ? '🧸' : '🟢';
+    else avatar.textContent = XPET.lookGroupOf(c.look).icon || '🧸';
 
     const nameInput = el('input', { className: 'name', type: 'text', value: c.name, maxLength: 20, placeholder: '角色名称' });
     nameInput.addEventListener('input', () => { c.name = nameInput.value.trim() || '未命名'; saveSoon(); });
@@ -194,29 +194,25 @@
       el('div', { className: 'btns' }, [uploadBtn, resetImgBtn, useBtn, delBtn, fileInput]),
     ]));
 
-    // 内置形象选择（没有上传自己的图片时使用；暴走漫画支持换装）
+    // 内置形象与换装选择（所有角色统一支持二级换装）
     const lookRow = el('div', { className: 'acc-row' });
     const en = typeof CCBD_I18N !== 'undefined' && CCBD_I18N.isEn();
     lookRow.appendChild(el('span', { textContent: en ? 'Built-in Look: ' : '内置形象：' }));
+    const curGrp = XPET.lookGroupOf(c.look);
     const lookSel = el('select');
-    [
-      ['chabit', en ? '🧸 Chabit' : '🧸 小桌宠'],
-      ['deepseek', '🐋 DeepSeek'],
-      ['grok', '🤖 Grok'],
-      ['baozou', en ? '🤪 Rage Comic' : '🤪 暴走漫画'],
-    ].forEach(([v, t]) => lookSel.appendChild(el('option', { value: v, textContent: t })));
-    const isBaozou = c.look === 'baozou1' || c.look === 'baozou2';
-    lookSel.value = isBaozou ? 'baozou' : (c.look || 'chabit');
+    XPET.LOOK_GROUPS.forEach((g) => {
+      lookSel.appendChild(el('option', { value: g.id, textContent: `${g.icon} ${en ? g.nameEn : g.nameZh}` }));
+    });
+    lookSel.value = curGrp.id;
     const skinSel = el('select');
-    [
-      ['baozou1', en ? 'Classic' : '经典原版'],
-      ['baozou2', en ? 'DeepSeek Cosplay' : '女仆大肥鱼'],
-    ].forEach(([v, t]) => skinSel.appendChild(el('option', { value: v, textContent: t })));
-    skinSel.value = isBaozou ? c.look : 'baozou1';
-    skinSel.style.display = isBaozou ? '' : 'none';
     skinSel.style.marginLeft = '6px';
+    curGrp.skins.forEach((sk) => {
+      skinSel.appendChild(el('option', { value: sk.id, textContent: en ? sk.nameEn : sk.nameZh }));
+    });
+    skinSel.value = curGrp.skins.some((s) => s.id === c.look) ? c.look : curGrp.skins[0].id;
     lookSel.addEventListener('change', () => {
-      c.look = lookSel.value === 'baozou' ? skinSel.value : lookSel.value;
+      const nextGrp = XPET.LOOK_GROUPS.find((g) => g.id === lookSel.value) || XPET.LOOK_GROUPS[0];
+      c.look = nextGrp.skins[0].id;
       render();
       saveNow();
     });
