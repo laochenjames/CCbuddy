@@ -1,18 +1,30 @@
-# 🐾 CCbd 伴宠 (CCbd)
+# 🐾 CCbuddy 网页搭子 (CCbuddy)
 
 <p align="center">
-  <img src="sprites/chabit/working.webp" width="160" alt="CCbd 伴宠 CICI" />
-  <img src="sprites/deepseek/working.webp" width="160" alt="CCbd 伴宠 DeepSeek" />
-  <img src="sprites/grok/working.webp" width="160" alt="CCbd 伴宠 Grok" />
+  <img src="sprites/chabit/working.webp" width="160" alt="CCbuddy CiCi" />
+  <img src="sprites/deepseek/working.webp" width="160" alt="CCbuddy DeepSeek" />
+  <img src="sprites/grok/working.webp" width="160" alt="CCbuddy Grok" />
 </p>
 
-> 一只陪你逛推特、币安广场、OK星球、微博、知乎、小红书、B站、抖音的卡通伴宠，是你在屏幕里的「嘴替」：在你发帖、点赞、深夜还没睡的时候，用第一人称说出你可能在想的话。不劝导、不催促、不评判。
+> 一只陪你逛主流社交与内容平台的卡通网页搭子，支持中英双语、多形象换装、手绘氛围背景与今日/本周工位卡分享。是你在屏幕里的「嘴替」：不劝导、不催促、不评判。
 
-[![Chrome Web Store](https://img.shields.io/badge/Chrome%20Web%20Store-CCbd%20%E4%BC%B4%E5%AE%A0-4285F4?logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/ccbd-%E4%BC%B4%E5%AE%A0/bogepjknpileffdiipmdkopigfilpafp)
-[![GitHub Repo](https://img.shields.io/badge/GitHub-laochenjames%2FCCbd-blue?logo=github)](https://github.com/laochenjames/CCbd)
+[![Chrome Web Store](https://img.shields.io/badge/Chrome%20Web%20Store-CCbuddy%20%E7%BD%91%E9%A1%B5%E6%90%AD%E5%AD%90-4285F4?logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/bogepjknpileffdiipmdkopigfilpafp)
+[![GitHub Repo](https://img.shields.io/badge/GitHub-laochenjames%2FCCbuddy-blue?logo=github)](https://github.com/laochenjames/CCbuddy)
 ![Manifest Version](https://img.shields.io/badge/manifest-v3-blue.svg)
 ![License](https://img.shields.io/badge/license-MIT-green.svg)
 ![Platform](https://img.shields.io/badge/platform-Chrome%20%7C%20Edge%20%7C%20Chromium-orange.svg)
+
+---
+
+## 🌍 社区站点适配与贡献榜
+
+想让 CCbuddy 出现在你常用的平台（Reddit、即刻、掘金、V2EX、Threads 等）？只需 20 行声明式规则即可提交 PR，**合并后你的名字和主页将永久署名在插件设置页站点列表与下方榜单中** 👉 [查看 3 分钟站点适配指南](CONTRIBUTING_SITES.md)
+
+| 平台 | 适配等级 | 贡献者 |
+|---|---|---|
+| 𝕏 X / Twitter、币安广场、OK星球、微博、知乎 | L2（完整互动统计） | [@laochenjames](https://x.com/laochenjames) |
+| 小红书、B站、抖音 | L1（桌面陪伴） | [@laochenjames](https://x.com/laochenjames) |
+| *下一个平台由你来写…* | L1 / L2 | [提 PR 永久署名 →](CONTRIBUTING_SITES.md) |
 
 ---
 

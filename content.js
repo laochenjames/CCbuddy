@@ -179,13 +179,15 @@
   const CHABIT_EYE = { x: 380 / 1024, y: 285 / 1024, w: 255 / 1024, h: 100 / 1024 }; // 与 tools/build_pet_assets.py 的 EYE_BBOX 一致
   const CHABIT_SLEEP_AFTER_MS = 5 * 60 * 1000; // 发呆满 5 分钟后趴下睡着
   let chabitEl = null, chabitImg = null, chabitEyeImg = null, chabitState = '', chabitBlinkTimer = null, sleepySince = 0;
+  const resolvedLook = () => XPET.resolveLook(activeChar()?.look);
+  let lastResolvedLook = '';
   const chabitUrl = (name) => {
     try {
-      const look = XPET.VALID_LOOKS.includes(activeChar()?.look) ? activeChar().look : 'chabit';
+      const look = resolvedLook();
       return chrome.runtime.getURL('sprites/' + look + '/' + name + '.webp');
     } catch (e) { return ''; }
   };
-  const isFullEyeLook = () => XPET.FULL_EYE_LOOKS.includes(activeChar()?.look);
+  const isFullEyeLook = () => XPET.FULL_EYE_LOOKS.includes(resolvedLook());
   function chabitFatigue() {
     const h = new Date().getHours();
     if (h < 5) return 'tired'; // 深夜
@@ -226,6 +228,7 @@
     chabitEl.appendChild(chabitImg);
     chabitEl.appendChild(chabitEyeImg);
     body.appendChild(chabitEl);
+    lastResolvedLook = resolvedLook();
     // 预加载状态与眨眼图，避免第一次换姿态、第一次眨眼时闪空白
     const preloadList = isFullEyeLook()
       ? ['working', 'working_normal', 'working_tired', 'working_closed', 'daydreaming', 'sleeping', 'stretching', 'drinking']
@@ -849,13 +852,15 @@
       try { chrome.storage.local.set({ [XPET.KEYS.chars]: chars }); } catch (_) {}
     };
     XPET.LOOK_GROUPS.forEach((grp) => {
-      const isGrpActive = grp.skins.some((s) => s.id === curLook);
-      const grpName = `${grp.icon} ${en ? grp.nameEn : grp.nameZh}`;
+      const autoId = 'auto:' + grp.id;
+      const isGrpActive = curLook === autoId || grp.skins.some((s) => s.id === curLook);
+      const grpName = `${grp.icon} ${en ? grp.nameEn : grp.nameZh}` + (curLook === autoId ? (en ? ' (Auto)' : '（自动）') : '');
       const parent = document.createElement('div');
       parent.className = 'xpet-menu-item xpet-has-sub';
       parent.innerHTML = `<span>${isGrpActive ? '✓ ' : '　'}${grpName}</span><span class="xpet-submenu-arrow">▶</span>`;
       const sub = document.createElement('div');
       sub.className = 'xpet-submenu';
+      addItem(sub, (curLook === autoId ? '✓ ' : '　') + (en ? '✨ Auto Outfit' : '✨ 自动换装'), () => setLook(autoId));
       grp.skins.forEach((sk) => {
         addItem(sub, (curLook === sk.id ? '✓ ' : '　') + (en ? sk.nameEn : sk.nameZh), () => setLook(sk.id));
       });
@@ -863,6 +868,7 @@
       menu.appendChild(parent);
     });
     addItem(menu, en ? 'Today\'s Summary' : '今日小结', openSummary, 'xpet-menu-sep');
+    addItem(menu, en ? '📸 Desk Card (Share)' : '📸 生成工位卡', () => openDeskCard('today'));
     addItem(menu, en ? 'Today\'s Stats' : '今日统计', () => showChipFor(5000));
     addItem(menu, (isQuietToday() ? '✓ ' : '') + (en ? 'Quiet Today (anim only)' : '今天安静（只保留动画）'), toggleQuietToday);
 
@@ -1531,6 +1537,9 @@
     }
     updatePose(active);
     if (settingsLoaded) applyScene(); // 跟随时段模式：跨小时无缝更新场景（结果变化时才动 DOM）
+    if (chabitEl && activeChar()?.look?.startsWith('auto:') && resolvedLook() !== lastResolvedLook) {
+      applyChar(); // 自动换装：跨时段无缝切换时装
+    }
 
     refreshChip();
     if (pendingSec >= 15 || pendingScroll >= 3000) flush();
@@ -1850,6 +1859,16 @@
     const next = XPET.ACCESSORIES_ENABLED ? XPET.ACCESSORIES.find((a) => a.need > xpDays) : null;
     summaryEl.appendChild(mk('div', 'xpet-sum-sec', en ? 'Companion' : '陪伴'));
     summaryEl.appendChild(mk('div', 'xpet-sum-sub', (en ? `${xpDays} days together` : `一起 ${xpDays} 天`) + (XPET.ACCESSORIES_ENABLED ? (next ? `　${next.icon}${next.name} 还差 ${next.need - xpDays} 天` : '　桌上的东西都齐了') : '')));
+
+    // ⑥ 工位卡快捷按钮
+    const cardBtn = mk('button', 'xpet-sum-card-btn', en ? '📸 Share Desk Card (Today / Week)' : '📸 生成工位卡（今日 / 本周）');
+    cardBtn.type = 'button';
+    cardBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      closeSummary();
+      openDeskCard('today');
+    });
+    summaryEl.appendChild(cardBtn);
     document.body.appendChild(summaryEl);
 
     const r = root.getBoundingClientRect();
@@ -1862,6 +1881,186 @@
     summaryEl.addEventListener('mouseenter', () => clearTimeout(summaryTimer)); // 鼠标放在卡片上时不自动收起，方便慢慢看
     summaryEl.addEventListener('mouseleave', () => armClose(8000));
     armClose(30000); // 不用管它，30 秒后自己收起
+  }
+
+  // =====================================================
+  // 工位卡（今日 / 本周）：温暖手绘风分享图 + 一键发到 X
+  // =====================================================
+  let cardModalEl = null;
+  function closeDeskCard() {
+    if (cardModalEl) { cardModalEl.remove(); cardModalEl = null; }
+  }
+  async function loadPeriodStats(period) {
+    const pad = (n) => String(n).padStart(2, '0');
+    const fmtD = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    const now = new Date();
+    const todayStr = fmtD(now);
+    if (period !== 'week') {
+      return {
+        stats: {
+          seconds: totalSeconds(),
+          post: counts.post || 0,
+          like: counts.like || 0,
+          repost: counts.repost || 0,
+          bookmark: counts.bookmark || 0,
+          follow: counts.follow || 0,
+        },
+        dateRange: todayStr,
+      };
+    }
+    const res = await new Promise((resolve) => {
+      try { chrome.storage.local.get(XPET.HIST_KEY, (r) => resolve((r && r[XPET.HIST_KEY]) || {})); }
+      catch (_) { resolve({}); }
+    });
+    const sum = { seconds: 0, post: 0, like: 0, repost: 0, bookmark: 0, follow: 0 };
+    const startD = new Date(now.getTime() - 6 * 86400000);
+    for (let i = 0; i < 7; i++) {
+      const k = fmtD(new Date(startD.getTime() + i * 86400000));
+      const d = k === todayStr
+        ? { seconds: totalSeconds(), post: counts.post || 0, like: counts.like || 0, repost: counts.repost || 0, bookmark: counts.bookmark || 0, follow: counts.follow || 0 }
+        : (res[k] || {});
+      sum.seconds += d.seconds || 0;
+      sum.post += d.post || 0;
+      sum.like += d.like || 0;
+      sum.repost += d.repost || 0;
+      sum.bookmark += d.bookmark || 0;
+      sum.follow += d.follow || 0;
+    }
+    return {
+      stats: sum,
+      dateRange: `${pad(startD.getMonth() + 1)}/${pad(startD.getDate())} - ${pad(now.getMonth() + 1)}/${pad(now.getDate())}`,
+    };
+  }
+  async function openDeskCard(initPeriod) {
+    if (typeof CCBD_CARD === 'undefined') return;
+    closeDeskCard();
+    const en = typeof CCBD_I18N !== 'undefined' && CCBD_I18N.isEn();
+    let period = initPeriod || 'today';
+    let curCanvas = null;
+    let curOpts = null;
+
+    const backdrop = document.createElement('div');
+    backdrop.id = 'xpet-card-modal';
+    backdrop.addEventListener('click', (e) => { if (e.target === backdrop) closeDeskCard(); });
+
+    const box = document.createElement('div');
+    box.className = 'xpet-card-box';
+    const head = document.createElement('div');
+    head.className = 'xpet-card-head';
+    const tabs = document.createElement('div');
+    tabs.className = 'xpet-card-tabs';
+    const tabToday = document.createElement('button');
+    tabToday.type = 'button';
+    tabToday.textContent = en ? 'Today' : '今日工位卡';
+    const tabWeek = document.createElement('button');
+    tabWeek.type = 'button';
+    tabWeek.textContent = en ? 'This Week (7d)' : '本周工位卡';
+    tabs.appendChild(tabToday);
+    tabs.appendChild(tabWeek);
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'xpet-card-close';
+    closeBtn.textContent = '✕';
+    closeBtn.addEventListener('click', closeDeskCard);
+    head.appendChild(tabs);
+    head.appendChild(closeBtn);
+
+    const previewWrap = document.createElement('div');
+    previewWrap.className = 'xpet-card-preview';
+    const previewImg = document.createElement('img');
+    previewImg.alt = 'Desk Card';
+    previewWrap.appendChild(previewImg);
+
+    const tipEl = document.createElement('div');
+    tipEl.className = 'xpet-card-tip';
+
+    const actions = document.createElement('div');
+    actions.className = 'xpet-card-actions';
+    const btnTweet = document.createElement('button');
+    btnTweet.type = 'button';
+    btnTweet.className = 'xpet-card-primary';
+    btnTweet.textContent = en ? '𝕏 Copy & Post to X' : '𝕏 复制图片并发到 X';
+    const btnCopy = document.createElement('button');
+    btnCopy.type = 'button';
+    btnCopy.textContent = en ? '📋 Copy Image' : '📋 仅复制图片';
+    const btnSave = document.createElement('button');
+    btnSave.type = 'button';
+    btnSave.textContent = en ? '💾 Save PNG' : '💾 保存 PNG';
+    actions.appendChild(btnTweet);
+    actions.appendChild(btnCopy);
+    actions.appendChild(btnSave);
+
+    box.appendChild(head);
+    box.appendChild(previewWrap);
+    box.appendChild(tipEl);
+    box.appendChild(actions);
+    backdrop.appendChild(box);
+    document.body.appendChild(backdrop);
+    cardModalEl = backdrop;
+
+    const copyCanvasToClipboard = async () => {
+      if (!curCanvas) return false;
+      try {
+        const blob = await new Promise((res) => curCanvas.toBlob(res, 'image/png'));
+        if (blob && navigator.clipboard && window.ClipboardItem) {
+          await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+          return true;
+        }
+      } catch (_) {}
+      return false;
+    };
+
+    const refreshCard = async () => {
+      tabToday.classList.toggle('active', period === 'today');
+      tabWeek.classList.toggle('active', period === 'week');
+      const { stats, dateRange } = await loadPeriodStats(period);
+      const c = activeChar();
+      const petImgUrl = c.img || chabitUrl(isFullEyeLook() ? 'working_normal' : 'working');
+      const sceneDef = curSceneId ? XPET.SCENES.find((s) => s.id === curSceneId) : null;
+      const sceneImgUrl = sceneDef ? chrome.runtime.getURL(`scenes/${sceneDef.file}`) : '';
+      const quote = lineFor('click') || (en ? 'Hanging out in the corner of your screen.' : '今天也在屏幕角落陪着。');
+      curOpts = {
+        period,
+        stats,
+        dateRange,
+        xpDays: xpDays || 1,
+        petImgUrl,
+        sceneImgUrl,
+        charName: c.name || 'CiCi',
+        quote,
+        lang: en ? 'en' : 'zh',
+      };
+      curCanvas = await CCBD_CARD.render(curOpts);
+      previewImg.src = curCanvas.toDataURL('image/png');
+      tipEl.textContent = en
+        ? 'Click "Copy & Post to X", then press Ctrl+V in the tweet box to attach your card.'
+        : '点击「复制图片并发到 X」后，在弹出的发推框按 Ctrl+V 即可直接贴图。';
+    };
+
+    tabToday.addEventListener('click', () => { period = 'today'; refreshCard(); });
+    tabWeek.addEventListener('click', () => { period = 'week'; refreshCard(); });
+    btnCopy.addEventListener('click', async () => {
+      const ok = await copyCanvasToClipboard();
+      tipEl.textContent = ok
+        ? (en ? '✅ Image copied to clipboard!' : '✅ 图片已复制到剪贴板！')
+        : (en ? '⚠️ Clipboard blocked — please use Save PNG.' : '⚠️ 剪贴板写入受限，请点「保存 PNG」。');
+    });
+    btnSave.addEventListener('click', () => {
+      if (!curCanvas) return;
+      const a = document.createElement('a');
+      a.download = `ccbuddy-card-${period}.png`;
+      a.href = curCanvas.toDataURL('image/png');
+      a.click();
+    });
+    btnTweet.addEventListener('click', async () => {
+      const ok = await copyCanvasToClipboard();
+      tipEl.textContent = ok
+        ? (en ? '✅ Copied! Press Ctrl+V in the X composer to paste the card.' : '✅ 图片已复制！在弹出的 X 发推框按 Ctrl+V 贴图即可。')
+        : (en ? '⚠️ Could not copy image automatically — save PNG and attach it.' : '⚠️ 未能自动复制图片，可点「保存 PNG」后手动上传。');
+      window.open(CCBD_CARD.buildTweetUrl(curOpts), '_blank', 'noopener,noreferrer');
+    });
+
+    refreshCard();
   }
 
   // =====================================================

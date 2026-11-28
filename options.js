@@ -206,10 +206,12 @@
     lookSel.value = curGrp.id;
     const skinSel = el('select');
     skinSel.style.marginLeft = '6px';
+    const autoId = 'auto:' + curGrp.id;
+    skinSel.appendChild(el('option', { value: autoId, textContent: en ? '✨ Auto Outfit' : '✨ 自动换装' }));
     curGrp.skins.forEach((sk) => {
       skinSel.appendChild(el('option', { value: sk.id, textContent: en ? sk.nameEn : sk.nameZh }));
     });
-    skinSel.value = curGrp.skins.some((s) => s.id === c.look) ? c.look : curGrp.skins[0].id;
+    skinSel.value = (c.look === autoId || curGrp.skins.some((s) => s.id === c.look)) ? c.look : curGrp.skins[0].id;
     lookSel.addEventListener('change', () => {
       const nextGrp = XPET.LOOK_GROUPS.find((g) => g.id === lookSel.value) || XPET.LOOK_GROUPS[0];
       c.look = nextGrp.skins[0].id;
@@ -541,6 +543,22 @@
     $('site-okx').checked = sites.okx !== false;
   if ($('site-weibo')) $('site-weibo').checked = sites.weibo !== false;
   if ($('site-zhihu')) $('site-zhihu').checked = sites.zhihu !== false;
+  // 为带社区署名的站点展示 by @author 链接（只渲染一次）
+  XPET.SITES.forEach((s) => {
+    const cb = $('site-' + s.key);
+    if (!cb || !s.author || cb.dataset.authorMounted) return;
+    cb.dataset.authorMounted = '1';
+    const label = cb.closest('label');
+    if (!label) return;
+    const badge = el('a', {
+      href: s.authorUrl || 'https://github.com/laochenjames/CCbuddy/blob/main/CONTRIBUTING_SITES.md',
+      target: '_blank',
+      rel: 'noopener noreferrer',
+      textContent: `by ${s.author}`,
+      style: 'margin-left:8px; font-size:11px; color:#8c6b53; text-decoration:none; padding:1px 6px; border-radius:999px; background:rgba(217,107,39,0.08);',
+    });
+    label.appendChild(badge);
+  });
     // 背景场景 UI 初始化与同步
     const sc = settings.scene || { mode: 'off', id: 'rain' };
     $('s-sceneMode').value = sc.mode || 'off';

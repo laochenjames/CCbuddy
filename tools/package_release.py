@@ -18,6 +18,7 @@ OUTPUT_ZIP = os.path.join(BASE_DIR, f'ccbd-v{VERSION}.zip')
 INCLUDE_FILES = [
     'manifest.json',
     'i18n.js',
+    'card.js',
     'background.js',
     'content.js',
     'popup.html',
@@ -83,7 +84,7 @@ def run_tests():
         return
 
     # 1. 语法检查 (node --check)
-    check_files = ['i18n.js', 'content.js', 'options.js', 'background.js', 'popup.js', 'shared.js', 'stories.js']
+    check_files = ['i18n.js', 'card.js', 'content.js', 'options.js', 'background.js', 'popup.js', 'shared.js', 'stories.js']
     for js_file in check_files:
         fpath = os.path.join(BASE_DIR, js_file)
         result = subprocess.run([node, '--check', fpath], cwd=BASE_DIR)

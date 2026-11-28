@@ -184,6 +184,8 @@ const XPET = {
       generic: false,
       clickPool: 'clickX',
       ctrlEnterPost: true,
+      author: '@laochenjames',
+      authorUrl: 'https://x.com/laochenjames',
       matchHost: (host) => host === 'x.com' || host.endsWith('.x.com') || host === 'twitter.com' || host.endsWith('.twitter.com'),
       allowPath: (path) => !XPET.X_EXCLUDE_PATH.test(path),
     },
@@ -599,10 +601,34 @@ const XPET = {
       ],
     },
   ],
-  VALID_LOOKS: ['chabit', 'chabit2', 'deepseek', 'deepseek2', 'deepseek3', 'grok', 'grok2', 'grok3', 'baozou1', 'baozou2'],
+  VALID_LOOKS: [
+    'chabit', 'chabit2', 'auto:chabit',
+    'deepseek', 'deepseek2', 'deepseek3', 'auto:deepseek',
+    'grok', 'grok2', 'grok3', 'auto:grok',
+    'baozou1', 'baozou2', 'auto:baozou',
+  ],
   FULL_EYE_LOOKS: ['chabit2', 'deepseek2', 'deepseek3', 'grok2', 'grok3', 'baozou1', 'baozou2'],
   lookGroupOf(lookId) {
+    if (typeof lookId === 'string' && lookId.startsWith('auto:')) {
+      const gid = lookId.slice(5);
+      return XPET.LOOK_GROUPS.find((g) => g.id === gid) || XPET.LOOK_GROUPS[0];
+    }
     return XPET.LOOK_GROUPS.find((g) => g.skins.some((s) => s.id === lookId)) || XPET.LOOK_GROUPS[0];
+  },
+  // 将 'auto:<groupId>' 解析为当前时段对应的具体皮肤 id（同一天同一时段稳定不变，跨时段自动换装）
+  resolveLook(lookId, dateKey, hour) {
+    if (typeof lookId === 'string' && lookId.startsWith('auto:')) {
+      const grp = XPET.lookGroupOf(lookId);
+      const skins = grp.skins || [];
+      if (!skins.length) return 'chabit';
+      const now = new Date();
+      const dk = dateKey || `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      const h = typeof hour === 'number' ? hour : now.getHours();
+      const slot = h >= 5 && h < 11 ? 0 : h >= 11 && h < 17 ? 1 : h >= 17 && h < 20 ? 2 : 3;
+      const hash = XPET._sceneHash(`${dk}:${grp.id}:${slot}`);
+      return skins[hash % skins.length].id;
+    }
+    return XPET.VALID_LOOKS.includes(lookId) ? lookId : 'chabit';
   },
 
   // 内置形象：没有上传自定义图片时使用

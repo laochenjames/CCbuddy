@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "default_locale": "zh_CN",
   "name": "__MSG_extName__",
-  "version": "0.15.2",
+  "version": "0.15.3",
   "description": "__MSG_extDesc__",
   "permissions": [
     "storage",
@@ -62,6 +62,7 @@
         "i18n.js",
         "shared.js",
         "stories.js",
+        "card.js",
         "content.js"
       ],
       "css": [
