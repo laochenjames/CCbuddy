@@ -948,7 +948,7 @@
 
     menu.appendChild(sceneMenuParent);
 
-    addItem(menu, '暂时隐藏 (Alt+P)', toggleHide, 'xpet-menu-sep');
+    addItem(menu, en ? '🕶️ Boss Key · Hide (Alt+P)' : '🕶️ 老板键 · 瞬间隐藏 (Alt+P)', toggleHide, 'xpet-menu-sep');
     addItem(menu, '设置 / 添加角色…', () => {
       try { chrome.runtime.sendMessage({ type: 'openOptions' }); } catch (_) {}
     });
@@ -2019,6 +2019,15 @@
       const sceneDef = curSceneId ? XPET.SCENES.find((s) => s.id === curSceneId) : null;
       const sceneImgUrl = sceneDef ? chrome.runtime.getURL(`scenes/${sceneDef.file}`) : '';
       const quote = lineFor('click') || (en ? 'Hanging out in the corner of your screen.' : '今天也在屏幕角落陪着。');
+      let charLabel = c.name || 'CiCi';
+      if (!c.img) {
+        const resolvedLook = XPET.resolveLook(c.look || 'chabit');
+        const grp = XPET.lookGroupOf(resolvedLook);
+        const skin = grp && grp.skins.find((s) => s.id === resolvedLook);
+        const grpName = grp ? (en ? grp.nameEn : grp.nameZh) : charLabel;
+        const skinName = skin ? (en ? skin.nameEn : skin.nameZh) : '';
+        charLabel = skinName ? `${grpName} · ${skinName}` : grpName;
+      }
       curOpts = {
         period,
         stats,
@@ -2026,7 +2035,7 @@
         xpDays: xpDays || 1,
         petImgUrl,
         sceneImgUrl,
-        charName: c.name || 'CiCi',
+        charName: charLabel,
         quote,
         lang: en ? 'en' : 'zh',
       };

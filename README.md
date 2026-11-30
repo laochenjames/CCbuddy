@@ -1,4 +1,4 @@
-# 🐾 CCbuddy 网页搭子 (CCbuddy)
+# 🐾 CCbuddy 摸鱼搭子 (CCbuddy)
 
 <p align="center">
   <img src="sprites/chabit/working.webp" width="160" alt="CCbuddy CiCi" />
@@ -6,7 +6,7 @@
   <img src="sprites/grok/working.webp" width="160" alt="CCbuddy Grok" />
 </p>
 
-> 一只陪你逛主流社交与内容平台的卡通网页搭子，支持中英双语、多形象换装、手绘氛围背景与今日/本周工位卡分享。是你在屏幕里的「嘴替」：不劝导、不催促、不评判。
+> 一只陪你逛主流社交与内容平台的卡通摸鱼搭子，支持中英双语、多形象换装、手绘氛围背景与今日/本周摸鱼工位卡分享。是你在屏幕里的「嘴替」：不劝导、不催促、不评判。
 
 [![Chrome Web Store](https://img.shields.io/badge/Chrome%20Web%20Store-CCbuddy%20%E7%BD%91%E9%A1%B5%E6%90%AD%E5%AD%90-4285F4?logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/bogepjknpileffdiipmdkopigfilpafp)
 [![GitHub Repo](https://img.shields.io/badge/GitHub-laochenjames%2FCCbuddy-blue?logo=github)](https://github.com/laochenjames/CCbuddy)

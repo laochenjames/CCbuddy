@@ -84,7 +84,7 @@ const XPET = {
   // 语气：贴合用户，不劝导、不评判；第一人称，替用户说出那一刻可能在想的话；被点击时说「我也在……」。
   // 句式尽量用犹豫、开放的口吻，不下断言，不报时长，不卖萌。
   DEFAULT_PHRASES: {
-    click: ['我也在发呆', '嗯，我在', '我也在看屏幕', '刚走神了一下', '…在呢'],
+    click: ['我也在发呆', '嗯，我在', '我也在摸鱼', '刚走神了一下', '…在呢', '嘘，我也在偷看屏幕'],
     clickX: ['我也在刷推特', '这条我也看到了', '我也在翻时间线', '推特今天好像挺热闹'],
     clickBinance: ['我也在看广场', '我也在翻帖子', '广场今天好像挺吵的', '我也在看行情，嗯'],
     clickOkx: ['我也在逛星球', '我也在看这边的帖子', '星球今天有点热闹', '我也在刷'],
@@ -571,10 +571,10 @@ const XPET = {
     {
       id: 'deepseek',
       icon: '🐋',
-      nameZh: 'DeepSeek',
-      nameEn: 'DeepSeek',
+      nameZh: '大肥鱼',
+      nameEn: 'BigFatFish',
       skins: [
-        { id: 'deepseek', nameZh: '女仆大肥鱼', nameEn: 'Maid Outfit' },
+        { id: 'deepseek', nameZh: '经典女仆', nameEn: 'Maid Outfit' },
         { id: 'deepseek2', nameZh: '冬日暖帽', nameEn: 'Winter Cozy' },
         { id: 'deepseek3', nameZh: '学院眼镜', nameEn: 'Academy Glasses' },
       ],
@@ -582,8 +582,8 @@ const XPET = {
     {
       id: 'grok',
       icon: '🤖',
-      nameZh: 'Grok',
-      nameEn: 'Grok',
+      nameZh: 'ANI',
+      nameEn: 'ANI',
       skins: [
         { id: 'grok', nameZh: '哥特连衣裙', nameEn: 'Gothic Dress' },
         { id: 'grok2', nameZh: '红白巫女', nameEn: 'Shrine Maiden' },
@@ -597,7 +597,7 @@ const XPET = {
       nameEn: 'Rage Comic',
       skins: [
         { id: 'baozou1', nameZh: '经典原版', nameEn: 'Classic' },
-        { id: 'baozou2', nameZh: '女仆大肥鱼', nameEn: 'DeepSeek Cosplay' },
+        { id: 'baozou2', nameZh: '女仆大肥鱼', nameEn: 'BigFatFish Cosplay' },
       ],
     },
   ],
@@ -635,8 +635,8 @@ const XPET = {
   builtinChar(look) {
     const names = {
       chabit: 'CICI', chabit2: 'CICI',
-      deepseek: 'DeepSeek', deepseek2: 'DeepSeek', deepseek3: 'DeepSeek',
-      grok: 'Grok', grok2: 'Grok', grok3: 'Grok',
+      deepseek: '大肥鱼', deepseek2: '大肥鱼', deepseek3: '大肥鱼',
+      grok: 'ANI', grok2: 'ANI', grok3: 'ANI',
       baozou1: '暴走漫画', baozou2: '暴走·大肥鱼',
     };
     return { id: look, name: names[look] || look, img: null, look, accessory: "none", size: XPET.DEFAULT_SIZE, sprites: {}, phrases: XPET.defaultPhrases() };
@@ -1114,6 +1114,14 @@ const XPET = {
   AI: {
     PERSONAS: [
       {
+        id: 'slacker',
+        name: '🐟 带薪摸鱼搭子',
+        look: 'chabit',
+        charName: 'CICI',
+        persona: '坐在屏幕角落陪着一起带薪摸鱼的同伙，轻松松弛、用第一人称自言自语；只吐槽工位、时间线或自己走神，绝不劝人回去干活。',
+        custom: '带点“嘘，我也在摸鱼”的同伙默契，轻松有梗、不说教不评判。',
+      },
+      {
         id: 'degen',
         name: '🐸 Web3 Degen 交易员',
         look: 'chabit',
@@ -1166,12 +1174,12 @@ const XPET = {
     LOOK_NAMES: {
       chabit: 'CiCi（经典原版）',
       chabit2: 'CiCi（小熊围巾）',
-      deepseek: 'DeepSeek（女仆大肥鱼）',
-      deepseek2: 'DeepSeek（冬日暖帽）',
-      deepseek3: 'DeepSeek（学院眼镜）',
-      grok: 'Grok（哥特连衣裙）',
-      grok2: 'Grok（红白巫女）',
-      grok3: 'Grok（棒球夹克）',
+      deepseek: '大肥鱼（经典女仆）',
+      deepseek2: '大肥鱼（冬日暖帽）',
+      deepseek3: '大肥鱼（学院眼镜）',
+      grok: 'ANI（哥特连衣裙）',
+      grok2: 'ANI（红白巫女）',
+      grok3: 'ANI（棒球夹克）',
       baozou1: '暴走漫画（经典原版）',
       baozou2: '暴走漫画（女仆大肥鱼）',
     },

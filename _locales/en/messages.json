@@ -1,14 +1,14 @@
 {
   "extName": {
-    "message": "CCbuddy Web Buddy",
+    "message": "CCbuddy Desk Buddy",
     "description": "Extension name"
   },
   "extDesc": {
-    "message": "A cute browser web buddy for social and video sites that speaks your mind while you browse, post, and like — with custom looks, outfits, and scenes.",
+    "message": "A cute browser desk buddy for social and video sites that speaks your mind while you browse, post, and like — with outfits, scenes, and shareable desk cards.",
     "description": "Extension description"
   },
   "actionTitle": {
-    "message": "CCbuddy Web Buddy · Quick Toggle",
+    "message": "CCbuddy Desk Buddy · Quick Toggle",
     "description": "Browser action tooltip"
   }
 }

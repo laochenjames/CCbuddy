@@ -170,17 +170,22 @@ const CCBD_I18N = (() => {
   const LOOK_NAMES_EN = {
     chabit: 'CiCi (Classic)',
     chabit2: 'CiCi (Bear Scarf)',
-    deepseek: 'DeepSeek (Maid Outfit)',
-    deepseek2: 'DeepSeek (Winter Cozy)',
-    deepseek3: 'DeepSeek (Academy Glasses)',
-    grok: 'Grok (Gothic Dress)',
-    grok2: 'Grok (Shrine Maiden)',
-    grok3: 'Grok (Varsity Jacket)',
+    deepseek: 'BigFatFish (Maid Outfit)',
+    deepseek2: 'BigFatFish (Winter Cozy)',
+    deepseek3: 'BigFatFish (Academy Glasses)',
+    grok: 'ANI (Gothic Dress)',
+    grok2: 'ANI (Shrine Maiden)',
+    grok3: 'ANI (Varsity Jacket)',
     baozou1: 'Rage Comic (Classic)',
-    baozou2: 'Rage Comic (DeepSeek Cosplay)',
+    baozou2: 'Rage Comic (BigFatFish Cosplay)',
   };
 
   const PERSONAS_EN = {
+    slacker: {
+      name: '🐟 Paid Slacking Buddy',
+      persona: 'Chill desk partner quietly browsing feeds alongside you during work breaks, speaking in first person with cozy humor; never preachy or judgmental.',
+      custom: 'Lighthearted desk-break vibes, self-talk about browsing and zoning out, never tell the user to get back to work.',
+    },
     degen: {
       name: '🐸 Web3 Degen Trader',
       persona: 'Enthusiastic and witty Web3 on-chain trader full of crypto slang, watching X and Square feeds and speaking in first person.',
@@ -217,8 +222,8 @@ const CCBD_I18N = (() => {
   const UI = {
     zh: {
       // Popup
-      'popup.title': 'CCbuddy 网页搭子 · 快捷开关',
-      'popup.brand': 'CCbuddy 网页搭子',
+      'popup.title': 'CCbuddy 摸鱼搭子 · 快捷开关',
+      'popup.brand': 'CCbuddy 摸鱼搭子',
       'popup.sub': '上网搭子 · 快捷站点控制',
       'popup.detecting': '检测当前页面中…',
       'popup.sitesTitle': '生效站点开关',
@@ -279,8 +284,8 @@ const CCBD_I18N = (() => {
       'pet.hiddenToast': '伴宠已隐藏，按 Alt+P 可随时唤回',
 
       // Options
-      'opt.title': 'CCbuddy 网页搭子 · 设置',
-      'opt.hintHtml': '修改会自动保存，已打开的页面会立刻生效，不需要刷新。在页面上<b>右键点击网页搭子</b>也可以快速切换形象与换装。',
+      'opt.title': 'CCbuddy 摸鱼搭子 · 设置',
+      'opt.hintHtml': '修改会自动保存，已打开的页面会立刻生效，不需要刷新。在页面上<b>右键点击摸鱼搭子</b>也可以快速切换形象与换装。',
       'opt.langLabel': '界面语言 / Language：',
       'opt.langAuto': '自动跟随浏览器 (Auto)',
       'opt.langZh': '简体中文',
@@ -363,9 +368,9 @@ const CCBD_I18N = (() => {
     },
     en: {
       // Popup
-      'popup.title': 'CCbuddy Web Buddy · Quick Toggle',
-      'popup.brand': 'CCbuddy Web Buddy',
-      'popup.sub': 'Web Buddy · Quick Site Control',
+      'popup.title': 'CCbuddy Desk Buddy · Quick Toggle',
+      'popup.brand': 'CCbuddy Desk Buddy',
+      'popup.sub': 'Desk Buddy · Quick Site Control',
       'popup.detecting': 'Checking current page…',
       'popup.sitesTitle': 'Active Sites',
       'popup.site.x.name': 'X / Twitter',
@@ -425,8 +430,8 @@ const CCBD_I18N = (() => {
       'pet.hiddenToast': 'Pet hidden. Press Alt+P anytime to bring it back.',
 
       // Options
-      'opt.title': 'CCbuddy Web Buddy · Settings',
-      'opt.hintHtml': 'Changes save automatically and apply immediately without refreshing. You can also <b>right-click your web buddy</b> on any page to switch looks & outfits.',
+      'opt.title': 'CCbuddy Desk Buddy · Settings',
+      'opt.hintHtml': 'Changes save automatically and apply immediately without refreshing. You can also <b>right-click your desk buddy</b> on any page to switch looks & outfits.',
       'opt.langLabel': 'Language / 界面语言:',
       'opt.langAuto': 'Auto (Follow Browser)',
       'opt.langZh': '简体中文 (Chinese)',
