@@ -215,7 +215,7 @@
         value: sk.id,
         disabled: locked,
         textContent: locked
-          ? (en ? `🔒 ${skinName} (Unlocks Day ${sk.unlockDays})` : `🔒 ${skinName}（签到 ${sk.unlockDays} 天解锁）`)
+          ? (en ? `🔒 ${skinName} (Unlocks Day ${sk.unlockDays})` : `🔒 ${skinName}（第 ${sk.unlockDays} 天解锁）`)
           : skinName,
       }));
     });

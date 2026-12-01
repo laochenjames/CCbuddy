@@ -868,7 +868,7 @@
           const left = Math.max(1, (sk.unlockDays || 0) - (xpDays || 0));
           const label = en
             ? `🔒 ${skinName} (Day ${sk.unlockDays}, ${left}d left)`
-            : `🔒 ${skinName}（签到 ${sk.unlockDays} 天解锁，还差 ${left} 天）`;
+            : `🔒 ${skinName}（第 ${sk.unlockDays} 天解锁，还差 ${left} 天）`;
           addItem(sub, label, null, 'xpet-menu-disabled');
         } else {
           addItem(sub, (curLook === sk.id ? '✓ ' : '　') + skinName, () => setLook(sk.id));
