@@ -40,7 +40,15 @@ INCLUDE_DIRS = [
 ]
 
 # 这一版只带小桌宠：teddy / cat / doge / pepe 的素材仍留在仓库里，但不打进包（恢复角色时把目录名加回这里）
-SPRITE_DIRS_IN_PACKAGE = {'chabit', 'chabit2', 'deepseek', 'deepseek2', 'deepseek3', 'grok', 'grok2', 'grok3', 'baozou1', 'baozou2'}
+SPRITE_DIRS_IN_PACKAGE = {
+    'chabit', 'chabit2',
+    'deepseek', 'deepseek2', 'deepseek3', 'deepseek4',
+    'grok', 'grok2', 'grok3', 'grok4', 'grok5', 'grok6',
+    'baozou1', 'baozou2',
+    'xiaoc1', 'xiaoc5', 'xiaoc6',
+    'maomao1', 'maomao3', 'maomao4',
+    'longniang1', 'longniang2', 'longniang3', 'longniang4',
+}
 
 def make_zip():
     if os.path.exists(OUTPUT_ZIP):
