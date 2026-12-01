@@ -179,7 +179,7 @@
   const CHABIT_EYE = { x: 380 / 1024, y: 285 / 1024, w: 255 / 1024, h: 100 / 1024 }; // 与 tools/build_pet_assets.py 的 EYE_BBOX 一致
   const CHABIT_SLEEP_AFTER_MS = 5 * 60 * 1000; // 发呆满 5 分钟后趴下睡着
   let chabitEl = null, chabitImg = null, chabitEyeImg = null, chabitState = '', chabitBlinkTimer = null, sleepySince = 0;
-  const resolvedLook = () => XPET.resolveLook(activeChar()?.look);
+  const resolvedLook = () => XPET.resolveLook(activeChar()?.look, undefined, undefined, xpDays);
   let lastResolvedLook = '';
   const chabitUrl = (name) => {
     try {
@@ -862,7 +862,17 @@
       sub.className = 'xpet-submenu';
       addItem(sub, (curLook === autoId ? '✓ ' : '　') + (en ? '✨ Auto Outfit' : '✨ 自动换装'), () => setLook(autoId));
       grp.skins.forEach((sk) => {
-        addItem(sub, (curLook === sk.id ? '✓ ' : '　') + (en ? sk.nameEn : sk.nameZh), () => setLook(sk.id));
+        const skinName = en ? sk.nameEn : sk.nameZh;
+        const locked = !XPET.isSkinUnlocked(sk.id, xpDays) && curLook !== sk.id;
+        if (locked) {
+          const left = Math.max(1, (sk.unlockDays || 0) - (xpDays || 0));
+          const label = en
+            ? `🔒 ${skinName} (Day ${sk.unlockDays}, ${left}d left)`
+            : `🔒 ${skinName}（签到 ${sk.unlockDays} 天解锁，还差 ${left} 天）`;
+          addItem(sub, label, null, 'xpet-menu-disabled');
+        } else {
+          addItem(sub, (curLook === sk.id ? '✓ ' : '　') + skinName, () => setLook(sk.id));
+        }
       });
       parent.appendChild(sub);
       menu.appendChild(parent);
@@ -1674,6 +1684,10 @@
             const mins = Math.round(secs / 60);
             settled[d] = { min: mins };
           });
+          // 每日自动签到：当天只要打开过支持页面即记为已签到
+          if (!settled[today]) {
+            settled[today] = { min: 0, checkin: true };
+          }
           const keep = Object.keys(settled).sort().slice(-400);
           const trimmed = {};
           keep.forEach((d) => { trimmed[d] = settled[d]; });
@@ -1715,6 +1729,15 @@
         const storyAnn = Array.isArray(rec.stories) ? rec.stories : [];
         const newStories = XPET.STORIES.filter((s) => s.need <= days && !storyAnn.includes(s.id));
         const newly = XPET.ACCESSORIES_ENABLED ? XPET.ACCESSORIES.filter((a) => a.need > 0 && a.need <= days && !announced.includes(a.id)) : [];
+        const announcedSkins = Array.isArray(rec.unlockedSkins) ? rec.unlockedSkins : [];
+        const newlySkins = [];
+        XPET.LOOK_GROUPS.forEach((g) => {
+          g.skins.forEach((sk) => {
+            if (sk.unlockDays > 0 && sk.unlockDays <= days && !announcedSkins.includes(sk.id)) {
+              newlySkins.push({ group: g, skin: sk });
+            }
+          });
+        });
 
         if (newMs.length) {
           const ackMs = () => updateKey(XPET.XP_KEY, () => ({}), (cur) => {
@@ -1740,6 +1763,25 @@
               const ann = Array.isArray(cur.announced) ? cur.announced.slice() : [];
               ids.forEach((id) => { if (!ann.includes(id)) ann.push(id); });
               return { ...cur, announced: ann };
+            }),
+          });
+        }
+
+        if (newlySkins.length) {
+          const en = typeof CCBD_I18N !== 'undefined' && CCBD_I18N.isEn();
+          const last = newlySkins[newlySkins.length - 1];
+          const label = en
+            ? `${last.group.nameEn} · ${last.skin.nameEn}`
+            : `${last.group.nameZh}·${last.skin.nameZh}`;
+          const sids = newlySkins.map((x) => x.skin.id);
+          enqueueAnnounce({
+            key: 'skin:' + sids.join(','),
+            type: 'unlock',
+            prepare: () => { unlockName = label; },
+            ack: () => updateKey(XPET.XP_KEY, () => ({}), (cur) => {
+              const ann = Array.isArray(cur.unlockedSkins) ? cur.unlockedSkins.slice() : [];
+              sids.forEach((id) => { if (!ann.includes(id)) ann.push(id); });
+              return { ...cur, unlockedSkins: ann };
             }),
           });
         }
@@ -2021,7 +2063,7 @@
       const quote = lineFor('click') || (en ? 'Hanging out in the corner of your screen.' : '今天也在屏幕角落陪着。');
       let charLabel = c.name || 'CiCi';
       if (!c.img) {
-        const resolvedLook = XPET.resolveLook(c.look || 'chabit');
+        const resolvedLook = XPET.resolveLook(c.look || 'chabit', undefined, undefined, xpDays);
         const grp = XPET.lookGroupOf(resolvedLook);
         const skin = grp && grp.skins.find((s) => s.id === resolvedLook);
         const grpName = grp ? (en ? grp.nameEn : grp.nameZh) : charLabel;

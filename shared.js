@@ -556,7 +556,7 @@ const XPET = {
     XPET.VOICE_KEYS.forEach((k) => { if (src[k]) c.phrases[k] = src[k].slice(); });
   },
 
-  // 内置形象分组与换装定义（右键菜单、设置页共用）
+  // 内置形象分组与换装定义（右键菜单、设置页共用；unlockDays 表示累计签到天数解锁门槛，0 为默认解锁）
   LOOK_GROUPS: [
     {
       id: 'chabit',
@@ -564,8 +564,8 @@ const XPET = {
       nameZh: 'CiCi',
       nameEn: 'CiCi',
       skins: [
-        { id: 'chabit', nameZh: '经典原版', nameEn: 'Classic' },
-        { id: 'chabit2', nameZh: '小熊围巾', nameEn: 'Bear Scarf' },
+        { id: 'chabit', nameZh: '经典原版', nameEn: 'Classic', unlockDays: 0 },
+        { id: 'chabit2', nameZh: '小熊围巾', nameEn: 'Bear Scarf', unlockDays: 2 },
       ],
     },
     {
@@ -574,9 +574,9 @@ const XPET = {
       nameZh: '大肥鱼',
       nameEn: 'BigFatFish',
       skins: [
-        { id: 'deepseek', nameZh: '经典女仆', nameEn: 'Maid Outfit' },
-        { id: 'deepseek2', nameZh: '冬日暖帽', nameEn: 'Winter Cozy' },
-        { id: 'deepseek3', nameZh: '学院眼镜', nameEn: 'Academy Glasses' },
+        { id: 'deepseek', nameZh: '经典女仆', nameEn: 'Maid Outfit', unlockDays: 0 },
+        { id: 'deepseek2', nameZh: '冬日暖帽', nameEn: 'Winter Cozy', unlockDays: 3 },
+        { id: 'deepseek3', nameZh: '学院眼镜', nameEn: 'Academy Glasses', unlockDays: 6 },
       ],
     },
     {
@@ -585,9 +585,9 @@ const XPET = {
       nameZh: 'ANI',
       nameEn: 'ANI',
       skins: [
-        { id: 'grok', nameZh: '哥特连衣裙', nameEn: 'Gothic Dress' },
-        { id: 'grok2', nameZh: '红白巫女', nameEn: 'Shrine Maiden' },
-        { id: 'grok3', nameZh: '棒球夹克', nameEn: 'Varsity Jacket' },
+        { id: 'grok', nameZh: '哥特连衣裙', nameEn: 'Gothic Dress', unlockDays: 0 },
+        { id: 'grok2', nameZh: '红白巫女', nameEn: 'Shrine Maiden', unlockDays: 4 },
+        { id: 'grok3', nameZh: '棒球夹克', nameEn: 'Varsity Jacket', unlockDays: 7 },
       ],
     },
     {
@@ -596,8 +596,8 @@ const XPET = {
       nameZh: '暴走漫画',
       nameEn: 'Rage Comic',
       skins: [
-        { id: 'baozou1', nameZh: '经典原版', nameEn: 'Classic' },
-        { id: 'baozou2', nameZh: '女仆大肥鱼', nameEn: 'BigFatFish Cosplay' },
+        { id: 'baozou1', nameZh: '经典原版', nameEn: 'Classic', unlockDays: 0 },
+        { id: 'baozou2', nameZh: '女仆大肥鱼', nameEn: 'BigFatFish Cosplay', unlockDays: 5 },
       ],
     },
   ],
@@ -615,11 +615,29 @@ const XPET = {
     }
     return XPET.LOOK_GROUPS.find((g) => g.skins.some((s) => s.id === lookId)) || XPET.LOOK_GROUPS[0];
   },
-  // 将 'auto:<groupId>' 解析为当前时段对应的具体皮肤 id（同一天同一时段稳定不变，跨时段自动换装）
-  resolveLook(lookId, dateKey, hour) {
+  skinMeta(skinId) {
+    for (const grp of XPET.LOOK_GROUPS) {
+      const skin = grp.skins.find((s) => s.id === skinId);
+      if (skin) return { group: grp, skin };
+    }
+    return null;
+  },
+  isSkinUnlocked(skinId, days) {
+    const meta = XPET.skinMeta(skinId);
+    if (!meta) return true;
+    return (meta.skin.unlockDays || 0) <= (Number(days) || 0);
+  },
+  unlockedSkinsOf(groupOrId, days) {
+    const grp = typeof groupOrId === 'string' ? XPET.lookGroupOf(groupOrId) : groupOrId;
+    const skins = (grp && grp.skins) || [];
+    const unlocked = skins.filter((s) => (s.unlockDays || 0) <= (Number(days) || 0));
+    return unlocked.length ? unlocked : skins.slice(0, 1);
+  },
+  // 将 'auto:<groupId>' 解析为当前时段对应的具体皮肤 id（同一天同一时段稳定不变，跨时段自动换装；传入 days 时只在已解锁皮肤中轮换）
+  resolveLook(lookId, dateKey, hour, days) {
     if (typeof lookId === 'string' && lookId.startsWith('auto:')) {
       const grp = XPET.lookGroupOf(lookId);
-      const skins = grp.skins || [];
+      const skins = days != null ? XPET.unlockedSkinsOf(grp, days) : (grp.skins || []);
       if (!skins.length) return 'chabit';
       const now = new Date();
       const dk = dateKey || `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;

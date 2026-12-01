@@ -209,7 +209,15 @@
     const autoId = 'auto:' + curGrp.id;
     skinSel.appendChild(el('option', { value: autoId, textContent: en ? '✨ Auto Outfit' : '✨ 自动换装' }));
     curGrp.skins.forEach((sk) => {
-      skinSel.appendChild(el('option', { value: sk.id, textContent: en ? sk.nameEn : sk.nameZh }));
+      const skinName = en ? sk.nameEn : sk.nameZh;
+      const locked = !XPET.isSkinUnlocked(sk.id, xpDays) && c.look !== sk.id;
+      skinSel.appendChild(el('option', {
+        value: sk.id,
+        disabled: locked,
+        textContent: locked
+          ? (en ? `🔒 ${skinName} (Unlocks Day ${sk.unlockDays})` : `🔒 ${skinName}（签到 ${sk.unlockDays} 天解锁）`)
+          : skinName,
+      }));
     });
     skinSel.value = (c.look === autoId || curGrp.skins.some((s) => s.id === c.look)) ? c.look : curGrp.skins[0].id;
     lookSel.addEventListener('change', () => {
