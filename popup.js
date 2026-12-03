@@ -32,11 +32,35 @@
     settings = XPET.defaultSettings();
   }
 
+  function renderSiteGrid() {
+    const grid = document.getElementById('pop-site-grid');
+    if (!grid) return;
+    grid.innerHTML = '';
+    const sites = settings.sites || {};
+    XPET.SITES.forEach((s) => {
+      const enabled = sites[s.key] !== false;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'site-pill' + (enabled ? ' on' : '');
+      btn.textContent = `${s.icon} ${XPET.siteDisplayName(s)}`;
+      btn.title = enabled
+        ? (CCBD_I18N.isEn() ? 'Enabled (click to disable)' : '已开启（点击关闭）')
+        : (CCBD_I18N.isEn() ? 'Disabled (click to enable)' : '已关闭（点击开启）');
+      btn.addEventListener('click', async () => {
+        const next = !((settings.sites || {})[s.key] !== false);
+        await updateSiteSetting(s.key, next);
+        renderSiteGrid();
+      });
+      grid.appendChild(btn);
+    });
+  }
+
   function applyPopupLang() {
     CCBD_I18N.setLang(settings.lang);
     CCBD_I18N.applyDom(document);
     document.title = CCBD_I18N.t('popup.title');
     if (btnLang) btnLang.textContent = CCBD_I18N.isEn() ? '中文' : 'EN';
+    renderSiteGrid();
     renderTabStatus();
     renderTodayStats();
   }
@@ -49,11 +73,7 @@
     });
   }
 
-  const sites = settings.sites || {};
-  XPET.SITES.forEach((s) => {
-    const cb = document.getElementById('pop-' + s.key);
-    if (cb) cb.checked = sites[s.key] !== false;
-  });
+  renderSiteGrid();
   if (checkQuiet) checkQuiet.checked = !!(settings.quietUntil && Date.now() < settings.quietUntil);
 
   // 3. 渲染当前标签页状态

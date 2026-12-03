@@ -100,6 +100,44 @@ body {
   letter-spacing: 0.5px;
 }
 
+/* 站点紧凑 3 列胶囊网格 */
+.site-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.site-pill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px 4px;
+  border-radius: 8px;
+  border: 1px solid #22303c;
+  background: #15202b;
+  color: #6e7f8d;
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background 0.16s, border-color 0.16s, color 0.16s, opacity 0.16s;
+  opacity: 0.65;
+}
+.site-pill:hover {
+  border-color: #38444d;
+  opacity: 0.9;
+}
+.site-pill.on {
+  background: rgba(29, 161, 242, 0.16);
+  border-color: rgba(29, 161, 242, 0.65);
+  color: #ffffff;
+  font-weight: 600;
+  opacity: 1;
+}
+
 /* 站点开关列表 */
 .site-list {
   display: flex;
