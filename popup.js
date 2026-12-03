@@ -50,9 +50,10 @@
   }
 
   const sites = settings.sites || {};
-  if (checkX) checkX.checked = sites.x !== false;
-  if (checkWeibo) checkWeibo.checked = sites.weibo !== false;
-  if (checkZhihu) checkZhihu.checked = sites.zhihu !== false;
+  XPET.SITES.forEach((s) => {
+    const cb = document.getElementById('pop-' + s.key);
+    if (cb) cb.checked = sites[s.key] !== false;
+  });
   if (checkQuiet) checkQuiet.checked = !!(settings.quietUntil && Date.now() < settings.quietUntil);
 
   // 3. 渲染当前标签页状态
@@ -97,9 +98,10 @@
     renderTabStatus();
   }
 
-  if (checkX) checkX.addEventListener('change', () => updateSiteSetting('x', checkX.checked));
-  if (checkWeibo) checkWeibo.addEventListener('change', () => updateSiteSetting('weibo', checkWeibo.checked));
-  if (checkZhihu) checkZhihu.addEventListener('change', () => updateSiteSetting('zhihu', checkZhihu.checked));
+  XPET.SITES.forEach((s) => {
+    const cb = document.getElementById('pop-' + s.key);
+    if (cb) cb.addEventListener('change', () => updateSiteSetting(s.key, cb.checked));
+  });
   if (checkQuiet) {
     checkQuiet.addEventListener('change', async () => {
       if (checkQuiet.checked) {
