@@ -704,6 +704,7 @@ const XPET = {
     'maomao1', 'maomao3', 'maomao4', 'auto:maomao',
     'longniang1', 'longniang2', 'longniang3', 'longniang4', 'auto:longniang',
   ],
+  PACKAGED_LOOKS: ['chabit', 'deepseek', 'grok', 'baozou1', 'xiaoc1', 'maomao1', 'longniang1'],
   FULL_EYE_LOOKS: [
     'chabit2',
     'deepseek2', 'deepseek3', 'deepseek4',

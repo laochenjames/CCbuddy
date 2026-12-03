@@ -40,14 +40,15 @@ INCLUDE_DIRS = [
 ]
 
 # 这一版只带小桌宠：teddy / cat / doge / pepe 的素材仍留在仓库里，但不打进包（恢复角色时把目录名加回这里）
+# 只把 7 个角色的默认基础款打进扩展包（保持包体 ~1MB）；其余进阶时装由 background.js 从 GitHub/jsDelivr 按需下载并永久缓存本地
 SPRITE_DIRS_IN_PACKAGE = {
-    'chabit', 'chabit2',
-    'deepseek', 'deepseek2', 'deepseek3', 'deepseek4',
-    'grok', 'grok2', 'grok3', 'grok4', 'grok5', 'grok6',
-    'baozou1', 'baozou2',
-    'xiaoc1', 'xiaoc5', 'xiaoc6',
-    'maomao1', 'maomao3', 'maomao4',
-    'longniang1', 'longniang2', 'longniang3', 'longniang4',
+    'chabit',
+    'deepseek',
+    'grok',
+    'baozou1',
+    'xiaoc1',
+    'maomao1',
+    'longniang1',
 }
 
 def make_zip():

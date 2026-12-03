@@ -181,13 +181,54 @@
   let chabitEl = null, chabitImg = null, chabitEyeImg = null, chabitState = '', chabitBlinkTimer = null, sleepySince = 0;
   const resolvedLook = () => XPET.resolveLook(activeChar()?.look, undefined, undefined, xpDays);
   let lastResolvedLook = '';
+  const cloudOutfitMem = {};
+  const cloudOutfitLoading = {};
+  function ensureCloudOutfit(lookId) {
+    if (!lookId || cloudOutfitMem[lookId] || cloudOutfitLoading[lookId]) return;
+    if (XPET.PACKAGED_LOOKS && XPET.PACKAGED_LOOKS.includes(lookId)) return;
+    cloudOutfitLoading[lookId] = true;
+    const cacheKey = 'xpetOutfitCache:' + lookId;
+    try {
+      chrome.storage.local.get(cacheKey, (res) => {
+        const cached = res && res[cacheKey];
+        if (cached && cached.working_normal) {
+          cloudOutfitMem[lookId] = cached;
+          delete cloudOutfitLoading[lookId];
+          lastResolvedLook = '';
+          renderChar();
+          return;
+        }
+        chrome.runtime.sendMessage({ type: 'fetchOutfit', lookId }, (resp) => {
+          delete cloudOutfitLoading[lookId];
+          if (resp && resp.ok && resp.frames) {
+            cloudOutfitMem[lookId] = resp.frames;
+            lastResolvedLook = '';
+            renderChar();
+          }
+        });
+      });
+    } catch (_) {
+      delete cloudOutfitLoading[lookId];
+    }
+  }
+  const effectiveLook = () => {
+    const look = resolvedLook();
+    if (!XPET.PACKAGED_LOOKS || XPET.PACKAGED_LOOKS.includes(look)) return look;
+    if (cloudOutfitMem[look]) return look;
+    ensureCloudOutfit(look);
+    const grp = XPET.lookGroupOf(look);
+    return (grp && grp.skins && grp.skins[0] && grp.skins[0].id) || 'chabit';
+  };
   const chabitUrl = (name) => {
     try {
-      const look = resolvedLook();
+      const look = effectiveLook();
+      if (cloudOutfitMem[look] && cloudOutfitMem[look][name]) {
+        return cloudOutfitMem[look][name];
+      }
       return chrome.runtime.getURL('sprites/' + look + '/' + name + '.webp');
     } catch (e) { return ''; }
   };
-  const isFullEyeLook = () => XPET.FULL_EYE_LOOKS.includes(resolvedLook());
+  const isFullEyeLook = () => XPET.FULL_EYE_LOOKS.includes(effectiveLook());
   function chabitFatigue() {
     const h = new Date().getHours();
     if (h < 5) return 'tired'; // 深夜
