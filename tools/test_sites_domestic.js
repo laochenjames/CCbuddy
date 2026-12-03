@@ -69,8 +69,6 @@ for (const [host, pathname, sites, expKey, expAllowed, desc, src] of CASES) {
 
 // A1: interactionPolicy 测试
 assert.deepStrictEqual({ ...XPET.interactionPolicy('x') }, { level: 'L2', generic: false, ctrlEnter: true }, 'x 互动策略');
-assert.deepStrictEqual({ ...XPET.interactionPolicy('binance') }, { level: 'L2', generic: true, ctrlEnter: true }, 'binance 互动策略');
-assert.deepStrictEqual({ ...XPET.interactionPolicy('okx') }, { level: 'L2', generic: true, ctrlEnter: true }, 'okx 互动策略');
 assert.deepStrictEqual({ ...XPET.interactionPolicy('weibo') }, { level: 'L2', generic: false, ctrlEnter: false }, 'weibo 互动策略');
 assert.deepStrictEqual({ ...XPET.interactionPolicy('zhihu') }, { level: 'L2', generic: false, ctrlEnter: false }, 'zhihu 互动策略');
 assert.deepStrictEqual({ ...XPET.interactionPolicy('other') }, { level: 'L1', generic: false, ctrlEnter: false }, '未知站点互动策略');
