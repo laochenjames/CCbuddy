@@ -102,7 +102,7 @@
       }
     } else {
       tabStatusEl.className = 'status-card inactive';
-      tabTextEl.textContent = CCBD_I18N.t('popup.tabOther', { sites: XPET.SITES.map((s) => XPET.siteDisplayName(s)).join('/') });
+      tabTextEl.textContent = CCBD_I18N.t('popup.tabOther', { sites: XPET.SITES.map((s) => XPET.siteDisplayName(s)).join(', ') });
     }
   }
 

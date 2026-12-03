@@ -1000,7 +1000,7 @@
     menu.appendChild(sceneMenuParent);
 
     addItem(menu, en ? '🕶️ Boss Key · Hide (Alt+P)' : '🕶️ 老板键 · 瞬间隐藏 (Alt+P)', toggleHide, 'xpet-menu-sep');
-    addItem(menu, '设置 / 添加角色…', () => {
+    addItem(menu, en ? 'Settings / Add Character…' : '设置 / 添加角色…', () => {
       try { chrome.runtime.sendMessage({ type: 'openOptions' }); } catch (_) {}
     });
     document.body.appendChild(menu);
