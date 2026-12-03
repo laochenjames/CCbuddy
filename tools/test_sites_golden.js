@@ -13,7 +13,7 @@ vm.createContext(sandbox);
 vm.runInContext(fs.readFileSync(sharedPath, 'utf8') + '\nthis.XPET = XPET;', sandbox);
 const XPET = sandbox.XPET;
 
-const ALL_ON = { x: true, binance: true, okx: true };
+const ALL_ON = { x: true, chatgpt: true, claude: true, gemini: true, notion: true, feishu: true, github: true };
 
 // [host, path, sites, expectedKey, expectedAllowed, desc]
 const GOLDEN = [
@@ -29,44 +29,29 @@ const GOLDEN = [
   ['x.com', '/i/flow/login', ALL_ON, 'x', false, 'X 登录流程排除'],
   ['x.com', '/i/chat', ALL_ON, 'x', false, 'X 新版私信入口排除'],
   ['x.com', '/i/chat/999', ALL_ON, 'x', false, 'X 新版私信子页排除'],
-  ['x.com', '/home', { x: false, binance: true, okx: true }, 'x', false, 'X 开关关闭'],
+  ['x.com', '/home', { x: false }, 'x', false, 'X 开关关闭'],
   ['notx.com', '/home', ALL_ON, 'other', false, 'notx.com 不误判为 X'],
   ['fox.com', '/home', ALL_ON, 'other', false, 'fox.com 不误判为 X'],
 
-  // Binance
-  ['www.binance.com', '/zh-CN/square', ALL_ON, 'binance', true, '币安广场主页'],
-  ['www.binance.com', '/zh-CN/square/post/123456', ALL_ON, 'binance', true, '币安广场帖子'],
-  ['www.binance.com', '/en/square/profile/creator1', ALL_ON, 'binance', true, '币安广场个人页'],
-  ['www.binance.com', '/zh-CN/feed/post/987654', ALL_ON, 'binance', true, '币安旧版 feed'],
-  ['www.binance.com', '/zh-CN/trade/BTC_USDT', ALL_ON, 'binance', false, '币安现货交易排除'],
-  ['www.binance.com', '/zh-CN/futures/BTCUSDT', ALL_ON, 'binance', false, '币安合约交易排除'],
-  ['www.binance.com', '/zh-CN/markets/overview', ALL_ON, 'binance', false, '币安行情排除'],
-  ['www.binance.com', '/zh-CN/my/wallet/account/main/deposit/crypto/USDT', ALL_ON, 'binance', false, '币安充值排除'],
-  ['www.binance.com', '/zh-CN/earn/simple-earn', ALL_ON, 'binance', false, '币安理财排除'],
-  ['www.binance.com', '/en/p2p/buy/usdt', ALL_ON, 'binance', false, '币安 P2P 排除'],
-  ['www.binance.com', '/en/futures/square-x', ALL_ON, 'binance', false, '金融词优先于 square'],
-  ['www.binance.com', '/zh-CN', ALL_ON, 'binance', false, '币安首页排除'],
-  ['accounts.binance.com', '/en/login', ALL_ON, 'binance', false, '币安登录子域排除'],
-  ['www.binance.com', '/zh-CN/square', { x: true, binance: false, okx: true }, 'binance', false, '币安开关关闭'],
-
-  // OKX / Ouyi
-  ['www.okx.com', '/zh-hans/orbit', ALL_ON, 'okx', true, 'OKX Orbit 主页'],
-  ['www.okx.com', '/zh-hans/orbit/post/123456', ALL_ON, 'okx', true, 'OKX Orbit 帖子'],
-  ['www.okx.com', '/ul/orbit', ALL_ON, 'okx', true, 'OKX 短链 Orbit'],
-  ['www.okx.com', '/zh-hans/square', ALL_ON, 'okx', true, 'OKX 广场兼容'],
-  ['www.okx.cab', '/zh-hans/orbit', ALL_ON, 'okx', true, 'OKX .cab 镜像'],
-  ['www.okx.me', '/orbit', ALL_ON, 'okx', true, 'OKX .me 镜像'],
-  ['www.ouyi.com', '/zh-hans/orbit', ALL_ON, 'okx', true, 'Ouyi 镜像'],
-  ['www.okx.com', '/zh-hans/trade-spot/btc-usdt', ALL_ON, 'okx', false, 'OKX 现货交易排除'],
-  ['www.okx.cab', '/zh-hans/trade-spot/btc-usdt', ALL_ON, 'okx', false, 'OKX 镜像交易排除'],
-  ['www.okx.com', '/zh-hans/balance/overview', ALL_ON, 'okx', false, 'OKX 资产概览排除'],
-  ['www.okx.com', '/zh-hans/web3', ALL_ON, 'okx', false, 'OKX Web3 排除'],
-  ['www.okx.com', '/zh-hans/options', ALL_ON, 'okx', false, 'OKX 期权排除'],
-  ['www.okx.com', '/zh-hans/help/some-doc', ALL_ON, 'okx', false, 'OKX 帮助中心排除'],
-  ['www.okx.com', '/zh-hans/orbit', { x: true, binance: true, okx: false }, 'okx', false, 'OKX 开关关闭'],
+  // AI & Productivity L1 sites
+  ['chatgpt.com', '/', ALL_ON, 'chatgpt', true, 'ChatGPT 首页'],
+  ['chat.openai.com', '/c/123', ALL_ON, 'chatgpt', true, 'ChatGPT 旧域名'],
+  ['chatgpt.com', '/', { chatgpt: false }, 'chatgpt', false, 'ChatGPT 开关关闭'],
+  ['claude.ai', '/new', ALL_ON, 'claude', true, 'Claude 新对话'],
+  ['claude.ai', '/new', { claude: false }, 'claude', false, 'Claude 开关关闭'],
+  ['gemini.google.com', '/app', ALL_ON, 'gemini', true, 'Gemini 应用'],
+  ['gemini.google.com', '/app', { gemini: false }, 'gemini', false, 'Gemini 开关关闭'],
+  ['www.notion.so', '/page', ALL_ON, 'notion', true, 'Notion 工作区'],
+  ['docs.notion.site', '/p', ALL_ON, 'notion', true, 'Notion 公开页'],
+  ['my.feishu.cn', '/docx/1', ALL_ON, 'feishu', true, '飞书文档'],
+  ['team.larksuite.com', '/wiki/1', ALL_ON, 'feishu', true, 'Lark 国际版'],
+  ['github.com', '/laochenjames/CCbuddy', ALL_ON, 'github', true, 'GitHub 仓库'],
+  ['github.com', '/', { github: false }, 'github', false, 'GitHub 开关关闭'],
+  ['www.binance.com', '/zh-CN/square', ALL_ON, 'other', false, '币安已移除'],
+  ['www.okx.com', '/zh-hans/orbit', ALL_ON, 'other', false, 'OKX 已移除'],
 ];
 
-assert.ok(GOLDEN.length >= 40, `黄金表用例数应 >= 40，当前 ${GOLDEN.length}`);
+assert.ok(GOLDEN.length >= 25, `黄金表用例数应 >= 25，当前 ${GOLDEN.length}`);
 
 for (const [host, path, sites, expKey, expAllowed, desc] of GOLDEN) {
   assert.strictEqual(XPET.siteKeyOf(host), expKey, `siteKeyOf 失败: ${desc} (${host})`);
@@ -89,7 +74,7 @@ const twice = XPET.normalizeDay(once);
 assert.strictEqual(twice.bySite.testsite.seconds, 60, '未知站点 key seconds 不应丢失');
 assert.strictEqual(twice.bySite.testsite.post, 2, '未知站点 key post 不应丢失');
 assert.strictEqual(twice.bySite.testsite.like, 5, '未知站点 key like 不应丢失');
-assert.strictEqual(twice.bySite.binance.seconds, 0, '缺失的注册站点应补空');
-assert.strictEqual(twice.bySite.okx.seconds, 0, '缺失的注册站点应补空');
+assert.strictEqual(twice.bySite.chatgpt.seconds, 0, '缺失的注册站点应补空');
+assert.strictEqual(twice.bySite.github.seconds, 0, '缺失的注册站点应补空');
 assert.strictEqual(twice.bySite.x.post, 1, '已有注册站点数据应保留');
 console.log('✅ test_sites_golden.js: normalizeDay 未知 key 保留与旧数据兼容测试通过！');

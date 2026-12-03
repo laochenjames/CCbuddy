@@ -1,4 +1,4 @@
-// card.js: CCbuddy 摸鱼搭子 · 今日 / 本周摸鱼工位卡（温暖手绘浅色风 1200x675 Canvas 生成器）
+// card.js: CCbuddy 赛博同桌 · 今日 / 本周工位卡（温暖手绘浅色风 1200x675 Canvas 生成器；20% 彩蛋概率触发摸鱼工位卡）
 const CCBD_CARD = (() => {
   'use strict';
 
@@ -42,6 +42,8 @@ const CCBD_CARD = (() => {
     const ctx = canvas.getContext('2d');
     const en = opts.lang === 'en';
     const isWeek = opts.period === 'week';
+    const slacker = opts.slackerMode != null ? !!opts.slackerMode : Math.random() < 0.2;
+    opts._slacker = slacker;
 
     // 1. 温暖手绘奶油浅色背景
     const bgGrad = ctx.createLinearGradient(0, 0, W, H);
@@ -135,8 +137,8 @@ const CCBD_CARD = (() => {
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
     const title = isWeek
-      ? (en ? 'Weekly Desk Card' : '本周摸鱼工位卡')
-      : (en ? 'Daily Desk Card' : '今日摸鱼工位卡');
+      ? (en ? (slacker ? 'Weekly Slacking Card' : 'Weekly Desk Card') : (slacker ? '本周摸鱼工位卡' : '本周工位卡'))
+      : (en ? (slacker ? 'Daily Slacking Card' : 'Daily Desk Card') : (slacker ? '今日摸鱼工位卡' : '今日工位卡'));
     ctx.font = '700 42px "PingFang SC", "Microsoft YaHei", -apple-system, sans-serif';
     ctx.fillStyle = '#3D2B1F';
     ctx.fillText(title, rx, 66);
@@ -172,28 +174,33 @@ const CCBD_CARD = (() => {
     ctx.textBaseline = 'top';
     ctx.font = '500 20px "PingFang SC", "Microsoft YaHei", -apple-system, sans-serif';
     ctx.fillStyle = '#8C6B53';
-    ctx.fillText(isWeek ? (en ? 'Desk Time (7d)' : '本周摸鱼时长') : (en ? 'Desk Time Today' : '今日摸鱼时长'), rx + 30, 158);
+    const durLabel = isWeek
+      ? (en ? (slacker ? 'Slacking Time (7d)' : 'Active Time (7d)') : (slacker ? '本周摸鱼时长' : '本周陪伴时长'))
+      : (en ? (slacker ? 'Slacking Time Today' : 'Active Time Today') : (slacker ? '今日摸鱼时长' : '今日陪伴时长'));
+    ctx.fillText(durLabel, rx + 30, 158);
     ctx.font = '700 48px "PingFang SC", "Microsoft YaHei", -apple-system, sans-serif';
     ctx.fillStyle = '#D96B27';
     ctx.fillText(durStr, rx + 30, 192);
 
-    // 摸鱼段位手绘印章
-    ctx.save();
-    ctx.translate(rx + 286, 196);
-    ctx.rotate(-0.11);
-    ctx.font = '700 17px "PingFang SC", "Microsoft YaHei", -apple-system, sans-serif';
-    const sw = Math.max(88, ctx.measureText(rankLabel).width + 24);
-    roundRect(ctx, -sw / 2, -18, sw, 36, 8);
-    ctx.fillStyle = 'rgba(217, 83, 56, 0.08)';
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(217, 83, 56, 0.72)';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-    ctx.fillStyle = '#C8472E';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(rankLabel, 0, 1);
-    ctx.restore();
+    // 摸鱼彩蛋触发时盖上摸鱼段位手绘印章
+    if (slacker) {
+      ctx.save();
+      ctx.translate(rx + 286, 196);
+      ctx.rotate(-0.11);
+      ctx.font = '700 17px "PingFang SC", "Microsoft YaHei", -apple-system, sans-serif';
+      const sw = Math.max(88, ctx.measureText(rankLabel).width + 24);
+      roundRect(ctx, -sw / 2, -18, sw, 36, 8);
+      ctx.fillStyle = 'rgba(217, 83, 56, 0.08)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(217, 83, 56, 0.72)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = '#C8472E';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(rankLabel, 0, 1);
+      ctx.restore();
+    }
 
     // 右半边：累计陪伴天数
     ctx.beginPath();
@@ -276,7 +283,7 @@ const CCBD_CARD = (() => {
     ctx.textBaseline = 'middle';
     ctx.font = '600 20px "PingFang SC", "Microsoft YaHei", -apple-system, sans-serif';
     ctx.fillStyle = '#8A6A52';
-    ctx.fillText(en ? 'CCbuddy · Desk Buddy for Chrome' : 'CCbuddy 摸鱼搭子 · Chrome 扩展', rx, 582);
+    ctx.fillText(en ? 'CCbuddy · Cyber DeskMate for Chrome' : 'CCbuddy 赛博同桌 · Chrome 扩展', rx, 582);
 
     ctx.textAlign = 'right';
     ctx.font = '500 18px "PingFang SC", "Microsoft YaHei", -apple-system, sans-serif';
@@ -290,17 +297,26 @@ const CCBD_CARD = (() => {
   function buildTweetUrl(opts) {
     const en = opts.lang === 'en';
     const isWeek = opts.period === 'week';
+    const slacker = !!opts._slacker;
     const mins = Math.floor((opts.stats.seconds || 0) / 60);
     const durStr = typeof XPET !== 'undefined' ? XPET.fmtDur(mins) : `${mins}m`;
     const rank = rankOf(mins, isWeek, en);
     const posts = opts.stats.post || 0;
-    const text = en
-      ? (isWeek
-        ? `My weekly desk card with CCbuddy 🐟 ${durStr} (${rank}), ${posts} posts! #CCbuddy\n${STORE_URL}`
-        : `Today's desk card with CCbuddy 🐟 ${durStr} (${rank}), ${posts} posts! #CCbuddy\n${STORE_URL}`)
-      : (isWeek
-        ? `本周和摸鱼搭子一起摸了 ${durStr}（${rank}），发了 ${posts} 条帖 🐟 #CCbuddy\n${STORE_URL}`
-        : `今天和摸鱼搭子一起摸了 ${durStr}（${rank}），发了 ${posts} 条帖 🐟 #CCbuddy\n${STORE_URL}`);
+    const text = slacker
+      ? (en
+        ? (isWeek
+          ? `My weekly slacking card with CCbuddy 🐟 ${durStr} (${rank}), ${posts} posts! #CCbuddy\n${STORE_URL}`
+          : `Today's slacking card with CCbuddy 🐟 ${durStr} (${rank}), ${posts} posts! #CCbuddy\n${STORE_URL}`)
+        : (isWeek
+          ? `本周和赛博同桌偷偷摸了 ${durStr}（${rank}），发了 ${posts} 条帖 🐟 #CCbuddy\n${STORE_URL}`
+          : `今天和赛博同桌偷偷摸了 ${durStr}（${rank}），发了 ${posts} 条帖 🐟 #CCbuddy\n${STORE_URL}`))
+      : (en
+        ? (isWeek
+          ? `My weekly desk card with CCbuddy 🐾 ${durStr} together, ${posts} posts! #CCbuddy\n${STORE_URL}`
+          : `Today's desk card with CCbuddy 🐾 ${durStr} together, ${posts} posts! #CCbuddy\n${STORE_URL}`)
+        : (isWeek
+          ? `本周和赛博同桌一起在线 ${durStr}，发了 ${posts} 条帖 🐾 #CCbuddy\n${STORE_URL}`
+          : `今天和赛博同桌一起在线 ${durStr}，发了 ${posts} 条帖 🐾 #CCbuddy\n${STORE_URL}`));
     return 'https://x.com/intent/tweet?text=' + encodeURIComponent(text);
   }
 

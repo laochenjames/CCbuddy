@@ -1,14 +1,14 @@
 {
   "extName": {
-    "message": "CCbuddy 摸鱼搭子",
+    "message": "CCbuddy 赛博同桌",
     "description": "Extension name"
   },
   "extDesc": {
-    "message": "一只陪你逛社交与视频平台的卡通摸鱼搭子，在你发帖、点赞、刷视频的时候替你说句心里话，支持多形象换装、氛围背景与摸鱼工位卡。",
+    "message": "一只陪你工作与冲浪的卡通赛博同桌，支持多形象换装、手绘氛围背景与今日/本周工位卡，安静待在屏幕角落替你说句心里话。",
     "description": "Extension description"
   },
   "actionTitle": {
-    "message": "CCbuddy 摸鱼搭子 · 快捷开关",
+    "message": "CCbuddy 赛博同桌 · 快捷开关",
     "description": "Browser action tooltip"
   }
 }

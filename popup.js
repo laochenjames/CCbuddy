@@ -5,8 +5,6 @@
   const tabStatusEl = document.getElementById('tab-status');
   const tabTextEl = document.getElementById('tab-text');
   const checkX = document.getElementById('pop-x');
-  const checkBinance = document.getElementById('pop-binance');
-  const checkOkx = document.getElementById('pop-okx');
   const checkWeibo = document.getElementById('pop-weibo');
   const checkZhihu = document.getElementById('pop-zhihu');
   const checkQuiet = document.getElementById('pop-quiet');
@@ -51,10 +49,8 @@
     });
   }
 
-  const sites = settings.sites || { x: true, binance: true, okx: true };
-  checkX.checked = sites.x !== false;
-  checkBinance.checked = sites.binance !== false;
-  checkOkx.checked = sites.okx !== false;
+  const sites = settings.sites || {};
+  if (checkX) checkX.checked = sites.x !== false;
   if (checkWeibo) checkWeibo.checked = sites.weibo !== false;
   if (checkZhihu) checkZhihu.checked = sites.zhihu !== false;
   if (checkQuiet) checkQuiet.checked = !!(settings.quietUntil && Date.now() < settings.quietUntil);
@@ -94,16 +90,14 @@
   // 4. 开关切换保存
   async function updateSiteSetting(key, checked) {
     if (!settings.sites) {
-      settings.sites = { x: true, binance: true, okx: true };
+      settings.sites = {};
     }
     settings.sites[key] = checked;
     await XPET.saveSettings(settings);
     renderTabStatus();
   }
 
-  checkX.addEventListener('change', () => updateSiteSetting('x', checkX.checked));
-  checkBinance.addEventListener('change', () => updateSiteSetting('binance', checkBinance.checked));
-  checkOkx.addEventListener('change', () => updateSiteSetting('okx', checkOkx.checked));
+  if (checkX) checkX.addEventListener('change', () => updateSiteSetting('x', checkX.checked));
   if (checkWeibo) checkWeibo.addEventListener('change', () => updateSiteSetting('weibo', checkWeibo.checked));
   if (checkZhihu) checkZhihu.addEventListener('change', () => updateSiteSetting('zhihu', checkZhihu.checked));
   if (checkQuiet) {

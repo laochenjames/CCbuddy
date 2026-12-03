@@ -1,6 +1,6 @@
 # 🌍 社区站点适配指南（Community Site Adapters）
 
-想让 **CCbuddy 摸鱼搭子** 出现在你常用的平台（如 Reddit、即刻、掘金、V2EX、Threads、YouTube 等）吗？
+想让 **CCbuddy 赛博同桌** 出现在你常用的平台（如 Reddit、即刻、掘金、V2EX、Threads、YouTube 等）吗？
 
 欢迎为自己常用的网站提交一份声明式适配规则 PR！**合并后，你的名字和主页链接（X / GitHub）将永久署名在插件设置页的站点列表以及 README 贡献者榜中。**
 

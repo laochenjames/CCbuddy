@@ -1,4 +1,4 @@
-# 🐾 CCbuddy 摸鱼搭子 (CCbuddy)
+# 🐾 CCbuddy 赛博同桌 (CCbuddy)
 
 <p align="center">
   <img src="sprites/chabit/working.webp" width="160" alt="CCbuddy CiCi" />

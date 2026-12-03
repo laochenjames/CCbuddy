@@ -546,11 +546,10 @@
     $('p-talk').value = settings.profile.talk;
     $('p-voice').value = settings.profile.voice;
     const sites = settings.sites || {};
-    $('site-x').checked = sites.x !== false;
-    $('site-binance').checked = sites.binance !== false;
-    $('site-okx').checked = sites.okx !== false;
-  if ($('site-weibo')) $('site-weibo').checked = sites.weibo !== false;
-  if ($('site-zhihu')) $('site-zhihu').checked = sites.zhihu !== false;
+    XPET.SITES.forEach((s) => {
+      const cb = $('site-' + s.key);
+      if (cb) cb.checked = sites[s.key] !== false;
+    });
   // 为带社区署名的站点展示 by @author 链接（只渲染一次）
   XPET.SITES.forEach((s) => {
     const cb = $('site-' + s.key);
@@ -607,11 +606,11 @@
     saveSettingsNow();
   });
 
-  bindCheck('site-x', (v) => { settings.sites = settings.sites || {}; settings.sites.x = v; });
-  bindCheck('site-binance', (v) => { settings.sites = settings.sites || {}; settings.sites.binance = v; });
-  bindCheck('site-okx', (v) => { settings.sites = settings.sites || {}; settings.sites.okx = v; });
-  if ($('site-weibo')) bindCheck('site-weibo', (v) => { settings.sites = settings.sites || {}; settings.sites.weibo = v; });
-  if ($('site-zhihu')) bindCheck('site-zhihu', (v) => { settings.sites = settings.sites || {}; settings.sites.zhihu = v; });
+  XPET.SITES.forEach((s) => {
+    if ($('site-' + s.key)) {
+      bindCheck('site-' + s.key, (v) => { settings.sites = settings.sites || {}; settings.sites[s.key] = v; });
+    }
+  });
 
   // 背景场景事件绑定
   $('s-sceneMode').addEventListener('change', (e) => {

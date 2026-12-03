@@ -1,14 +1,14 @@
 {
   "extName": {
-    "message": "CCbuddy Desk Buddy",
+    "message": "CCbuddy Cyber DeskMate",
     "description": "Extension name"
   },
   "extDesc": {
-    "message": "A cute browser desk buddy for social and video sites that speaks your mind while you browse, post, and like — with outfits, scenes, and shareable desk cards.",
+    "message": "A cute browser cyber deskmate that sits quietly in the corner while you work, code, and browse — with outfits, cozy scenes, and shareable desk cards.",
     "description": "Extension description"
   },
   "actionTitle": {
-    "message": "CCbuddy Desk Buddy · Quick Toggle",
+    "message": "CCbuddy Cyber DeskMate · Quick Toggle",
     "description": "Browser action tooltip"
   }
 }
