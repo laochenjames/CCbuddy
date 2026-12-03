@@ -10,7 +10,7 @@
     "activeTab"
   ],
   "host_permissions": [
-    "https://cdn.jsdelivr.net/*"
+    "https://ccbuddy.mycici.top/*"
   ],
   "icons": {
     "16": "icons/icon16.png",

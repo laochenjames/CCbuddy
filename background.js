@@ -1,5 +1,5 @@
 // background.js: 打开设置页 + 云端时装按需下载与本地缓存（绕开目标页面 CSP/CORS）
-const OUTFIT_CDN_BASE = 'https://cdn.jsdelivr.net/gh/laochenjames/CCbuddy@main/sprites';
+const OUTFIT_CDN_BASE = 'https://ccbuddy.mycici.top/sprites';
 const OUTFIT_CACHE_PREFIX = 'xpetOutfitCache:';
 const OUTFIT_FRAMES = [
   'working',
