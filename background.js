@@ -1,6 +1,8 @@
-// background.js: 打开设置页 + 云端时装按需下载与本地缓存（绕开目标页面 CSP/CORS）
+// background.js: 打开设置页 + 云端时装按需下载、版本校验与本地缓存（绕开目标页面 CSP/CORS）
 const OUTFIT_CDN_BASE = 'https://ccbuddy.mycici.top/sprites';
 const OUTFIT_CACHE_PREFIX = 'xpetOutfitCache:';
+const OUTFIT_VERSIONS_KEY = 'xpetOutfitVersionsMeta';
+const VERSIONS_TTL_MS = 12 * 60 * 60 * 1000; // 每 12 小时检查一次云端资源版本
 const OUTFIT_FRAMES = [
   'working',
   'working_normal',
@@ -22,23 +24,54 @@ function arrayBufferToBase64(buf) {
   return btoa(bin);
 }
 
+async function getRemoteVersions() {
+  let cachedMeta = null;
+  try {
+    const res = await chrome.storage.local.get(OUTFIT_VERSIONS_KEY);
+    cachedMeta = res && res[OUTFIT_VERSIONS_KEY];
+    if (cachedMeta && cachedMeta.versions && (Date.now() - (cachedMeta.fetchedAt || 0) < VERSIONS_TTL_MS)) {
+      return cachedMeta.versions;
+    }
+  } catch (_) {}
+
+  try {
+    const resp = await fetch(`${OUTFIT_CDN_BASE}/versions.json?t=${Date.now()}`, { cache: 'no-store' });
+    if (resp.ok) {
+      const data = await resp.json();
+      if (data && typeof data === 'object' && !Array.isArray(data)) {
+        try {
+          await chrome.storage.local.set({
+            [OUTFIT_VERSIONS_KEY]: { fetchedAt: Date.now(), versions: data },
+          });
+        } catch (_) {}
+        return data;
+      }
+    }
+  } catch (_) {}
+
+  return (cachedMeta && cachedMeta.versions) || {};
+}
+
 async function fetchOutfitFromCdn(lookId) {
   if (!/^[a-z0-9_-]{1,32}$/i.test(lookId)) {
     return { ok: false, error: 'invalid_look_id' };
   }
+  const versions = await getRemoteVersions();
+  const remoteVer = Number(versions[lookId]) || 1;
   const cacheKey = OUTFIT_CACHE_PREFIX + lookId;
   try {
     const cached = await chrome.storage.local.get(cacheKey);
-    if (cached && cached[cacheKey] && cached[cacheKey].working_normal) {
-      return { ok: true, frames: cached[cacheKey], fromCache: true };
+    const entry = cached && cached[cacheKey];
+    if (entry && entry.working_normal && (Number(entry._v) || 1) >= remoteVer) {
+      return { ok: true, frames: entry, fromCache: true };
     }
   } catch (_) {}
 
-  const frames = {};
+  const frames = { _v: remoteVer };
   const results = await Promise.all(
     OUTFIT_FRAMES.map(async (name) => {
-      const url = `${OUTFIT_CDN_BASE}/${lookId}/${name}.webp`;
-      const resp = await fetch(url, { cache: 'force-cache' });
+      const url = `${OUTFIT_CDN_BASE}/${lookId}/${name}.webp?v=${remoteVer}`;
+      const resp = await fetch(url, { cache: remoteVer > 1 ? 'reload' : 'force-cache' });
       if (!resp.ok) throw new Error(`HTTP ${resp.status} for ${name}`);
       const buf = await resp.arrayBuffer();
       frames[name] = 'data:image/webp;base64,' + arrayBufferToBase64(buf);
