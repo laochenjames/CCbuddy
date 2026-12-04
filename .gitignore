@@ -1,5 +1,6 @@
 # 临时与备份目录
 *.zip
+releases/
 sprites_backup/
 temp_*/
 *.tmp

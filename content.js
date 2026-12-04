@@ -1170,38 +1170,6 @@
     });
   }
 
-  // ---------- 币安 / OKX 专用规则（来自探针采集到的真实 DOM）----------
-  // 这两站的互动元素很多不是 button，所以必须放在通用识别之前
-  const SITE_RULES = {
-    binance: [
-      // 点赞/取消点赞是同一个元素（thumb-up-button，里面的文字就是点赞数），靠数字变化区分
-      { act: 'like', sel: '.thumb-up-button', toggle: true },
-      // 收藏：详情页有专用 class；列表页卡片底部最右那组图标里，第一个是收藏、第二个是分享（分享不计）。
-      // 收藏/取消收藏的图形不变、靠颜色区分，而悬停也会变黄，所以无法区分。只记正向行为的做法：
-      // 同一条帖子在页面不刷新期间只计第一次；书签页里点收藏图标是取消收藏，不计（见 onceAllowed）
-      { act: 'bookmark', sel: '.detail-bookmark-button', once: true },
-      { act: 'bookmark', sel: '.footer-function-grid > .gap-3 > :first-child', once: true },
-      // 关注：已关注的按钮带 isFollowing，点它是取消关注，不计
-      { act: 'follow', sel: '.feed-follow-button:not(.isFollowing)' },
-      // 引用入口：只做标记，转发在引用「发出去」时才计（见 quoteContext）
-      { arm: true, sel: '.quote-icon' },
-    ],
-    okx: [
-      { act: 'like', sel: '[data-testid="feed-like-button"]', toggle: true },
-      { arm: true, sel: '[data-testid="quote-btn"]' },
-    ],
-  };
-  // 引用和转发算在一起：引用编辑器里点「发文」，计一次转发，不计发文
-  // OKX 的引用编辑器没有 quote-mode 这类状态 class，只能靠「点过转发入口」的标记来判断，三道限制防止误计：
-  // ① 只有「弹窗里的发文」才算转发（首页输入框不在弹窗里，发的是普通帖）；② 点遮罩或关闭图标（取消引用）就撤销标记；
-  // ③ 标记 30 分钟后失效。已知局限：用 Esc 取消引用后，30 分钟内在另一个弹窗里发的普通帖仍会被误计为转发
-  let quoteArmedAt = 0;
-  const QUOTE_ARM_MS = 30 * 60 * 1000;
-  function quoteContext(el) {
-    if (el && el.closest && el.closest('.quote-mode')) return true; // 币安：引用编辑器带 quote-mode
-    if (currentSiteKey() === 'okx' && quoteArmedAt && Date.now() - quoteArmedAt < QUOTE_ARM_MS && el && el.closest && el.closest('[role="dialog"]')) { quoteArmedAt = 0; return true; }
-    return false;
-  }
   const SKIP = 'skip'; // 专用规则命中了，但这次点击不该计数（后面的通用规则也不要再去匹配）
   const onceSeen = new Set(); // 「每条帖子只计一次」的动作（收藏）：已经计过的 动作:帖子id
   // 帖子 id：详情页取网址里的数字；列表页取卡片里指向帖子的链接。找不到就返回空字符串
@@ -1214,47 +1182,15 @@
     return mm ? mm[1] : '';
   }
   function onceAllowed(act, el) {
-    // 书签页里点收藏图标是取消收藏。网址里含 bookmark/collect/favorite 就认为是这类页面（路径未经你的页面验证，探针记录里的 path 可以核对）
     if (/bookmark|collect|favorite/i.test(location.pathname)) return false;
     const id = postKeyOf(el);
-    if (!id) return true; // 找不到帖子 id，没法去重，按每次点击计
+    if (!id) return true;
     const key = act + ':' + id;
     if (onceSeen.has(key)) return false;
     onceSeen.add(key);
     return true;
   }
-  const PUBLISH_TEXT = /^(发文|发布|发帖|发表|发送|post|publish)$/i;
   let lastHit = null; // 最近一次专用规则命中的元素与是否为切换型按钮
-
-  function matchSiteRule(target) {
-    const site = currentSiteKey();
-    const siteMeta = XPET.siteByKey(site);
-    if (!siteMeta || siteMeta.level === 'L1') return null;
-    if (site !== 'binance' && site !== 'okx') return null;
-    for (const r of SITE_RULES[site] || []) {
-      const el = target.closest(r.sel);
-      if (el) {
-        if (r.arm) { quoteArmedAt = Date.now(); return null; }
-        if (r.once && !onceAllowed(r.act, el)) return SKIP;
-        lastHit = { el, toggle: !!r.toggle };
-        return r.act;
-      }
-    }
-    // 发文：只认编辑器/弹窗里的提交按钮，排除仅用来打开编辑器的入口；按钮禁用（内容为空）时不计
-    const b = target.closest('button, [role="button"]');
-    if (b && PUBLISH_TEXT.test((b.innerText || b.textContent || '').trim())) {
-      const cls = typeof b.className === 'string' ? b.className : '';
-      // 从父级往上找（不包含按钮自己）：必须有一个编辑器/弹窗类的祖先，且其中真的有输入框，才算提交按钮
-      let inEditor = /publishBtn|publish-btn/i.test(cls);
-      for (let a = b.parentElement, i = 0; !inEditor && a && i < 12; a = a.parentElement, i++) {
-        if (a.matches('[role="dialog"], [class*="editor"], [class*="composer"]') && a.querySelector('[role="textbox"], .ProseMirror, textarea')) inEditor = true;
-      }
-      // 币安用 class 里的 inactive 表示不可点（按钮点击后的快照里出现过 "inactive css-xxx"），不是 disabled 属性
-      const disabled = b.disabled || b.getAttribute('aria-disabled') === 'true' || /(^|\s)(inactive|disabled)(\s|$)/i.test(cls);
-      if (inEditor && !disabled) { lastHit = null; return quoteContext(b) ? 'repost' : 'post'; }
-    }
-    return null;
-  }
 
   // 把 "1.2k" / "3万" / "" 解析成数字；解析不了返回 NaN
   function parseCount(s) {
@@ -1383,9 +1319,6 @@
       return SKIP;
     }
     lastHit = null;
-    const siteAct = matchSiteRule(target);
-    if (siteAct === SKIP) return null;
-    if (siteAct) return siteAct;
     // X 的「转发」确认项是 role="menuitem" 的 div，不是 button，下面的 button 检查会把它漏掉，所以先单独识别
     if (target.closest(SELECTORS.repostConfirm)) return 'repost';
     const btn = target.closest('button, [role="button"], a, input[type="submit"]');
@@ -1440,10 +1373,6 @@
     if (!allowedNow) return;
     const t = e.target;
     if (!t || (t.closest && t.closest('#xpet-root, #xpet-menu, #xpet-summary'))) return; // 点宠物自己的界面不参与统计
-    if (quoteArmedAt && currentSiteKey() === 'okx' && t.closest) { // 取消引用（点遮罩或关闭图标）就撤销标记
-      const cb = t.closest('button');
-      if (t.closest('.okui-dialog-mask') || t.closest('.okds-close') || (cb && cb.querySelector('.okds-close'))) quoteArmedAt = 0;
-    }
     const act = matchAction(t);
     if (act === SKIP) return;
     if (act) {

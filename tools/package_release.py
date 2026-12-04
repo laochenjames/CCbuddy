@@ -39,8 +39,7 @@ INCLUDE_DIRS = [
     'scenes',
 ]
 
-# 这一版只带小桌宠：teddy / cat / doge / pepe 的素材仍留在仓库里，但不打进包（恢复角色时把目录名加回这里）
-# 只把 7 个角色的默认基础款打进扩展包（保持包体 ~1MB）；其余进阶时装由 background.js 从 GitHub/jsDelivr 按需下载并永久缓存本地
+# 只把 7 个角色的默认基础款打进扩展包（保持包体 ~1.3MB）；其余进阶时装由 background.js 从 ccbuddy.mycici.top 按需下载并永久缓存本地
 SPRITE_DIRS_IN_PACKAGE = {
     'chabit',
     'deepseek',
@@ -101,8 +100,16 @@ def run_tests():
             print(f'Syntax check failed on {js_file}; aborting packaging.')
             sys.exit(result.returncode)
 
-    # 2. 自动化测试脚本
-    for script in ('tools/test_site_rules.js', 'tools/lint_tone.js', 'tools/test_announcer.js', 'tools/test_scenes.js'):
+    # 2. 自动化测试脚本（与 package.json npm test 保持一致）
+    for script in (
+        'tools/test_site_rules.js',
+        'tools/test_sites_golden.js',
+        'tools/test_sites_domestic.js',
+        'tools/test_domestic_rules.js',
+        'tools/lint_tone.js',
+        'tools/test_announcer.js',
+        'tools/test_scenes.js',
+    ):
         print(f'Running {script} ...')
         result = subprocess.run([node, os.path.join(BASE_DIR, script)], cwd=BASE_DIR)
         if result.returncode != 0:

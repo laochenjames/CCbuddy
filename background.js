@@ -24,6 +24,9 @@ function arrayBufferToBase64(buf) {
   return btoa(bin);
 }
 
+let inflightVersions = null;
+const inflightOutfits = new Map();
+
 async function getRemoteVersions() {
   let cachedMeta = null;
   try {
@@ -34,56 +37,70 @@ async function getRemoteVersions() {
     }
   } catch (_) {}
 
-  try {
-    const resp = await fetch(`${OUTFIT_CDN_BASE}/versions.json?t=${Date.now()}`, { cache: 'no-store' });
-    if (resp.ok) {
-      const data = await resp.json();
-      if (data && typeof data === 'object' && !Array.isArray(data)) {
-        try {
-          await chrome.storage.local.set({
-            [OUTFIT_VERSIONS_KEY]: { fetchedAt: Date.now(), versions: data },
-          });
-        } catch (_) {}
-        return data;
+  if (inflightVersions) return inflightVersions;
+  inflightVersions = (async () => {
+    try {
+      const resp = await fetch(`${OUTFIT_CDN_BASE}/versions.json?t=${Date.now()}`, { cache: 'no-store' });
+      if (resp.ok) {
+        const data = await resp.json();
+        if (data && typeof data === 'object' && !Array.isArray(data)) {
+          try {
+            await chrome.storage.local.set({
+              [OUTFIT_VERSIONS_KEY]: { fetchedAt: Date.now(), versions: data },
+            });
+          } catch (_) {}
+          return data;
+        }
       }
-    }
-  } catch (_) {}
-
-  return (cachedMeta && cachedMeta.versions) || {};
+    } catch (_) {}
+    return (cachedMeta && cachedMeta.versions) || {};
+  })().finally(() => {
+    inflightVersions = null;
+  });
+  return inflightVersions;
 }
 
 async function fetchOutfitFromCdn(lookId) {
   if (!/^[a-z0-9_-]{1,32}$/i.test(lookId)) {
     return { ok: false, error: 'invalid_look_id' };
   }
-  const versions = await getRemoteVersions();
-  const remoteVer = Number(versions[lookId]) || 1;
-  const cacheKey = OUTFIT_CACHE_PREFIX + lookId;
-  try {
-    const cached = await chrome.storage.local.get(cacheKey);
-    const entry = cached && cached[cacheKey];
-    if (entry && entry.working_normal && (Number(entry._v) || 1) >= remoteVer) {
-      return { ok: true, frames: entry, fromCache: true };
-    }
-  } catch (_) {}
-
-  const frames = { _v: remoteVer };
-  const results = await Promise.all(
-    OUTFIT_FRAMES.map(async (name) => {
-      const url = `${OUTFIT_CDN_BASE}/${lookId}/${name}.webp?v=${remoteVer}`;
-      const resp = await fetch(url, { cache: remoteVer > 1 ? 'reload' : 'force-cache' });
-      if (!resp.ok) throw new Error(`HTTP ${resp.status} for ${name}`);
-      const buf = await resp.arrayBuffer();
-      frames[name] = 'data:image/webp;base64,' + arrayBufferToBase64(buf);
-    })
-  );
-  if (results.length !== OUTFIT_FRAMES.length) {
-    return { ok: false, error: 'incomplete' };
+  if (inflightOutfits.has(lookId)) {
+    return inflightOutfits.get(lookId);
   }
-  try {
-    await chrome.storage.local.set({ [cacheKey]: frames });
-  } catch (_) {}
-  return { ok: true, frames, fromCache: false };
+  const task = (async () => {
+    const versions = await getRemoteVersions();
+    const remoteVer = Number(versions[lookId]) || 1;
+    const cacheKey = OUTFIT_CACHE_PREFIX + lookId;
+    try {
+      const cached = await chrome.storage.local.get(cacheKey);
+      const entry = cached && cached[cacheKey];
+      if (entry && entry.working_normal && (Number(entry._v) || 1) >= remoteVer) {
+        return { ok: true, frames: entry, fromCache: true };
+      }
+    } catch (_) {}
+
+    const frames = { _v: remoteVer };
+    const results = await Promise.all(
+      OUTFIT_FRAMES.map(async (name) => {
+        const url = `${OUTFIT_CDN_BASE}/${lookId}/${name}.webp?v=${remoteVer}`;
+        const resp = await fetch(url, { cache: remoteVer > 1 ? 'reload' : 'force-cache' });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status} for ${name}`);
+        const buf = await resp.arrayBuffer();
+        frames[name] = 'data:image/webp;base64,' + arrayBufferToBase64(buf);
+      })
+    );
+    if (results.length !== OUTFIT_FRAMES.length) {
+      return { ok: false, error: 'incomplete' };
+    }
+    try {
+      await chrome.storage.local.set({ [cacheKey]: frames });
+    } catch (_) {}
+    return { ok: true, frames, fromCache: false };
+  })().finally(() => {
+    inflightOutfits.delete(lookId);
+  });
+  inflightOutfits.set(lookId, task);
+  return task;
 }
 
 chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
