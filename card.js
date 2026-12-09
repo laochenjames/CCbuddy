@@ -77,9 +77,10 @@ const CCBD_CARD = (() => {
     ctx.restore();
 
     // 2. 左侧：背景场景 + 伴宠立绘
-    const [sceneImg, petImg] = await Promise.all([
+    const [sceneImg, petImg, petEyeImg] = await Promise.all([
       loadImg(opts.sceneImgUrl),
       loadImg(opts.petImgUrl),
+      loadImg(opts.petEyeImgUrl),
     ]);
 
     const cx = 275;
@@ -108,7 +109,13 @@ const CCBD_CARD = (() => {
 
     if (petImg) {
       const petSize = 370;
-      ctx.drawImage(petImg, cx - petSize / 2, cy - petSize / 2 + 24, petSize, petSize);
+      const petX = cx - petSize / 2;
+      const petY = cy - petSize / 2 + 24;
+      ctx.drawImage(petImg, petX, petY, petSize, petSize);
+      if (petEyeImg && opts.petEyeRect) {
+        const r = opts.petEyeRect;
+        ctx.drawImage(petEyeImg, petX + r.x * petSize, petY + r.y * petSize, r.w * petSize, r.h * petSize);
+      }
     }
 
     // 角色小名牌胶囊

@@ -191,16 +191,15 @@
     try {
       chrome.storage.local.get(cacheKey, (res) => {
         const cached = res && res[cacheKey];
-        if (cached && cached.working_normal) {
+        const hadCached = !!(cached && cached.working_normal);
+        if (hadCached) {
           cloudOutfitMem[lookId] = cached;
-          delete cloudOutfitLoading[lookId];
           lastResolvedLook = '';
           renderChar();
-          return;
         }
         chrome.runtime.sendMessage({ type: 'fetchOutfit', lookId }, (resp) => {
           delete cloudOutfitLoading[lookId];
-          if (resp && resp.ok && resp.frames) {
+          if (resp && resp.ok && resp.frames && (!hadCached || !resp.fromCache)) {
             cloudOutfitMem[lookId] = resp.frames;
             lastResolvedLook = '';
             renderChar();
@@ -2027,7 +2026,11 @@
       tabWeek.classList.toggle('active', period === 'week');
       const { stats, dateRange } = await loadPeriodStats(period);
       const c = activeChar();
-      const petImgUrl = c.img || chabitUrl(isFullEyeLook() ? 'working_normal' : 'working');
+      const livePetUrl = (!c.img && chabitImg && chabitImg.src) ? chabitImg.src : '';
+      const petImgUrl = c.img || livePetUrl || chabitUrl(isFullEyeLook() ? 'working_normal' : 'working');
+      const petEyeImgUrl = (!c.img && !isFullEyeLook() && chabitState === 'working' && chabitEyeImg && chabitEyeImg.style.display !== 'none' && chabitEyeImg.src)
+        ? chabitEyeImg.src
+        : '';
       const sceneDef = curSceneId ? XPET.SCENES.find((s) => s.id === curSceneId) : null;
       const sceneImgUrl = sceneDef ? chrome.runtime.getURL(`scenes/${sceneDef.file}`) : '';
       const quote = lineFor('click') || (en ? 'Hanging out in the corner of your screen.' : '今天也在屏幕角落陪着。');
@@ -2046,6 +2049,8 @@
         dateRange,
         xpDays: xpDays || 1,
         petImgUrl,
+        petEyeImgUrl,
+        petEyeRect: petEyeImgUrl ? CHABIT_EYE : null,
         sceneImgUrl,
         charName: charLabel,
         quote,
