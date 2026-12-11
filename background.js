@@ -3,6 +3,8 @@ const OUTFIT_CDN_BASE = 'https://ccbuddy.mycici.top/sprites';
 const OUTFIT_CACHE_PREFIX = 'xpetOutfitCache:';
 const OUTFIT_VERSIONS_KEY = 'xpetOutfitVersionsMeta';
 const VERSIONS_TTL_MS = 12 * 60 * 60 * 1000; // 每 12 小时检查一次云端资源版本
+const REMOTE_RULES_KEY = 'xpetRemoteRulesMeta';
+const RULES_TTL_MS = 12 * 60 * 60 * 1000; // 每 12 小时检查一次云端站点规则
 const OUTFIT_FRAMES = [
   'working',
   'working_normal',
@@ -25,7 +27,44 @@ function arrayBufferToBase64(buf) {
 }
 
 let inflightVersions = null;
+let inflightRules = null;
 const inflightOutfits = new Map();
+
+async function getRemoteRules() {
+  let cachedMeta = null;
+  try {
+    const res = await chrome.storage.local.get(REMOTE_RULES_KEY);
+    cachedMeta = res && res[REMOTE_RULES_KEY];
+    if (cachedMeta && cachedMeta.rules && (Date.now() - (cachedMeta.fetchedAt || 0) < RULES_TTL_MS)) {
+      return { ok: true, rules: cachedMeta.rules, fromCache: true };
+    }
+  } catch (_) {}
+
+  if (inflightRules) return inflightRules;
+  inflightRules = (async () => {
+    try {
+      const resp = await fetch(`${OUTFIT_CDN_BASE}/rules.json?t=${Date.now()}`, { cache: 'no-store' });
+      if (resp.ok) {
+        const data = await resp.json();
+        if (data && typeof data === 'object' && !Array.isArray(data)) {
+          try {
+            await chrome.storage.local.set({
+              [REMOTE_RULES_KEY]: { fetchedAt: Date.now(), rules: data },
+            });
+          } catch (_) {}
+          return { ok: true, rules: data, fromCache: false };
+        }
+      }
+    } catch (_) {}
+    if (cachedMeta && cachedMeta.rules) {
+      return { ok: true, rules: cachedMeta.rules, fromCache: true };
+    }
+    return { ok: false, rules: null, fromCache: false };
+  })().finally(() => {
+    inflightRules = null;
+  });
+  return inflightRules;
+}
 
 async function getRemoteVersions() {
   let cachedMeta = null;
@@ -114,5 +153,11 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
       .then((res) => sendResponse(res))
       .catch((err) => sendResponse({ ok: false, error: String(err && err.message || err) }));
     return true; // 保持异步消息通道
+  }
+  if (msg.type === 'fetchRules') {
+    getRemoteRules()
+      .then((res) => sendResponse(res))
+      .catch((err) => sendResponse({ ok: false, error: String(err && err.message || err) }));
+    return true;
   }
 });

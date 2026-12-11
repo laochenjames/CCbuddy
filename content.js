@@ -1052,7 +1052,7 @@
   // 统计：按天保存历史（发推、点赞、收藏、转发、关注、在线时长、滚动距离）
   // 所有依赖 X 页面结构的选择器都集中在这里，X 改版失效时只改这一处
   // =====================================================
-  const SELECTORS = {
+  const DEFAULT_SELECTORS = {
     sendButton: '[data-testid="tweetButton"], [data-testid="tweetButtonInline"]',
     composerBox: '[data-testid^="tweetTextarea"]',
     like: '[data-testid="like"]',
@@ -1060,6 +1060,54 @@
     repostConfirm: '[data-testid="retweetConfirm"]',
     follow: '[data-testid$="-follow"]',
   };
+  const SELECTORS = { ...DEFAULT_SELECTORS };
+  const DEFAULT_X_SEMANTIC = {
+    menuitemRepost: /^(转帖|转发|repost|retweet)$/i,
+    likeAria: /(?:^|[。\.\s])点赞$|(?:^|[\.\s])like$/i,
+    likeExclude: /(取消点赞|已点赞|unlike|liked)/i,
+    bookmarkAria: /(书签|bookmark)/i,
+    bookmarkExclude: /(移除|取消|remove)/i,
+    postText: /^(发帖|回复|发布|post|reply|tweet)$/i,
+    followText: /^(关注|回关|follow|follow back)$/i,
+    followAria: /^(关注\s|follow\s)/i,
+    followExclude: /(正在关注|已关注|取消关注|following|unfollow)/i,
+  };
+  const xSemantic = { ...DEFAULT_X_SEMANTIC };
+  let remoteDomesticRules = null;
+
+  function safeRegExp(pattern, fallback) {
+    if (typeof pattern !== 'string' || !pattern) return fallback;
+    try { return new RegExp(pattern, 'i'); } catch (_) { return fallback; }
+  }
+  function applyRemoteRules(data) {
+    if (!data || typeof data !== 'object') return;
+    if (data.x && typeof data.x === 'object') {
+      if (data.x.selectors && typeof data.x.selectors === 'object') {
+        Object.keys(DEFAULT_SELECTORS).forEach((k) => {
+          const v = data.x.selectors[k];
+          if (typeof v === 'string' && v.trim()) SELECTORS[k] = v.trim();
+        });
+      }
+      Object.keys(DEFAULT_X_SEMANTIC).forEach((k) => {
+        if (typeof data.x[k] === 'string' && data.x[k]) {
+          xSemantic[k] = safeRegExp(data.x[k], DEFAULT_X_SEMANTIC[k]);
+        }
+      });
+    }
+    if (data.domestic && typeof data.domestic === 'object' && !Array.isArray(data.domestic)) {
+      remoteDomesticRules = data.domestic;
+    }
+  }
+  // 启动时先读本地缓存的云端规则（秒生效），再静默向 background 校验 12h 周期更新
+  try {
+    chrome.storage.local.get('xpetRemoteRulesMeta', (res) => {
+      const meta = res && res.xpetRemoteRulesMeta;
+      if (meta && meta.rules) applyRemoteRules(meta.rules);
+    });
+    chrome.runtime.sendMessage({ type: 'fetchRules' }, (resp) => {
+      if (resp && resp.ok && resp.rules) applyRemoteRules(resp.rules);
+    });
+  } catch (_) {}
   const OLD_KEY = 'xpetCount'; // 旧版只存"今天"的计数，首次运行时迁移进历史
   const emptySite = () => ({ post: 0, like: 0, bookmark: 0, repost: 0, follow: 0, seconds: 0, scroll: 0 });
   const emptyDay = () => XPET.normalizeDay();
@@ -1282,17 +1330,22 @@
     const policy = XPET.interactionPolicy(site);
     if (policy.level === 'L1') return null;
 
-    if (XPET.DOMESTIC_RULES && XPET.DOMESTIC_RULES[site] && XPET.DOMESTIC_RULES[site].length) {
+    const domesticList = (remoteDomesticRules && Array.isArray(remoteDomesticRules[site]) && remoteDomesticRules[site].length)
+      ? remoteDomesticRules[site]
+      : (XPET.DOMESTIC_RULES && XPET.DOMESTIC_RULES[site]);
+    if (domesticList && domesticList.length) {
       if (!target.isConnected) return null;
       const now = Date.now();
       if (target === lastDomesticTarget && now - lastDomesticAt < 800) return SKIP;
       lastDomesticTarget = target;
       lastDomesticAt = now;
 
-      const rules = XPET.DOMESTIC_RULES[site];
+      const rules = domesticList;
       const needEditor = rules.some((r) => r.ancestorHasEditor);
       const chain = buildDomesticChain(target, needEditor);
-      const hit = XPET.matchDomesticRule(site, chain);
+      const hit = (remoteDomesticRules && Array.isArray(remoteDomesticRules[site]) && remoteDomesticRules[site].length)
+        ? XPET.matchDomesticRuleList(rules, chain)
+        : XPET.matchDomesticRule(site, chain);
       if (hit) {
         const { rule, matchIndex } = hit;
         // 找到对应的真实 DOM 元素
@@ -1320,10 +1373,16 @@
     lastHit = null;
     // X 的「转发」确认项是 role="menuitem" 的 div，不是 button，下面的 button 检查会把它漏掉，所以先单独识别
     if (target.closest(SELECTORS.repostConfirm)) return 'repost';
+    if (site === 'x') {
+      const menuItem = target.closest('[role="menuitem"]');
+      if (menuItem && xSemantic.menuitemRepost.test((menuItem.textContent || '').trim())) {
+        return 'repost';
+      }
+    }
     const btn = target.closest('button, [role="button"], a, input[type="submit"]');
     if (!btn) return null;
 
-    // 1. X / Twitter 专用 data-testid
+    // 1. X / Twitter 专用 data-testid（兼容旧版 X）
     if (btn.matches(SELECTORS.sendButton)) {
       if (btn.disabled || btn.getAttribute('aria-disabled') === 'true') return null;
       return 'post';
@@ -1332,7 +1391,32 @@
     if (btn.matches(SELECTORS.bookmark)) return 'bookmark';
     if (btn.matches(SELECTORS.repostConfirm)) return 'repost';
     if (btn.matches(SELECTORS.follow)) return 'follow';
-    // X 已有完整的 data-testid 规则；下面的文字/aria 通用规则只给 generic: true 的站点用，
+
+    // 1b. 新版 X 前端已移除 data-testid，改用按钮角色 + aria-label / 文本精确识别（支持云端 rules.json 热更新）
+    if (site === 'x') {
+      const xAria = (btn.getAttribute('aria-label') || '').trim();
+      const xRawText = btn.textContent || '';
+      const xText = xRawText.length > 40 ? '' : xRawText.trim();
+      if (btn.closest('[role="group"]')) {
+        if (xSemantic.likeAria.test(xAria) && !xSemantic.likeExclude.test(xAria)) {
+          return 'like';
+        }
+        if (xSemantic.bookmarkAria.test(xAria) && !xSemantic.bookmarkExclude.test(xAria)) {
+          return 'bookmark';
+        }
+      }
+      if (btn.tagName === 'BUTTON' && !btn.closest('nav') && xSemantic.postText.test(xText)) {
+        if (btn.disabled || btn.getAttribute('aria-disabled') === 'true') return null;
+        return 'post';
+      }
+      const xIsTab = btn.getAttribute('role') === 'tab' || !!btn.closest('[role="tablist"], nav');
+      if (!xIsTab && btn.tagName === 'BUTTON'
+          && (xSemantic.followText.test(xText) || xSemantic.followAria.test(xAria))
+          && !xSemantic.followExclude.test(xText + ' ' + xAria)) {
+        return 'follow';
+      }
+    }
+    // X 已有完整的专用规则；下面的文字/aria 通用规则只给 generic: true 的站点用，
     // 否则侧栏 "Post"、"Share post"、个人页 "Likes" 标签或非 generic 站点都会被误计
     if (!policy.generic) return null;
 

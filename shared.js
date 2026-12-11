@@ -509,14 +509,16 @@ const XPET = {
     }
     return idx;
   },
-  matchDomesticRule(siteKey, chain) {
-    const rules = XPET.DOMESTIC_RULES[siteKey];
+  matchDomesticRuleList(rules, chain) {
     if (!Array.isArray(rules) || !rules.length) return null;
     for (const rule of rules) {
       const idx = XPET.ruleMatches(rule, chain);
       if (idx >= 0) return { rule, matchIndex: idx };
     }
     return null;
+  },
+  matchDomesticRule(siteKey, chain) {
+    return XPET.matchDomesticRuleList(XPET.DOMESTIC_RULES[siteKey], chain);
   },
   get SITE_NAMES() {
     const out = {};
