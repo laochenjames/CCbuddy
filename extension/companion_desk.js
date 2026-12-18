@@ -1724,30 +1724,52 @@
   });
 
   const EXTERNAL_THEME_VARS = {
-    dark: { bg: "#141824", fg: "#f1f5f9", border: "rgba(255,255,255,0.14)" },
-    paper: { bg: "#fdfaf3", fg: "#292524", border: "rgba(41,37,36,0.14)" },
-    ocean: { bg: "#f0f7ff", fg: "#0f172a", border: "rgba(15,23,42,0.14)" },
-    forest: { bg: "#f2f8f4", fg: "#14261c", border: "rgba(20,38,28,0.14)" },
+    mono: { bg: "#ffffff", fg: "#111111", border: "#e5e5e5", card: "#fafafa", accent: "#111111" },
+    anime: { bg: "#fffdf7", fg: "#1e182e", border: "#1e182e", card: "#fff6ec", accent: "#e11d48" },
+    obsidian: { bg: "#121621", fg: "#f1f5f9", border: "rgba(255,255,255,0.14)", card: "rgba(255,255,255,0.05)", accent: "#7c9cff" },
+    editorial: { bg: "#fdf8f1", fg: "#2c2218", border: "rgba(140,109,70,0.28)", card: "#f6efe3", accent: "#9a5b13" },
   };
   function syncExternalTheme(themeId) {
+    const id = EXTERNAL_THEME_VARS[themeId] ? themeId : "mono";
     if (!isExternalPage) return;
-    const t = EXTERNAL_THEME_VARS[themeId] || EXTERNAL_THEME_VARS.dark;
-    [panel, cardModal].forEach((el) => {
+    const t = EXTERNAL_THEME_VARS[id];
+    [orbWrap, panel, cardModal].forEach((el) => {
       if (!el) return;
-      el.setAttribute("data-theme", themeId || "dark");
+      el.setAttribute("data-theme", id);
       el.style.setProperty("--bg-card", t.bg);
       el.style.setProperty("--text-main", t.fg);
       el.style.setProperty("--border", t.border);
-      el.style.background = el === panel ? t.bg : "";
-      el.style.color = t.fg;
+      el.style.setProperty("--ccb-panel-bg", t.bg);
+      el.style.setProperty("--ccb-text", t.fg);
+      el.style.setProperty("--ccb-border", t.border);
+      el.style.setProperty("--ccb-card-bg", t.card);
+      el.style.setProperty("--ccb-accent", t.accent);
+      if (el === panel) {
+        el.style.background = t.bg;
+        el.style.color = t.fg;
+        el.style.borderColor = t.border;
+      }
     });
+  }
+
+  // 在收录库内实时把 data-theme 同步到 chrome.storage.local，供外部网页老铁实时沿用
+  if (!isExternalPage) {
+    const pushLibTheme = () => {
+      const cur = document.documentElement.getAttribute("data-theme") || "mono";
+      chrome.storage.local.set({ ccBuddyTheme: cur });
+    };
+    pushLibTheme();
+    try {
+      const thObs = new MutationObserver(pushLibTheme);
+      thObs.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    } catch (_) {}
   }
 
   chrome.storage.local.get(
     [
       "ccBuddyPetRole", "ccBuddyScene", "ccBuddyPetPersona", "ccBuddyFocusStats",
       "ccBuddyWebPetEnabled", "ccBuddyDeskVisible", "ccBuddyDeskWidth",
-      "ccBuddyAutoScene", "ccBuddyAutoOutfit", "ccTheme", "ccBuddyInstalledAt",
+      "ccBuddyAutoScene", "ccBuddyAutoOutfit", "ccBuddyTheme", "ccBuddyInstalledAt",
     ],
     (d) => {
       let instAt = Number(d.ccBuddyInstalledAt) || 0;
@@ -1756,7 +1778,7 @@
         chrome.storage.local.set({ ccBuddyInstalledAt: instAt });
       }
       installedDays = Math.max(0, Math.floor((Date.now() - instAt) / 86400000));
-      if (d.ccTheme) syncExternalTheme(d.ccTheme);
+      if (d.ccBuddyTheme) syncExternalTheme(d.ccBuddyTheme);
       if (d.ccBuddyPetRole) currentRole = d.ccBuddyPetRole;
       if (d.ccBuddyScene) currentScene = d.ccBuddyScene;
       if (d.ccBuddyPetPersona) persona = { ...DEFAULT_PERSONA, ...d.ccBuddyPetPersona };
@@ -1810,6 +1832,9 @@
       }
       if (isExternalPage && ch.ccBuddyWebPetEnabled) {
         applyDeskVisibility(Boolean(ch.ccBuddyWebPetEnabled.newValue));
+      }
+      if (isExternalPage && ch.ccBuddyTheme && ch.ccBuddyTheme.newValue) {
+        syncExternalTheme(ch.ccBuddyTheme.newValue);
       }
     });
   } catch (_) {}

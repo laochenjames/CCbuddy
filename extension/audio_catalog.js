@@ -16,15 +16,15 @@
 
   const LOFI_TRACKS = [
     { id: "midnight_tea", title: "深夜茶香", sub: "暖韵电钢", file: "audio/lofi/midnight_tea.mp3", colors: ["#1e293b", "#334155", "#f59e0b"] },
-    { id: "rainy_window", title: "雨落窗台", sub: "独奏钢琴", file: "audio/lofi/rainy_window.mp3", colors: ["#1e3a5f", "#2b5278", "#7dd3fc"] },
-    { id: "sunday_coffee", title: "周日手冲", sub: "波萨吉他", file: "audio/lofi/sunday_coffee.mp3", colors: ["#451a03", "#78350f", "#fbbf24"] },
-    { id: "tokyo_dusk", title: "黄昏电车", sub: "城市合成", file: "audio/lofi/tokyo_dusk.mp3", colors: ["#4c1d4b", "#7e2256", "#fb7185"] },
-    { id: "paper_notes", title: "纸页微风", sub: "指弹木琴", file: "audio/lofi/paper_notes.mp3", colors: ["#3f3f36", "#57534e", "#e7e5e4"] },
-    { id: "sakura_breeze", title: "樱吹雪", sub: "古筝八音", file: "audio/lofi/sakura_breeze.mp3", colors: ["#50203a", "#832b54", "#fbcfe8"] },
-    { id: "study_lamp", title: "台灯微光", sub: "爵士长笛", file: "audio/lofi/study_lamp.mp3", colors: ["#27272a", "#3f3f46", "#fde047"] },
-    { id: "cloud_drift", title: "云端漫步", sub: "梦幻氛围", file: "audio/lofi/cloud_drift.mp3", colors: ["#1e3a4c", "#2c5364", "#a5f3fc"] },
-    { id: "autumn_walk", title: "秋日散步", sub: "放克律动", file: "audio/lofi/autumn_walk.mp3", colors: ["#4a2511", "#7c3f1c", "#fdba74"] },
-    { id: "starry_desk", title: "星空工位", sub: "竖琴弦乐", file: "audio/lofi/starry_desk.mp3", colors: ["#172554", "#1e3a8a", "#c4b5fd"] },
+    { id: "rainy_window", title: "雨落窗台", sub: "钢琴大提", file: "audio/lofi/rainy_window.mp3", colors: ["#1e3a5f", "#2b5278", "#7dd3fc"] },
+    { id: "sunday_coffee", title: "周日手冲", sub: "爵士吉他", file: "audio/lofi/sunday_coffee.mp3", colors: ["#451a03", "#78350f", "#fbbf24"] },
+    { id: "tokyo_dusk", title: "黄昏电车", sub: "黄昏长笛", file: "audio/lofi/tokyo_dusk.mp3", colors: ["#4c1d4b", "#7e2256", "#fb7185"] },
+    { id: "paper_notes", title: "纸页微风", sub: "指弹吉他", file: "audio/lofi/paper_notes.mp3", colors: ["#3f3f36", "#57534e", "#e7e5e4"] },
+    { id: "sakura_breeze", title: "樱吹雪", sub: "古风竖琴", file: "audio/lofi/sakura_breeze.mp3", colors: ["#50203a", "#832b54", "#fbcfe8"] },
+    { id: "study_lamp", title: "台灯微光", sub: "深夜爵士", file: "audio/lofi/study_lamp.mp3", colors: ["#27272a", "#3f3f46", "#fde047"] },
+    { id: "cloud_drift", title: "云端漫步", sub: "治愈钢琴", file: "audio/lofi/cloud_drift.mp3", colors: ["#1e3a4c", "#2c5364", "#a5f3fc"] },
+    { id: "autumn_walk", title: "秋日散步", sub: "秋日律动", file: "audio/lofi/autumn_walk.mp3", colors: ["#4a2511", "#7c3f1c", "#fdba74"] },
+    { id: "starry_desk", title: "星空工位", sub: "竖琴摇篮", file: "audio/lofi/starry_desk.mp3", colors: ["#172554", "#1e3a8a", "#c4b5fd"] },
   ];
 
   const AMBIENT_SOUNDS = [
