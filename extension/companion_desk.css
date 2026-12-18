@@ -151,10 +151,11 @@ html[data-theme="editorial"] .ccb-orb-shell {
 /* Animated Companion Positioned in Bottom-Right of the Circular Scene */
 .ccb-pet-sprite-wrap {
   position: absolute;
-  right: 1px;
-  bottom: -2px;
-  width: 76px;
-  height: 76px;
+  left: 6%;
+  right: auto;
+  bottom: -4px;
+  width: 88%;
+  height: 88%;
   z-index: 2;
   animation: ccb-float 3.4s ease-in-out infinite;
   pointer-events: none;
