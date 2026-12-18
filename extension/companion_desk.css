@@ -1020,3 +1020,10 @@ html[data-theme="obsidian"] .ccb-desk-fab-timer {
     bottom: 14px;
   }
 }
+
+
+/* 隐藏悬浮球右上角 × 按钮（统一由侧栏总开关控制） */
+#ccb-orb-hide,
+#ccb-desk-close {
+  display: none !important;
+}

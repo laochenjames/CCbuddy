@@ -497,3 +497,31 @@ html[data-theme="anime"] .pp-btn.primary {
     grid-column: 1 / -1 !important;
   }
 }
+
+
+/* 修复「收录视角与独立限定」每行开关与输入框左右排成一排 */
+.pp-collect-lenses {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+}
+.pp-collect-lens-row {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 10px !important;
+}
+.pp-collect-lens-row .pp-mini-check {
+  flex: 0 0 96px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 6px !important;
+  margin: 0 !important;
+  white-space: nowrap !important;
+}
+.pp-collect-lens-row .pp-input {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  width: auto !important;
+}
