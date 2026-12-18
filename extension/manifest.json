@@ -25,7 +25,8 @@
     "https://api.deepseek.com/*",
     "https://pbs.twimg.com/*",
     "https://raw.githubusercontent.com/*",
-    "https://ccagentx.mycici.top/*"
+    "https://ccagentx.mycici.top/*",
+    "https://ccbuddy.mycici.top/*"
   ],
   "optional_host_permissions": [
     "https://*/*",

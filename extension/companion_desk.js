@@ -85,12 +85,22 @@
     return SCENES.find((s) => s.id === id) || SCENES[1];
   }
 
+  const OUTFIT_CDN_BASE = "https://ccbuddy.mycici.top/sprites";
+  const LOCAL_BUNDLED_ROLES = new Set(["chabit", "chabit2", "grok", "deepseek", "baozou1", "baozou2"]);
+
+  function spriteAssetUrl(roleId, filename) {
+    if (LOCAL_BUNDLED_ROLES.has(roleId)) {
+      return assetUrl(`sprites/${roleId}/${filename}`);
+    }
+    return `${OUTFIT_CDN_BASE}/${roleId}/${filename}`;
+  }
+
   function baseSpritePath(roleId, state) {
     const isLayered = LAYERED_EYE_ROLES.has(roleId);
-    if (state === "daydreaming") return assetUrl(`sprites/${roleId}/daydreaming.webp`);
-    if (state === "sleeping") return assetUrl(`sprites/${roleId}/sleeping.webp`);
-    if (state === "drinking") return assetUrl(`sprites/${roleId}/drinking.webp`);
-    return assetUrl(isLayered ? `sprites/${roleId}/working.webp` : `sprites/${roleId}/working_normal.webp`);
+    if (state === "daydreaming") return spriteAssetUrl(roleId, "daydreaming.webp");
+    if (state === "sleeping") return spriteAssetUrl(roleId, "sleeping.webp");
+    if (state === "drinking") return spriteAssetUrl(roleId, "drinking.webp");
+    return spriteAssetUrl(roleId, isLayered ? "working.webp" : "working_normal.webp");
   }
 
   function formatPomo(sec) {
@@ -718,17 +728,17 @@
     blinkTimer = setTimeout(() => {
       if (petState === "working" && !orbWrap.classList.contains("hidden")) {
         if (LAYERED_EYE_ROLES.has(currentRole)) {
-          eyeOverlay.src = assetUrl(`sprites/${currentRole}/eye_closed.webp`);
+          eyeOverlay.src = spriteAssetUrl(currentRole, "eye_closed.webp");
           setTimeout(() => {
             if (petState === "working" && LAYERED_EYE_ROLES.has(currentRole)) {
-              eyeOverlay.src = assetUrl(`sprites/${currentRole}/eye_normal.webp`);
+              eyeOverlay.src = spriteAssetUrl(currentRole, "eye_normal.webp");
             }
           }, 150);
         } else {
-          petImg.src = assetUrl(`sprites/${currentRole}/working_closed.webp`);
+          petImg.src = spriteAssetUrl(currentRole, "working_closed.webp");
           setTimeout(() => {
             if (petState === "working" && !LAYERED_EYE_ROLES.has(currentRole)) {
-              petImg.src = assetUrl(`sprites/${currentRole}/working_normal.webp`);
+              petImg.src = spriteAssetUrl(currentRole, "working_normal.webp");
             }
           }, 150);
         }

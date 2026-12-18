@@ -1027,3 +1027,16 @@ html[data-theme="obsidian"] .ccb-desk-fab-timer {
 #ccb-desk-close {
   display: none !important;
 }
+
+
+/* 老铁卡预览弹窗加宽 + 锐化渲染，避免缩略预览文字发虚 */
+.ccb-card-dialog {
+  max-width: 740px !important;
+  width: min(92vw, 740px) !important;
+}
+.ccb-card-preview {
+  width: 100% !important;
+  height: auto !important;
+  image-rendering: -webkit-optimize-contrast !important;
+  transform: translateZ(0);
+}
