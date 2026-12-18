@@ -5,16 +5,14 @@
   window.__CCBuddyDeskMounted = true;
 
   const logic = window.CCThemeLogic || {};
-  const LAYERED_EYE_ROLES = new Set(["chabit", "grok", "deepseek"]);
+  const LAYERED_EYE_ROLES = new Set(["chabit"]);
   const ORB_POS_KEY = "ccbuddy:orb_pos_v1";
 
   const ROLES = [
     { id: "chabit", label: "小狗 CICI" },
     { id: "chabit2", label: "小狗 CICI · 2" },
-    { id: "grok", label: "Grok 搭子" },
-    ...Array.from({ length: 12 }, (_, i) => ({ id: `grok${i + 2}`, label: `Grok · 时装 ${i + 1}` })),
-    { id: "deepseek", label: "DeepSeek 搭子" },
-    ...Array.from({ length: 18 }, (_, i) => ({ id: `deepseek${i + 2}`, label: `DeepSeek · 时装 ${i + 1}` })),
+    ...Array.from({ length: 12 }, (_, i) => ({ id: `grok${i + 2}`, label: i === 0 ? "ANI · 初始" : `ANI · 时装 ${i}` })),
+    ...Array.from({ length: 18 }, (_, i) => ({ id: `deepseek${i + 2}`, label: i === 0 ? "大肥鱼 · 初始" : `大肥鱼 · 时装 ${i}` })),
     ...Array.from({ length: 21 }, (_, i) => ({ id: `xiaoc${i + 1}`, label: i === 0 ? "小C · 初始" : `小C · 时装 ${i}` })),
     ...Array.from({ length: 16 }, (_, i) => ({ id: `maomao${i + 1}`, label: i === 0 ? "猫猫 · 初始" : `猫猫 · 时装 ${i}` })),
     ...Array.from({ length: 27 }, (_, i) => ({ id: `longniang${i + 1}`, label: i === 0 ? "龙娘 · 初始" : `龙娘 · 时装 ${i}` })),
@@ -26,11 +24,11 @@
   const UNLOCK_DAY_MAP = (() => {
     const map = {
       chabit: 0, chabit2: 0, baozou1: 0, baozou2: 0,
-      grok: 0, deepseek: 0, xiaoc1: 0, maomao1: 0, longniang1: 0,
+      grok2: 0, deepseek2: 0, xiaoc1: 0, maomao1: 0, longniang1: 0,
     };
     const pools = [
-      Array.from({ length: 12 }, (_, i) => `grok${i + 2}`),
-      Array.from({ length: 18 }, (_, i) => `deepseek${i + 2}`),
+      Array.from({ length: 11 }, (_, i) => `grok${i + 3}`),
+      Array.from({ length: 17 }, (_, i) => `deepseek${i + 3}`),
       Array.from({ length: 20 }, (_, i) => `xiaoc${i + 2}`),
       Array.from({ length: 15 }, (_, i) => `maomao${i + 2}`),
       Array.from({ length: 26 }, (_, i) => `longniang${i + 2}`),
@@ -121,7 +119,10 @@
   }
 
   const OUTFIT_CDN_BASE = "https://ccbuddy.mycici.top/sprites";
-  const LOCAL_BUNDLED_ROLES = new Set(["chabit", "chabit2", "grok", "deepseek", "baozou1", "baozou2"]);
+  const LOCAL_BUNDLED_ROLES = new Set([
+    "chabit", "chabit2", "baozou1", "baozou2",
+    "grok2", "deepseek2", "xiaoc1", "maomao1", "longniang1",
+  ]);
 
   function spriteAssetUrl(roleId, filename) {
     if (LOCAL_BUNDLED_ROLES.has(roleId)) {
