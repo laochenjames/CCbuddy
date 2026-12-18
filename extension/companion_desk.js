@@ -402,7 +402,7 @@
   let currentRole = "chabit";
   let currentFamily = "chabit";
   let currentScene = "afternoon";
-  let petState = "working";
+  let petState = "daydreaming";
   let persona = { ...DEFAULT_PERSONA };
   let focusStats = { date: todayKey(), pomos: 0, minutes: 0, totalPomos: 0, totalMinutes: 0 };
 
@@ -595,7 +595,7 @@
     showBubble(pick(persona.clickLines || DEFAULT_PERSONA.clickLines));
     clearTimeout(drinkTimer);
     drinkTimer = setTimeout(() => {
-      if (petState === "drinking") setPetState("working");
+      if (petState === "drinking") setPetState(pomoRunning ? "working" : "daydreaming");
     }, 3000);
   }
 
@@ -796,13 +796,28 @@
   }
   scheduleBlink();
 
+  // 屏幕失焦计时：未开番茄钟且窗口失焦/切走超过 120 秒进入 sleeping，回到焦点自动醒来
+  let blurredSince = 0;
+  function markBlurred() {
+    if (!blurredSince) blurredSince = Date.now();
+  }
+  function markFocused() {
+    blurredSince = 0;
+    if (petState === "sleeping") {
+      setPetState(pomoRunning ? "working" : "daydreaming");
+    }
+  }
+  window.addEventListener("blur", markBlurred);
+  window.addEventListener("focus", markFocused);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) markBlurred();
+    else markFocused();
+  });
+
   setInterval(() => {
     if (pomoRunning || petState === "drinking") return;
-    const idleSec = (Date.now() - lastInteractAt) / 1000;
-    if (idleSec >= 240 && petState !== "sleeping") {
+    if (blurredSince && (Date.now() - blurredSince) / 1000 >= 120 && petState !== "sleeping") {
       setPetState("sleeping");
-    } else if (idleSec >= 90 && idleSec < 240 && petState === "working") {
-      setPetState("daydreaming");
     }
   }, 5000);
 
@@ -1009,6 +1024,7 @@
       clearInterval(pomoInterval);
       pomoRunning = false;
       $("ccb-pomo-start").textContent = "继续";
+      setPetState("daydreaming");
       renderPomo();
       return;
     }
@@ -1035,7 +1051,7 @@
           await recordFocus(pomoPresetMin);
           setPetState("drinking");
           showBubble(pick(persona.pomoDoneLines || DEFAULT_PERSONA.pomoDoneLines), 6000);
-          setTimeout(() => { if (petState === "drinking") setPetState("working"); }, 3500);
+          setTimeout(() => { if (petState === "drinking") setPetState("daydreaming"); }, 3500);
         }
       }
     }, 1000);
@@ -1046,6 +1062,7 @@
     pomoRunning = false;
     $("ccb-pomo-start").textContent = "开始";
     pomoSec = pomoPresetMin * 60;
+    setPetState("daydreaming");
     renderPomo();
   });
 
