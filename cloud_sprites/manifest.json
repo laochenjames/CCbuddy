@@ -151,7 +151,7 @@
       "sleeping.webp",
       "drinking.webp"
     ],
-    "working_closed_placeholder": true
+    "working_closed_placeholder": false
   },
   {
     "roleId": "grok13",
@@ -165,7 +165,7 @@
       "sleeping.webp",
       "drinking.webp"
     ],
-    "working_closed_placeholder": true
+    "working_closed_placeholder": false
   },
   {
     "roleId": "deepseek2",
@@ -333,7 +333,7 @@
       "sleeping.webp",
       "drinking.webp"
     ],
-    "working_closed_placeholder": true
+    "working_closed_placeholder": false
   },
   {
     "roleId": "deepseek14",
@@ -403,7 +403,7 @@
       "sleeping.webp",
       "drinking.webp"
     ],
-    "working_closed_placeholder": true
+    "working_closed_placeholder": false
   },
   {
     "roleId": "deepseek19",
@@ -417,7 +417,7 @@
       "sleeping.webp",
       "drinking.webp"
     ],
-    "working_closed_placeholder": true
+    "working_closed_placeholder": false
   },
   {
     "roleId": "xiaoc1",
@@ -613,7 +613,7 @@
       "sleeping.webp",
       "drinking.webp"
     ],
-    "working_closed_placeholder": true
+    "working_closed_placeholder": false
   },
   {
     "roleId": "xiaoc15",
@@ -655,7 +655,7 @@
       "sleeping.webp",
       "drinking.webp"
     ],
-    "working_closed_placeholder": true
+    "working_closed_placeholder": false
   },
   {
     "roleId": "xiaoc18",
@@ -711,7 +711,7 @@
       "sleeping.webp",
       "drinking.webp"
     ],
-    "working_closed_placeholder": true
+    "working_closed_placeholder": false
   },
   {
     "roleId": "maomao1",
@@ -921,7 +921,7 @@
       "sleeping.webp",
       "drinking.webp"
     ],
-    "working_closed_placeholder": true
+    "working_closed_placeholder": false
   },
   {
     "roleId": "maomao16",
@@ -935,7 +935,7 @@
       "sleeping.webp",
       "drinking.webp"
     ],
-    "working_closed_placeholder": true
+    "working_closed_placeholder": false
   },
   {
     "roleId": "longniang1",
@@ -1131,7 +1131,7 @@
       "sleeping.webp",
       "drinking.webp"
     ],
-    "working_closed_placeholder": true
+    "working_closed_placeholder": false
   },
   {
     "roleId": "longniang15",
@@ -1145,7 +1145,7 @@
       "sleeping.webp",
       "drinking.webp"
     ],
-    "working_closed_placeholder": true
+    "working_closed_placeholder": false
   },
   {
     "roleId": "longniang16",
@@ -1159,7 +1159,7 @@
       "sleeping.webp",
       "drinking.webp"
     ],
-    "working_closed_placeholder": true
+    "working_closed_placeholder": false
   },
   {
     "roleId": "longniang17",
@@ -1173,7 +1173,7 @@
       "sleeping.webp",
       "drinking.webp"
     ],
-    "working_closed_placeholder": true
+    "working_closed_placeholder": false
   },
   {
     "roleId": "longniang18",
