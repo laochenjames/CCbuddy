@@ -1040,3 +1040,15 @@ html[data-theme="obsidian"] .ccb-desk-fab-timer {
   image-rendering: -webkit-optimize-contrast !important;
   transform: translateZ(0);
 }
+
+
+/* 二次元贴纸柔光描边效果（自然融合发丝缝隙浅白，提升立牌质感） */
+.ccb-stage-pet-img {
+  filter:
+    drop-shadow(1px 0 0 rgba(255, 252, 245, 0.88))
+    drop-shadow(-1px 0 0 rgba(255, 252, 245, 0.88))
+    drop-shadow(0 1px 0 rgba(255, 252, 245, 0.88))
+    drop-shadow(0 -1px 0 rgba(255, 252, 245, 0.88))
+    drop-shadow(0 0 6px rgba(255, 244, 224, 0.42))
+    drop-shadow(0 6px 12px rgba(15, 23, 42, 0.35)) !important;
+}
