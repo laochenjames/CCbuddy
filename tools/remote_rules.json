@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "x": {
+    "selectors": {
+      "sendButton": "[data-testid=\"tweetButton\"], [data-testid=\"tweetButtonInline\"]",
+      "composerBox": "[data-testid^=\"tweetTextarea\"]",
+      "like": "[data-testid=\"like\"]",
+      "bookmark": "[data-testid=\"bookmark\"]",
+      "repostConfirm": "[data-testid=\"retweetConfirm\"]",
+      "follow": "[data-testid$=\"-follow\"]"
+    },
+    "menuitemRepost": "^(转帖|转发|repost|retweet)$",
+    "likeAria": "(?:^|[。\\.\\s])点赞$|(?:^|[\\.\\s])like$",
+    "likeExclude": "(取消点赞|已点赞|unlike|liked)",
+    "bookmarkAria": "(书签|bookmark)",
+    "bookmarkExclude": "(移除|取消|remove)",
+    "postText": "^(发帖|回复|发布|post|reply|tweet)$",
+    "followText": "^(关注|回关|follow|follow back)$",
+    "followAria": "^(关注\\s|follow\\s)",
+    "followExclude": "(正在关注|已关注|取消关注|following|unfollow)"
+  },
+  "domestic": {}
+}
