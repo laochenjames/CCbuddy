@@ -246,13 +246,8 @@
     btnCompact.dataset.view = "compact";
     btnCompact.textContent = "紧凑";
 
-    btnSplit.addEventListener("click", () => applyViewMode("split", true));
-    btnCompact.addEventListener("click", () => applyViewMode("compact", true));
-    viewSwitch.append(btnSplit, btnCompact);
-
-    const exportBtn = document.getElementById("btn-export-md");
-    if (exportBtn) headerRight.insertBefore(viewSwitch, exportBtn);
-    else headerRight.appendChild(viewSwitch);
+    // 始终保持左右分栏视图，移除紧凑视图切换
+    applyViewMode("split", false);
 
     const helpBtn = document.createElement("button");
     helpBtn.id = "btn-shortcuts-help";
@@ -276,7 +271,6 @@
         <div class="cc-shortcut-row"><span>切换当前条目已看状态</span><kbd class="cc-kbd">M</kbd></div>
         <div class="cc-shortcut-row"><span>聚焦搜索框</span><kbd class="cc-kbd">/</kbd></div>
         <div class="cc-shortcut-row"><span>展开 / 收起侧栏</span><kbd class="cc-kbd">S</kbd></div>
-        <div class="cc-shortcut-row"><span>切换分栏 / 紧凑视图</span><kbd class="cc-kbd">V</kbd></div>
         <div class="cc-shortcut-row"><span>打开 / 隐藏陪伴书桌</span><kbd class="cc-kbd">D</kbd></div>
         <div class="cc-shortcut-row"><span>切换 4 套外观主题</span><span><kbd class="cc-kbd">1</kbd> <kbd class="cc-kbd">2</kbd> <kbd class="cc-kbd">3</kbd> <kbd class="cc-kbd">4</kbd></span></div>
         <div class="cc-shortcut-row"><span>打开 / 关闭此帮助窗口</span><kbd class="cc-kbd">?</kbd></div>

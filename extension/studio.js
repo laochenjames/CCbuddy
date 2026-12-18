@@ -624,28 +624,68 @@
       gCard.innerHTML = `
         <div class="cc-growth-top">
           <span id="cc-g-lv">Lv.1 见习觅食犬</span>
-          <span class="cc-growth-week">近 7 天</span>
+          <button type="button" id="cc-open-analytics" class="cc-growth-week" style="cursor:pointer;border:none;background:rgba(91,124,250,0.14);color:inherit;padding:2px 8px;border-radius:999px;">📊 近 7 天 · 分析</button>
         </div>
         <div class="cc-growth-stats">
           <div class="cc-growth-stat"><strong id="cc-g-in">0</strong><span>灵感收录</span></div>
           <div class="cc-growth-stat"><strong id="cc-g-out">0</strong><span>合成产出</span></div>
         </div>
         <div class="cc-growth-bar"><div class="cc-growth-bar-fill" id="cc-g-fill" style="width:0%"></div></div>
-        <label class="cc-growth-mode-row">
-          <span>桌宠模式</span>
+        <label class="cc-growth-mode-row" style="margin-top:6px;">
+          <span>网页显示桌宠</span>
+          <input type="checkbox" id="cc-web-pet-master" class="ws-switch">
+        </label>
+        <label class="cc-growth-mode-row" id="cc-pet-mode-wrap" style="display:none;margin-top:4px;">
+          <span>网页桌宠模式</span>
           <select id="cc-pet-mode-select" class="ws-apikey-input">
             <option value="peek">轻扰（推荐）</option>
             <option value="always">陪伴常驻</option>
-            <option value="hidden">极简隐身</option>
           </select>
         </label>
       `;
-      gCard.querySelector("#cc-pet-mode-select").addEventListener("change", async (e) => {
+
+      const masterChk = gCard.querySelector("#cc-web-pet-master");
+      const modeWrap = gCard.querySelector("#cc-pet-mode-wrap");
+      const modeSel = gCard.querySelector("#cc-pet-mode-select");
+
+      function syncWebPetUI(enabled, mode) {
+        masterChk.checked = Boolean(enabled);
+        modeWrap.style.display = enabled ? "" : "none";
+        if (mode === "peek" || mode === "always") modeSel.value = mode;
+      }
+
+      chrome.storage.local.get(["ccBuddyWebPetEnabled", "ccGenOpts"], (d) => {
+        const opts = d.ccGenOpts || {};
+        const enabled = typeof d.ccBuddyWebPetEnabled === "boolean"
+          ? d.ccBuddyWebPetEnabled
+          : (opts.pet_enabled !== false && opts.pet_mode !== "hidden");
+        syncWebPetUI(enabled, opts.pet_mode || "peek");
+      });
+
+      masterChk.addEventListener("change", async () => {
+        const enabled = Boolean(masterChk.checked);
+        const mode = enabled ? (modeSel.value || "peek") : "hidden";
+        modeWrap.style.display = enabled ? "" : "none";
+        const { ccGenOpts = {} } = await chrome.storage.local.get("ccGenOpts");
+        await chrome.storage.local.set({
+          ccBuddyWebPetEnabled: enabled,
+          ccGenOpts: { ...ccGenOpts, pet_mode: mode, pet_enabled: enabled },
+        });
+      });
+
+      modeSel.addEventListener("change", async (e) => {
         const mode = e.target.value;
         const { ccGenOpts = {} } = await chrome.storage.local.get("ccGenOpts");
         await chrome.storage.local.set({
-          ccGenOpts: { ...ccGenOpts, pet_mode: mode, pet_enabled: mode !== "hidden" },
+          ccBuddyWebPetEnabled: true,
+          ccGenOpts: { ...ccGenOpts, pet_mode: mode, pet_enabled: true },
         });
+      });
+
+      gCard.querySelector("#cc-open-analytics").addEventListener("click", () => {
+        if (typeof window.__CCBuddyOpenAnalytics === "function") {
+          window.__CCBuddyOpenAnalytics();
+        }
       });
 
       const footer = side.querySelector(".ws-side-footer");

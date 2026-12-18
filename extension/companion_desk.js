@@ -1146,22 +1146,89 @@
     a.click();
   });
 
-  // ── 13. 侧栏与快捷键 D 联动 ──
-  function toggleDesk() {
-    if (orbWrap.classList.contains("hidden")) {
-      showOrb();
-      setPanelOpen(true);
+  // ── 13. 陪伴书桌总开关 + 大小滑块（移除右上角打叉与右下角常驻小条）+ 数据分析弹窗 ──
+  const deskCloseBtn = $("ccb-desk-close");
+  if (deskCloseBtn) deskCloseBtn.style.display = "none";
+  if (fabBtn) fabBtn.style.setProperty("display", "none", "important");
+
+  let deskEnabled = false;
+  let deskWidth = 320;
+
+  function applyDeskVisibility(on) {
+    deskEnabled = Boolean(on);
+    if (deskEnabled) {
+      orbWrap.classList.remove("hidden");
+      orbWrap.style.display = "";
+      panel.style.display = "";
     } else {
-      setPanelOpen(!panelOpen);
+      orbWrap.classList.add("hidden");
+      orbWrap.style.display = "none";
+      setPanelOpen(false);
+      panel.style.display = "none";
     }
+    if (fabBtn) fabBtn.style.setProperty("display", "none", "important");
+  }
+
+  function applyDeskSize(px) {
+    deskWidth = Math.max(220, Math.min(440, Number(px) || 320));
+    panel.style.width = `${deskWidth}px`;
+    const scale = Math.max(0.82, Math.min(1.35, deskWidth / 320));
+    orbWrap.style.setProperty("--ccb-scale", String(scale));
+    orbWrap.style.transform = `scale(${scale})`;
+    orbWrap.style.transformOrigin = "bottom right";
+  }
+
+  // 在左侧栏挂载「陪伴书桌开关 + 悬浮窗大小滑块」
+  const sideCard = document.querySelector(".ws-side-card");
+  let deskToggleChk = null;
+  let deskSizeSlider = null;
+  let deskSizeWrap = null;
+  if (sideCard && !$("ws-desk-master-toggle")) {
+    const block = document.createElement("div");
+    block.style.cssText = "margin-top:8px;padding-top:8px;border-top:1px solid rgba(128,128,128,0.18);";
+    block.innerHTML = `
+      <label class="ws-toggle-row" for="ws-desk-master-toggle">
+        <span>🐾 陪伴书桌悬浮窗</span>
+        <input type="checkbox" id="ws-desk-master-toggle" class="ws-switch">
+      </label>
+      <div id="ws-desk-size-wrap" style="display:none;margin-top:6px;">
+        <div style="display:flex;justify-content:space-between;font-size:11px;opacity:0.75;margin-bottom:3px;">
+          <span>悬浮窗大小</span><span id="ws-desk-size-val">320px</span>
+        </div>
+        <input type="range" id="ws-desk-size-slider" min="220" max="440" value="320" style="width:100%;accent-color:#5b7cfa;">
+      </div>
+    `;
+    sideCard.appendChild(block);
+    deskToggleChk = $("ws-desk-master-toggle");
+    deskSizeSlider = $("ws-desk-size-slider");
+    deskSizeWrap = $("ws-desk-size-wrap");
+
+    deskToggleChk.addEventListener("change", () => {
+      const on = Boolean(deskToggleChk.checked);
+      applyDeskVisibility(on);
+      if (deskSizeWrap) deskSizeWrap.style.display = on ? "block" : "none";
+      chrome.storage.local.set({ ccBuddyDeskVisible: on });
+    });
+
+    deskSizeSlider.addEventListener("input", () => {
+      const v = Number(deskSizeSlider.value) || 320;
+      $("ws-desk-size-val").textContent = `${v}px`;
+      applyDeskSize(v);
+      chrome.storage.local.set({ ccBuddyDeskWidth: v });
+    });
+  }
+
+  function toggleDesk() {
+    const next = !deskEnabled;
+    applyDeskVisibility(next);
+    if (deskToggleChk) deskToggleChk.checked = next;
+    if (deskSizeWrap) deskSizeWrap.style.display = next ? "block" : "none";
+    chrome.storage.local.set({ ccBuddyDeskVisible: next });
   }
   window.__ccToggleDesk = toggleDesk;
 
   const wsNavDesk = $("ws-nav-desk");
-  if (wsNavDesk) wsNavDesk.addEventListener("click", toggleDesk);
-  fabBtn.addEventListener("click", () => {
-    showOrb();
-  });
+  if (wsNavDesk) wsNavDesk.style.display = "none";
 
   const wsQuickPet = $("ws-quick-pet");
   if (wsQuickPet) {
@@ -1172,10 +1239,110 @@
     });
   }
 
+  // ── 14. 灵感与专注数据分析弹窗（14 天趋势柱状图 + 28 天日历热力图）──
+  const analyticsModal = document.createElement("div");
+  analyticsModal.id = "ccb-analytics-modal";
+  analyticsModal.className = "ccb-card-modal hidden";
+  analyticsModal.innerHTML = `
+    <div class="ccb-card-dialog" style="max-width:640px;">
+      <div class="ccb-desk-head" style="padding:0 0 8px 0;cursor:default;">
+        <span>📊 灵感收录与专注数据分析</span>
+        <button id="ccb-analytics-close" class="ccb-desk-close" type="button">×</button>
+      </div>
+      <div id="ccb-analytics-kpis" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;"></div>
+      <div class="ccb-card" style="margin:0;">
+        <div class="ccb-card-title"><span>📈 近 14 天灵感收录趋势</span><span class="ccb-status-note">本地最多保留 1500 条</span></div>
+        <div id="ccb-analytics-bars" style="display:flex;align-items:flex-end;gap:4px;height:110px;padding-top:10px;"></div>
+      </div>
+      <div class="ccb-card" style="margin:0;">
+        <div class="ccb-card-title"><span>🗓 近 28 天创作日历</span><span class="ccb-status-note">颜色越深代表当日收录越活跃</span></div>
+        <div id="ccb-analytics-cal" style="display:grid;grid-template-columns:repeat(7,1fr);gap:5px;"></div>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(analyticsModal);
+  $("ccb-analytics-close").addEventListener("click", () => analyticsModal.classList.add("hidden"));
+  analyticsModal.addEventListener("click", (e) => {
+    if (e.target === analyticsModal) analyticsModal.classList.add("hidden");
+  });
+
+  window.__CCBuddyOpenAnalytics = async () => {
+    const stored = await chrome.storage.local.get(["ccLibrary", "ccPetGrowth", "ccBuddyFocusStats"]);
+    const lib = Array.isArray(stored.ccLibrary) ? stored.ccLibrary : [];
+    const totalIn = lib.length;
+    const totalAnalyzed = lib.filter((x) => x && (x.analysis || x.read)).length;
+    const totalOut = Number((stored.ccPetGrowth && stored.ccPetGrowth.outCount) || 0);
+
+    let todayBrowseMin = 0;
+    let todayDeskMin = 0;
+    try {
+      const tr = await chrome.runtime.sendMessage({ type: "CC_GET_DAILY_TIME_STATS" });
+      if (tr && tr.ok && tr.today) {
+        const byDom = tr.today.browsing_seconds_by_domain || {};
+        todayBrowseMin = Math.round(Object.values(byDom).reduce((a, b) => a + (Number(b) || 0), 0) / 60);
+        todayDeskMin = Math.round((Number(tr.today.desk_focus_seconds) || 0) / 60);
+      }
+    } catch (_) {}
+
+    $("ccb-analytics-kpis").innerHTML = [
+      { label: "累计收录", val: `${totalIn} 条` },
+      { label: "已整理/分析", val: `${totalAnalyzed} 条` },
+      { label: "合成产出", val: `${totalOut} 篇` },
+      { label: "今日采风/书桌", val: `${todayBrowseMin}m / ${todayDeskMin}m` },
+    ].map((k) => `
+      <div style="background:rgba(128,128,128,0.1);border-radius:10px;padding:10px;text-align:center;">
+        <div style="font-size:11px;opacity:0.72;">${k.label}</div>
+        <div style="font-size:16px;font-weight:700;margin-top:4px;color:#7c9cff;">${k.val}</div>
+      </div>
+    `).join("");
+
+    // 按日期统计最近 28 天收录数
+    const counts = {};
+    lib.forEach((item) => {
+      const ts = Number(item && (item.ts || item.savedAt || item.createdAt)) || 0;
+      if (!ts) return;
+      const d = new Date(ts);
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      counts[key] = (counts[key] || 0) + 1;
+    });
+
+    const days28 = [];
+    for (let i = 27; i >= 0; i--) {
+      const d = new Date(Date.now() - i * 86400000);
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      days28.push({ key, label: `${d.getMonth() + 1}/${d.getDate()}`, count: counts[key] || 0 });
+    }
+
+    const days14 = days28.slice(-14);
+    const max14 = Math.max(1, ...days14.map((x) => x.count));
+    $("ccb-analytics-bars").innerHTML = days14.map((d) => {
+      const h = Math.max(6, Math.round((d.count / max14) * 86));
+      return `
+        <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;" title="${d.key}：${d.count} 条">
+          <div style="font-size:10px;opacity:0.65;">${d.count || ""}</div>
+          <div style="width:100%;height:${h}px;border-radius:4px 4px 0 0;background:${d.count ? "#5b7cfa" : "rgba(128,128,128,0.18)"};"></div>
+          <div style="font-size:9px;opacity:0.55;">${d.label.split("/")[1]}</div>
+        </div>
+      `;
+    }).join("");
+
+    $("ccb-analytics-cal").innerHTML = days28.map((d) => {
+      const alpha = d.count === 0 ? 0.08 : Math.min(0.95, 0.25 + d.count * 0.14);
+      return `
+        <div title="${d.key}：收录 ${d.count} 条" style="border-radius:6px;padding:6px 4px;text-align:center;font-size:10px;background:rgba(91,124,250,${alpha});color:${d.count >= 3 ? "#fff" : "inherit"};">
+          <div>${d.label}</div>
+          <div style="font-weight:700;margin-top:2px;">${d.count}</div>
+        </div>
+      `;
+    }).join("");
+
+    analyticsModal.classList.remove("hidden");
+  };
+
   initOrbPosition();
 
   chrome.storage.local.get(
-    ["ccBuddyPetRole", "ccBuddyScene", "ccBuddyPetPersona", "ccBuddyFocusStats", "ccBuddyWebPetEnabled"],
+    ["ccBuddyPetRole", "ccBuddyScene", "ccBuddyPetPersona", "ccBuddyFocusStats", "ccBuddyWebPetEnabled", "ccBuddyDeskVisible", "ccBuddyDeskWidth"],
     (d) => {
       if (d.ccBuddyPetRole) currentRole = d.ccBuddyPetRole;
       if (d.ccBuddyScene) currentScene = d.ccBuddyScene;
@@ -1191,6 +1358,15 @@
       const webPetOn = Boolean(d.ccBuddyWebPetEnabled);
       $("ccb-web-pet-toggle").checked = webPetOn;
       if (wsQuickPet) wsQuickPet.checked = webPetOn;
+
+      const visible = Boolean(d.ccBuddyDeskVisible);
+      const w = Number(d.ccBuddyDeskWidth) || 320;
+      applyDeskSize(w);
+      applyDeskVisibility(visible);
+      if (deskToggleChk) deskToggleChk.checked = visible;
+      if (deskSizeSlider) deskSizeSlider.value = String(w);
+      if ($("ws-desk-size-val")) $("ws-desk-size-val").textContent = `${w}px`;
+      if (deskSizeWrap) deskSizeWrap.style.display = visible ? "block" : "none";
     }
   );
 })();

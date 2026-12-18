@@ -472,3 +472,28 @@ html[data-theme="anime"] .pp-btn.primary {
     gap: 5px;
   }
 }
+
+
+/* 宽屏设置页自适应双列网格布局（不再挤在中间一条窄框） */
+@media (min-width: 720px) {
+  body {
+    max-width: 1080px !important;
+    width: 100% !important;
+    margin: 0 auto !important;
+  }
+  .pp-main {
+    max-width: 1040px !important;
+    width: 100% !important;
+    margin: 0 auto !important;
+    padding: 16px 24px !important;
+  }
+  #panel-settings:not(.hidden) {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)) !important;
+    gap: 14px !important;
+    align-items: start !important;
+  }
+  #panel-settings .pp-save-footer {
+    grid-column: 1 / -1 !important;
+  }
+}
