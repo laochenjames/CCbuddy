@@ -22,18 +22,27 @@
     { id: "baozou2", label: "暴走 · 2" },
   ];
 
+  function assetUrl(rel) {
+    try {
+      if (typeof chrome !== "undefined" && chrome.runtime && chrome.runtime.getURL) {
+        return chrome.runtime.getURL(rel);
+      }
+    } catch (_) {}
+    return rel;
+  }
+
   const SCENES = [
-    { id: "morning", label: "清晨书桌", file: "scenes/morning.webp" },
-    { id: "afternoon", label: "午后阳光", file: "scenes/afternoon.webp" },
-    { id: "dusk", label: "黄昏微光", file: "scenes/dusk.webp" },
-    { id: "night", label: "深夜台灯", file: "scenes/night.webp" },
-    { id: "rain", label: "窗外听雨", file: "scenes/rain.webp" },
-    { id: "snow", label: "冬日落雪", file: "scenes/snow.webp" },
-    { id: "spring", label: "春日书房", file: "scenes/spring.webp" },
-    { id: "wintermorning", label: "冬晨", file: "scenes/wintermorning.webp" },
-    { id: "winterafternoon", label: "冬午", file: "scenes/winterafternoon.webp" },
-    { id: "winterdusk", label: "冬暮", file: "scenes/winterdusk.webp" },
-    { id: "winternight", label: "冬夜", file: "scenes/winternight.webp" },
+    { id: "morning", label: "清晨书桌", file: assetUrl("scenes/morning.webp") },
+    { id: "afternoon", label: "午后阳光", file: assetUrl("scenes/afternoon.webp") },
+    { id: "dusk", label: "黄昏微光", file: assetUrl("scenes/dusk.webp") },
+    { id: "night", label: "深夜台灯", file: assetUrl("scenes/night.webp") },
+    { id: "rain", label: "窗外听雨", file: assetUrl("scenes/rain.webp") },
+    { id: "snow", label: "冬日落雪", file: assetUrl("scenes/snow.webp") },
+    { id: "spring", label: "春日书房", file: assetUrl("scenes/spring.webp") },
+    { id: "wintermorning", label: "冬晨", file: assetUrl("scenes/wintermorning.webp") },
+    { id: "winterafternoon", label: "冬午", file: assetUrl("scenes/winterafternoon.webp") },
+    { id: "winterdusk", label: "冬暮", file: assetUrl("scenes/winterdusk.webp") },
+    { id: "winternight", label: "冬夜", file: assetUrl("scenes/winternight.webp") },
   ];
 
   const DEFAULT_PERSONA = {
@@ -74,15 +83,6 @@
 
   function getSceneMeta(id) {
     return SCENES.find((s) => s.id === id) || SCENES[1];
-  }
-
-  function assetUrl(rel) {
-    try {
-      if (typeof chrome !== "undefined" && chrome.runtime && chrome.runtime.getURL) {
-        return chrome.runtime.getURL(rel);
-      }
-    } catch (_) {}
-    return rel;
   }
 
   function baseSpritePath(roleId, state) {
@@ -134,10 +134,10 @@
         <circle id="ccb-orb-ring-fill" class="ccb-orb-ring-fill" cx="56" cy="56" r="${RING_RADIUS}" stroke-dasharray="${RING_CIRCUMFERENCE}" stroke-dashoffset="${RING_CIRCUMFERENCE}"></circle>
       </svg>
       <div class="ccb-orb-stage">
-        <img id="ccb-stage-bg" class="ccb-stage-bg" src="scenes/afternoon.webp" alt="书桌场景" draggable="false">
+        <img id="ccb-stage-bg" class="ccb-stage-bg" src="${assetUrl("scenes/afternoon.webp")}" alt="书桌场景" draggable="false">
         <div class="ccb-pet-sprite-wrap">
-          <img id="ccb-pet-img" class="ccb-stage-pet-img" src="sprites/chabit/working.webp" alt="陪伴宠物" draggable="false">
-          <img id="ccb-pet-eye-overlay" class="ccb-pet-eye-overlay" src="sprites/chabit/eye_normal.webp" alt="" draggable="false">
+          <img id="ccb-pet-img" class="ccb-stage-pet-img" src="${assetUrl("sprites/chabit/working.webp")}" alt="陪伴老铁" draggable="false">
+          <img id="ccb-pet-eye-overlay" class="ccb-pet-eye-overlay" src="${assetUrl("sprites/chabit/eye_normal.webp")}" alt="" draggable="false">
         </div>
       </div>
       <button id="ccb-orb-hide" class="ccb-orb-hide-btn" type="button" title="暂时隐藏悬浮球" aria-label="暂时隐藏悬浮球">×</button>
@@ -158,10 +158,11 @@
   panel.innerHTML = `
     <div class="ccb-desk-head">
       <div class="ccb-desk-head-left">
-        <span class="ccb-desk-title">陪伴书桌</span>
+        <span class="ccb-desk-title">老铁书桌</span>
         <span class="ccb-desk-sep" aria-hidden="true">·</span>
         <span id="ccb-state-pill" class="ccb-desk-state">专注陪伴</span>
       </div>
+      <span class="ccb-card-meta" style="font-size:11px;opacity:0.7;">Alt+P 老板键隐藏/显示</span>
       <button id="ccb-desk-close" class="ccb-desk-close" type="button" title="收起面板" aria-label="收起面板">×</button>
     </div>
 
@@ -179,7 +180,7 @@
 
     <div id="ccb-expand-body" class="ccb-expand-body">
       <div class="ccb-row" style="margin-bottom:2px;">
-        <button id="ccb-open-card" class="ccb-btn primary" style="flex:1" type="button">🪪 生成老铁卡</button>
+        <button id="ccb-open-card" class="ccb-btn primary" style="flex:1" type="button">生成老铁卡</button>
       </div>
 
       <div class="ccb-card">
@@ -281,7 +282,7 @@
   cardModal.innerHTML = `
     <div class="ccb-card-dialog" role="dialog" aria-modal="true" aria-label="CCbuddy 赛博老铁卡">
       <div class="ccb-desk-head">
-        <span class="ccb-desk-title">🪪 CCbuddy 赛博老铁卡</span>
+        <span class="ccb-desk-title">CCbuddy 赛博老铁卡</span>
         <button id="ccb-card-close" class="ccb-desk-close" type="button" aria-label="关闭">×</button>
       </div>
       <div class="ccb-pomo-presets" id="ccb-card-themes" style="margin-bottom:4px;">
@@ -293,8 +294,8 @@
       <canvas id="ccb-card-canvas" width="1200" height="675" style="display:none"></canvas>
       <img id="ccb-card-preview" class="ccb-card-preview" alt="老铁卡预览">
       <div class="ccb-row">
-        <button id="ccb-card-copy" class="ccb-btn" style="flex:1" type="button">📋 复制图片</button>
-        <button id="ccb-card-download" class="ccb-btn primary" style="flex:1" type="button">⬇ 下载 PNG</button>
+        <button id="ccb-card-copy" class="ccb-btn" style="flex:1" type="button">复制图片</button>
+        <button id="ccb-card-download" class="ccb-btn primary" style="flex:1" type="button">下载 PNG</button>
         <button id="ccb-card-close-btn" class="ccb-btn" type="button">关闭</button>
       </div>
     </div>
@@ -308,7 +309,7 @@
   fabBtn.className = "ccb-desk-fab hidden";
   fabBtn.setAttribute("aria-label", "显示陪伴悬浮球");
   fabBtn.innerHTML = `
-    <img id="ccb-fab-avatar" class="ccb-desk-fab-avatar" src="sprites/chabit/working.webp" alt="">
+    <img id="ccb-fab-avatar" class="ccb-desk-fab-avatar" src="${assetUrl("sprites/chabit/working.webp")}" alt="">
     <span>陪伴书桌</span>
     <span id="ccb-fab-timer" class="ccb-desk-fab-timer hidden"></span>
   `;
@@ -695,7 +696,7 @@
     petImg.src = baseSpritePath(currentRole, next);
     const isLayered = LAYERED_EYE_ROLES.has(currentRole);
     if (isLayered && next === "working") {
-      eyeOverlay.src = `sprites/${currentRole}/eye_normal.webp`;
+      eyeOverlay.src = assetUrl(`sprites/${currentRole}/eye_normal.webp`);
       eyeOverlay.style.display = "block";
     } else {
       eyeOverlay.style.display = "none";
@@ -717,17 +718,17 @@
     blinkTimer = setTimeout(() => {
       if (petState === "working" && !orbWrap.classList.contains("hidden")) {
         if (LAYERED_EYE_ROLES.has(currentRole)) {
-          eyeOverlay.src = `sprites/${currentRole}/eye_closed.webp`;
+          eyeOverlay.src = assetUrl(`sprites/${currentRole}/eye_closed.webp`);
           setTimeout(() => {
             if (petState === "working" && LAYERED_EYE_ROLES.has(currentRole)) {
-              eyeOverlay.src = `sprites/${currentRole}/eye_normal.webp`;
+              eyeOverlay.src = assetUrl(`sprites/${currentRole}/eye_normal.webp`);
             }
           }, 150);
         } else {
-          petImg.src = `sprites/${currentRole}/working_closed.webp`;
+          petImg.src = assetUrl(`sprites/${currentRole}/working_closed.webp`);
           setTimeout(() => {
             if (petState === "working" && !LAYERED_EYE_ROLES.has(currentRole)) {
-              petImg.src = `sprites/${currentRole}/working_normal.webp`;
+              petImg.src = assetUrl(`sprites/${currentRole}/working_normal.webp`);
             }
           }, 150);
         }
@@ -835,7 +836,7 @@
       activeTracks[name].setVol(vol);
       return;
     }
-    const audio = new Audio(`audio/${name}.mp3`);
+    const audio = new Audio(assetUrl(`audio/${name}.mp3`));
     audio.loop = true;
     audio.volume = Math.max(0, Math.min(1, vol / 100));
     audio.play().then(() => {
@@ -1095,20 +1096,21 @@
     const W = canvas.width;
     const H = canvas.height;
 
+    const sceneObj = getSceneMeta(currentScene);
+    const bgImg = await loadImg(assetUrl(sceneObj.file));
+    if (bgImg) {
+      ctx.drawImage(bgImg, 0, 0, W, H);
+    }
+
+    // 高对比度遮罩层盖在背景图上方，确保所有文字清晰锐利
+    ctx.save();
+    ctx.globalAlpha = cardTheme === "dark" ? 0.84 : 0.90;
     const grad = ctx.createLinearGradient(0, 0, W, H);
     grad.addColorStop(0, pal.bg[0]);
     grad.addColorStop(1, pal.bg[1]);
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, W, H);
-
-    const sceneObj = getSceneMeta(currentScene);
-    const bgImg = await loadImg(assetUrl(sceneObj.file));
-    if (bgImg) {
-      ctx.save();
-      ctx.globalAlpha = pal.bgAlpha;
-      ctx.drawImage(bgImg, 0, 0, W, H);
-      ctx.restore();
-    }
+    ctx.restore();
 
     ctx.strokeStyle = pal.frame;
     ctx.lineWidth = cardTheme === "anime" ? 4 : 2;
@@ -1174,14 +1176,9 @@
       }
     }
 
-    ctx.fillStyle = pal.quote;
-    ctx.font = '500 21px "Plus Jakarta Sans", system-ui, -apple-system, sans-serif';
-    const quote = pick(persona.clickLines || DEFAULT_PERSONA.clickLines);
-    ctx.fillText(`“${quote}”`, 64, 560);
-
     ctx.fillStyle = pal.footer;
-    ctx.font = '500 16px "Plus Jakarta Sans", system-ui, -apple-system, sans-serif';
-    ctx.fillText("CCbuddy 赛博老铁 · Local-First Companion Desk", 64, 608);
+    ctx.font = '500 17px "Plus Jakarta Sans", system-ui, -apple-system, sans-serif';
+    ctx.fillText("CCbuddy 赛博老铁 · Local-First Companion Desk", 64, 598);
 
     $("ccb-card-preview").src = canvas.toDataURL("image/png");
   }
@@ -1488,13 +1485,42 @@
 
   const isExternalPage = location.protocol !== "chrome-extension:";
 
+  // ── 15. Alt+P 老板键一键隐藏/显示 + 外部网页主题与收录库同步 ──
+  document.addEventListener("keydown", (e) => {
+    if (e.altKey && (e.code === "KeyP" || String(e.key || "").toLowerCase() === "p")) {
+      e.preventDefault();
+      toggleDesk();
+    }
+  });
+
+  const EXTERNAL_THEME_VARS = {
+    dark: { bg: "#141824", fg: "#f1f5f9", border: "rgba(255,255,255,0.14)" },
+    paper: { bg: "#fdfaf3", fg: "#292524", border: "rgba(41,37,36,0.14)" },
+    ocean: { bg: "#f0f7ff", fg: "#0f172a", border: "rgba(15,23,42,0.14)" },
+    forest: { bg: "#f2f8f4", fg: "#14261c", border: "rgba(20,38,28,0.14)" },
+  };
+  function syncExternalTheme(themeId) {
+    if (!isExternalPage) return;
+    const t = EXTERNAL_THEME_VARS[themeId] || EXTERNAL_THEME_VARS.dark;
+    [panel, cardModal].forEach((el) => {
+      if (!el) return;
+      el.setAttribute("data-theme", themeId || "dark");
+      el.style.setProperty("--bg-card", t.bg);
+      el.style.setProperty("--text-main", t.fg);
+      el.style.setProperty("--border", t.border);
+      el.style.background = el === panel ? t.bg : "";
+      el.style.color = t.fg;
+    });
+  }
+
   chrome.storage.local.get(
     [
       "ccBuddyPetRole", "ccBuddyScene", "ccBuddyPetPersona", "ccBuddyFocusStats",
       "ccBuddyWebPetEnabled", "ccBuddyDeskVisible", "ccBuddyDeskWidth",
-      "ccBuddyAutoScene", "ccBuddyAutoOutfit",
+      "ccBuddyAutoScene", "ccBuddyAutoOutfit", "ccTheme",
     ],
     (d) => {
+      if (d.ccTheme) syncExternalTheme(d.ccTheme);
       if (d.ccBuddyPetRole) currentRole = d.ccBuddyPetRole;
       if (d.ccBuddyScene) currentScene = d.ccBuddyScene;
       if (d.ccBuddyPetPersona) persona = { ...DEFAULT_PERSONA, ...d.ccBuddyPetPersona };
