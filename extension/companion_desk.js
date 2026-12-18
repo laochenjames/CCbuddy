@@ -56,6 +56,7 @@
   }
 
   function assetUrl(rel) {
+    if (typeof rel === "string" && /^https?:\/\//i.test(rel)) return rel;
     try {
       if (typeof chrome !== "undefined" && chrome.runtime && chrome.runtime.getURL) {
         return chrome.runtime.getURL(rel);
@@ -1753,4 +1754,110 @@
       }
     });
   } catch (_) {}
+  // ── 16. 云端热更新清单（https://ccbuddy.mycici.top/catalog.json：音乐 / 音效 / 天气场景）──
+  const REMOTE_CATALOG_URL = "https://ccbuddy.mycici.top/catalog.json";
+  const REMOTE_CATALOG_BASE = "https://ccbuddy.mycici.top/";
+  const REMOTE_CATALOG_TTL = 30 * 60 * 1000;
+
+  function toCdnUrl(path) {
+    if (!path || typeof path !== "string") return "";
+    if (/^https?:\/\//i.test(path)) return path;
+    return REMOTE_CATALOG_BASE + path.replace(/^\/+/, "");
+  }
+
+  function mergeRemoteCatalog(cat) {
+    if (!cat || typeof cat !== "object") return;
+    let sceneChanged = false;
+    let audioChanged = false;
+
+    if (Array.isArray(cat.scenes)) {
+      cat.scenes.forEach((s) => {
+        if (!s || !s.id || !s.file) return;
+        const fileUrl = toCdnUrl(s.file);
+        const existing = SCENES.find((x) => x.id === s.id);
+        if (existing) {
+          existing.label = s.label || existing.label;
+          existing.file = fileUrl;
+        } else {
+          SCENES.push({ id: s.id, label: s.label || s.id, file: fileUrl });
+          const opt = document.createElement("option");
+          opt.value = s.id;
+          opt.textContent = s.label || s.id;
+          sceneSel.appendChild(opt);
+        }
+        sceneChanged = true;
+      });
+    }
+
+    if (audioCatalog && Array.isArray(cat.lofi) && Array.isArray(audioCatalog.LOFI_TRACKS)) {
+      cat.lofi.forEach((t) => {
+        if (!t || !t.id || !t.file) return;
+        const fileUrl = toCdnUrl(t.file);
+        const existing = audioCatalog.LOFI_TRACKS.find((x) => x.id === t.id);
+        if (existing) {
+          existing.title = t.title || existing.title;
+          existing.sub = t.sub || existing.sub;
+          existing.file = fileUrl;
+          if (Array.isArray(t.colors)) existing.colors = t.colors;
+        } else {
+          audioCatalog.LOFI_TRACKS.push({
+            id: t.id,
+            title: t.title || t.id,
+            sub: t.sub || "云端音乐",
+            file: fileUrl,
+            colors: Array.isArray(t.colors) ? t.colors : ["#1e293b", "#334155", "#7c9cff"],
+          });
+        }
+        audioChanged = true;
+      });
+    }
+
+    if (audioCatalog && Array.isArray(cat.ambient) && Array.isArray(audioCatalog.AMBIENT_SOUNDS)) {
+      cat.ambient.forEach((a) => {
+        if (!a || !a.id) return;
+        const existing = audioCatalog.AMBIENT_SOUNDS.find((x) => x.id === a.id);
+        const fileUrl = a.file ? toCdnUrl(a.file) : undefined;
+        if (existing) {
+          existing.title = a.title || existing.title;
+          existing.sub = a.sub || existing.sub;
+          if (fileUrl) existing.file = fileUrl;
+          if (Array.isArray(a.colors)) existing.colors = a.colors;
+        } else {
+          audioCatalog.AMBIENT_SOUNDS.push({
+            id: a.id,
+            title: a.title || a.id,
+            sub: a.sub || "云端音效",
+            file: fileUrl,
+            colors: Array.isArray(a.colors) ? a.colors : ["#1e3a5f", "#335c81", "#93c5fd"],
+          });
+        }
+        audioChanged = true;
+      });
+    }
+
+    if (sceneChanged) {
+      renderSceneStrip();
+      applyScene(currentScene, false);
+    }
+    if (audioChanged) {
+      renderAudioGrids();
+    }
+  }
+
+  (async function syncRemoteCatalog() {
+    try {
+      const cached = await chrome.storage.local.get(["ccBuddyRemoteCatalog", "ccBuddyRemoteCatalogAt"]);
+      if (cached.ccBuddyRemoteCatalog) {
+        mergeRemoteCatalog(cached.ccBuddyRemoteCatalog);
+      }
+      const lastAt = Number(cached.ccBuddyRemoteCatalogAt) || 0;
+      if (Date.now() - lastAt < REMOTE_CATALOG_TTL) return;
+      const resp = await fetch(REMOTE_CATALOG_URL, { cache: "no-store" });
+      if (!resp.ok) return;
+      const json = await resp.json();
+      if (!json || typeof json !== "object") return;
+      await chrome.storage.local.set({ ccBuddyRemoteCatalog: json, ccBuddyRemoteCatalogAt: Date.now() });
+      mergeRemoteCatalog(json);
+    } catch (_) {}
+  })();
 })();
