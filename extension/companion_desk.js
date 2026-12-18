@@ -76,12 +76,21 @@
     return SCENES.find((s) => s.id === id) || SCENES[1];
   }
 
+  function assetUrl(rel) {
+    try {
+      if (typeof chrome !== "undefined" && chrome.runtime && chrome.runtime.getURL) {
+        return chrome.runtime.getURL(rel);
+      }
+    } catch (_) {}
+    return rel;
+  }
+
   function baseSpritePath(roleId, state) {
     const isLayered = LAYERED_EYE_ROLES.has(roleId);
-    if (state === "daydreaming") return `sprites/${roleId}/daydreaming.webp`;
-    if (state === "sleeping") return `sprites/${roleId}/sleeping.webp`;
-    if (state === "drinking") return `sprites/${roleId}/drinking.webp`;
-    return isLayered ? `sprites/${roleId}/working.webp` : `sprites/${roleId}/working_normal.webp`;
+    if (state === "daydreaming") return assetUrl(`sprites/${roleId}/daydreaming.webp`);
+    if (state === "sleeping") return assetUrl(`sprites/${roleId}/sleeping.webp`);
+    if (state === "drinking") return assetUrl(`sprites/${roleId}/drinking.webp`);
+    return assetUrl(isLayered ? `sprites/${roleId}/working.webp` : `sprites/${roleId}/working_normal.webp`);
   }
 
   function formatPomo(sec) {
@@ -169,6 +178,10 @@
     </div>
 
     <div id="ccb-expand-body" class="ccb-expand-body">
+      <div class="ccb-row" style="margin-bottom:2px;">
+        <button id="ccb-open-card" class="ccb-btn primary" style="flex:1" type="button">🪪 生成老铁卡</button>
+      </div>
+
       <div class="ccb-card">
         <div class="ccb-card-title">
           <span>番茄计时</span>
@@ -196,21 +209,22 @@
 
         <div class="ccb-picker-label">
           <span>天气与场景</span>
-          <div style="display:flex;align-items:center;gap:6px;">
-            <span id="ccb-current-scene-label">午后阳光</span>
-            <button id="ccb-scene-auto" class="ccb-btn ghost" type="button" style="padding:2px 6px;font-size:11px;">🕐 按时间</button>
-            <button id="ccb-scene-rand" class="ccb-btn ghost" type="button" style="padding:2px 6px;font-size:11px;">🎲 随机</button>
-          </div>
+          <span id="ccb-current-scene-label">午后阳光</span>
         </div>
+        <label class="ccb-toggle-line" style="margin-bottom:6px;">
+          <span>天气按本地时间自动切换</span>
+          <input id="ccb-scene-auto-sw" type="checkbox">
+        </label>
         <div id="ccb-scene-strip" class="ccb-scene-strip" role="radiogroup" aria-label="选择书桌场景"></div>
 
         <div class="ccb-picker-label">
           <span>陪伴老铁与换装</span>
-          <div style="display:flex;align-items:center;gap:6px;">
-            <span id="ccb-family-count"></span>
-            <button id="ccb-outfit-rand" class="ccb-btn ghost" type="button" style="padding:2px 6px;font-size:11px;">🎲 随机换装</button>
-          </div>
+          <span id="ccb-family-count"></span>
         </div>
+        <label class="ccb-toggle-line" style="margin-bottom:6px;">
+          <span>固定角色随机换装</span>
+          <input id="ccb-outfit-auto-sw" type="checkbox">
+        </label>
         <div id="ccb-family-tabs" class="ccb-family-tabs" role="tablist" aria-label="角色系列"></div>
         <div id="ccb-role-grid" class="ccb-role-grid" role="radiogroup" aria-label="选择老铁形象"></div>
 
@@ -256,15 +270,11 @@
         </div>
         <div id="ccb-persona-status" class="ccb-status-note">当前风格：安静温柔的 Chill With You 陪伴搭子</div>
       </div>
-
-      <div class="ccb-row">
-        <button id="ccb-open-card" class="ccb-btn primary" style="flex:1" type="button">🪪 生成老铁卡</button>
-      </div>
     </div>
   `;
   document.body.appendChild(panel);
 
-  // 老铁卡弹窗
+  // 老铁卡弹窗（支持 4 套 CCbd 风格切换 + 复制图片 + 下载 PNG）
   const cardModal = document.createElement("div");
   cardModal.id = "ccb-card-modal";
   cardModal.className = "ccb-card-modal hidden";
@@ -274,10 +284,17 @@
         <span class="ccb-desk-title">🪪 CCbuddy 赛博老铁卡</span>
         <button id="ccb-card-close" class="ccb-desk-close" type="button" aria-label="关闭">×</button>
       </div>
-      <canvas id="ccb-card-canvas" width="900" height="540" style="display:none"></canvas>
-      <img id="ccb-card-preview" class="ccb-card-preview" alt="工位卡预览">
+      <div class="ccb-pomo-presets" id="ccb-card-themes" style="margin-bottom:4px;">
+        <button class="ccb-pill active" data-card-theme="dark" type="button">暗夜工位</button>
+        <button class="ccb-pill" data-card-theme="mono" type="button">极简黑白</button>
+        <button class="ccb-pill" data-card-theme="anime" type="button">动漫风</button>
+        <button class="ccb-pill" data-card-theme="warm" type="button">温润纸感</button>
+      </div>
+      <canvas id="ccb-card-canvas" width="1200" height="675" style="display:none"></canvas>
+      <img id="ccb-card-preview" class="ccb-card-preview" alt="老铁卡预览">
       <div class="ccb-row">
-        <button id="ccb-card-download" class="ccb-btn primary" style="flex:1" type="button">下载 PNG 工位卡</button>
+        <button id="ccb-card-copy" class="ccb-btn" style="flex:1" type="button">📋 复制图片</button>
+        <button id="ccb-card-download" class="ccb-btn primary" style="flex:1" type="button">⬇ 下载 PNG</button>
         <button id="ccb-card-close-btn" class="ccb-btn" type="button">关闭</button>
       </div>
     </div>
@@ -1022,6 +1039,34 @@
     });
   }
 
+  let cardTheme = "dark";
+  const CARD_STYLES = {
+    dark: {
+      bg: ["#0f172a", "#1e293b"], bgAlpha: 0.42, frame: "rgba(255,255,255,0.14)",
+      title: "#f8fafc", sub: "rgba(226,232,240,0.75)",
+      boxBg: "rgba(255,255,255,0.08)", boxBorder: "rgba(255,255,255,0.12)",
+      label: "rgba(226,232,240,0.72)", val: "#fbbf24", quote: "#e2e8f0", footer: "rgba(148,163,184,0.75)",
+    },
+    mono: {
+      bg: ["#ffffff", "#f4f4f5"], bgAlpha: 0.12, frame: "#111111",
+      title: "#09090b", sub: "#52525b",
+      boxBg: "#fafafa", boxBorder: "#18181b",
+      label: "#52525b", val: "#09090b", quote: "#27272a", footer: "#71717a",
+    },
+    anime: {
+      bg: ["#fffdf7", "#ffedf4"], bgAlpha: 0.2, frame: "#1e182e",
+      title: "#1e182e", sub: "#6b5b7b",
+      boxBg: "rgba(255,255,255,0.88)", boxBorder: "#1e182e",
+      label: "#6b5b7b", val: "#e11d48", quote: "#3b2c4e", footer: "#7c6b8e",
+    },
+    warm: {
+      bg: ["#fdf8f1", "#f3e8d8"], bgAlpha: 0.18, frame: "#8c6d46",
+      title: "#3e2f1c", sub: "#7a6348",
+      boxBg: "rgba(255,252,245,0.86)", boxBorder: "rgba(140,109,70,0.35)",
+      label: "#7a6348", val: "#9a5b13", quote: "#4a3822", footer: "#8c7456",
+    },
+  };
+
   async function renderWorkstationCard() {
     const stored = await chrome.storage.local.get(["ccLibrary", "ccBuddyFocusStats", "ccPetGrowth"]);
     const lib = Array.isArray(stored.ccLibrary) ? stored.ccLibrary : [];
@@ -1044,41 +1089,40 @@
       }
     } catch (_) {}
 
+    const pal = CARD_STYLES[cardTheme] || CARD_STYLES.dark;
     const canvas = $("ccb-card-canvas");
     const ctx = canvas.getContext("2d");
     const W = canvas.width;
     const H = canvas.height;
 
-    const sceneObj = getSceneMeta(currentScene);
-    const bgImg = await loadImg(sceneObj.file);
-    ctx.fillStyle = "#10141f";
+    const grad = ctx.createLinearGradient(0, 0, W, H);
+    grad.addColorStop(0, pal.bg[0]);
+    grad.addColorStop(1, pal.bg[1]);
+    ctx.fillStyle = grad;
     ctx.fillRect(0, 0, W, H);
+
+    const sceneObj = getSceneMeta(currentScene);
+    const bgImg = await loadImg(assetUrl(sceneObj.file));
     if (bgImg) {
       ctx.save();
-      ctx.globalAlpha = 0.42;
+      ctx.globalAlpha = pal.bgAlpha;
       ctx.drawImage(bgImg, 0, 0, W, H);
       ctx.restore();
     }
 
-    const grad = ctx.createLinearGradient(0, 0, W, H);
-    grad.addColorStop(0, "rgba(12, 16, 26, 0.90)");
-    grad.addColorStop(1, "rgba(15, 21, 34, 0.68)");
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, W, H);
-
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.12)";
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = pal.frame;
+    ctx.lineWidth = cardTheme === "anime" ? 4 : 2;
     ctx.beginPath();
-    ctx.roundRect(20, 20, W - 40, H - 40, 18);
+    ctx.roundRect(24, 24, W - 48, H - 48, 22);
     ctx.stroke();
 
-    ctx.fillStyle = "#f8fafc";
-    ctx.font = '700 32px "Plus Jakarta Sans", system-ui, -apple-system, sans-serif';
-    ctx.fillText("CCbuddy · 赛博老铁卡", 52, 82);
+    ctx.fillStyle = pal.title;
+    ctx.font = '700 40px "Plus Jakarta Sans", system-ui, -apple-system, sans-serif';
+    ctx.fillText("CCbuddy · 赛博老铁卡", 64, 98);
 
-    ctx.fillStyle = "rgba(226, 232, 240, 0.72)";
-    ctx.font = '500 17px "Plus Jakarta Sans", system-ui, -apple-system, sans-serif';
-    ctx.fillText(`${todayKey()}  ·  ${getRoleMeta(currentRole).label} 值班中  ·  ${sceneObj.label}`, 52, 116);
+    ctx.fillStyle = pal.sub;
+    ctx.font = '500 20px "Plus Jakarta Sans", system-ui, -apple-system, sans-serif';
+    ctx.fillText(`${todayKey()}  ·  ${getRoleMeta(currentRole).label} 值班中  ·  ${sceneObj.label}`, 64, 138);
 
     const metrics = [
       { label: "灵感收录", val: `${totalCollected} 条` },
@@ -1090,34 +1134,34 @@
     metrics.forEach((m, i) => {
       const col = i % 2;
       const row = Math.floor(i / 2);
-      const x = 52 + col * 260;
-      const y = 158 + row * 120;
+      const x = 64 + col * 336;
+      const y = 186 + row * 146;
 
-      ctx.fillStyle = "rgba(255, 255, 255, 0.07)";
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.12)";
-      ctx.lineWidth = 1;
+      ctx.fillStyle = pal.boxBg;
+      ctx.strokeStyle = pal.boxBorder;
+      ctx.lineWidth = cardTheme === "anime" ? 3 : 1.5;
       ctx.beginPath();
-      ctx.roundRect(x, y, 240, 100, 14);
+      ctx.roundRect(x, y, 310, 122, 16);
       ctx.fill();
       ctx.stroke();
 
-      ctx.fillStyle = "rgba(203, 213, 225, 0.78)";
-      ctx.font = '500 15px "Plus Jakarta Sans", system-ui, sans-serif';
-      ctx.fillText(m.label, x + 20, y + 36);
+      ctx.fillStyle = pal.label;
+      ctx.font = '500 18px "Plus Jakarta Sans", system-ui, -apple-system, sans-serif';
+      ctx.fillText(m.label, x + 24, y + 44);
 
-      ctx.fillStyle = "#fbbf24";
-      ctx.font = '700 24px "Plus Jakarta Sans", system-ui, sans-serif';
-      ctx.fillText(m.val, x + 20, y + 74);
+      ctx.fillStyle = pal.val;
+      ctx.font = '700 32px "Plus Jakarta Sans", system-ui, -apple-system, sans-serif';
+      ctx.fillText(m.val, x + 24, y + 92);
     });
 
-    const petX = 592;
-    const petY = 140;
-    const petSize = 248;
+    const petX = 790;
+    const petY = 160;
+    const petSize = 340;
     const pet = await loadImg(baseSpritePath(currentRole, "working"));
     if (pet) {
       ctx.drawImage(pet, petX, petY, petSize, petSize);
       if (LAYERED_EYE_ROLES.has(currentRole)) {
-        const eyes = await loadImg(`sprites/${currentRole}/eye_normal.webp`);
+        const eyes = await loadImg(assetUrl(`sprites/${currentRole}/eye_normal.webp`));
         if (eyes) {
           ctx.drawImage(
             eyes,
@@ -1130,17 +1174,39 @@
       }
     }
 
-    ctx.fillStyle = "rgba(241, 245, 249, 0.88)";
-    ctx.font = 'italic 17px "Plus Jakarta Sans", system-ui, sans-serif';
+    ctx.fillStyle = pal.quote;
+    ctx.font = '500 21px "Plus Jakarta Sans", system-ui, -apple-system, sans-serif';
     const quote = pick(persona.clickLines || DEFAULT_PERSONA.clickLines);
-    ctx.fillText(`“${quote}”`, 52, 456);
+    ctx.fillText(`“${quote}”`, 64, 560);
 
-    ctx.fillStyle = "rgba(148, 163, 184, 0.65)";
-    ctx.font = '500 13px "IBM Plex Mono", ui-monospace, monospace';
-    ctx.fillText("LOCAL-FIRST · CHILL WITH YOU COMPANION DESK", 52, 492);
+    ctx.fillStyle = pal.footer;
+    ctx.font = '500 16px "Plus Jakarta Sans", system-ui, -apple-system, sans-serif';
+    ctx.fillText("CCbuddy 赛博老铁 · Local-First Companion Desk", 64, 608);
 
     $("ccb-card-preview").src = canvas.toDataURL("image/png");
   }
+
+  $("ccb-card-themes")?.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-card-theme]");
+    if (!btn) return;
+    cardTheme = btn.dataset.cardTheme || "dark";
+    $("ccb-card-themes").querySelectorAll(".ccb-pill").forEach((b) => b.classList.toggle("active", b === btn));
+    renderWorkstationCard();
+  });
+
+  $("ccb-card-copy")?.addEventListener("click", async () => {
+    const btn = $("ccb-card-copy");
+    try {
+      const canvas = $("ccb-card-canvas");
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+      await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+      btn.textContent = "✅ 已复制图片";
+      setTimeout(() => { btn.textContent = "📋 复制图片"; }, 1800);
+    } catch (_) {
+      btn.textContent = "复制失败，请点下载";
+      setTimeout(() => { btn.textContent = "📋 复制图片"; }, 2000);
+    }
+  });
 
   $("ccb-open-card").addEventListener("click", async () => {
     await renderWorkstationCard();
@@ -1185,36 +1251,45 @@
     });
   }
 
-  const sceneAutoBtn = $("ccb-scene-auto");
-  if (sceneAutoBtn) {
-    sceneAutoBtn.addEventListener("click", () => {
-      const autoId = resolveSceneByLocalTime();
-      applyScene(autoId, true);
-      showBubble("已按本地时间同步窗外天气与光线。", 2600);
+  const sceneAutoSw = $("ccb-scene-auto-sw");
+  if (sceneAutoSw) {
+    sceneAutoSw.addEventListener("change", () => {
+      const on = Boolean(sceneAutoSw.checked);
+      chrome.storage.local.set({ ccBuddyAutoScene: on });
+      if (on) {
+        applyScene(resolveSceneByLocalTime(), true);
+        showBubble("已开启天气按本地时间自动切换。", 2600);
+      }
     });
   }
 
-  const sceneRandBtn = $("ccb-scene-rand");
-  if (sceneRandBtn) {
-    sceneRandBtn.addEventListener("click", () => {
-      const pool = SCENES.filter((s) => s.id !== currentScene);
-      const next = pick(pool) || SCENES[0];
-      applyScene(next.id, true);
+  const outfitAutoSw = $("ccb-outfit-auto-sw");
+  function pickRandomOutfitInFamily() {
+    const famKey = findFamilyKeyForRole(currentRole);
+    const group = ROLE_GROUPS.find((g) => g.key === famKey);
+    const list = (group && group.roles && group.roles.length > 1) ? group.roles : ROLES;
+    const pool = list.filter((r) => r.id !== currentRole);
+    const next = pick(pool) || list[0];
+    applyRole(next.id, true);
+    return next;
+  }
+  if (outfitAutoSw) {
+    outfitAutoSw.addEventListener("change", () => {
+      const on = Boolean(outfitAutoSw.checked);
+      chrome.storage.local.set({ ccBuddyAutoOutfit: on });
+      if (on) {
+        const next = pickRandomOutfitInFamily();
+        showBubble(`已开启随机换装：${next.label}`, 2600);
+      }
     });
   }
 
-  const outfitRandBtn = $("ccb-outfit-rand");
-  if (outfitRandBtn) {
-    outfitRandBtn.addEventListener("click", () => {
-      const famKey = findFamilyKeyForRole(currentRole);
-      const group = ROLE_GROUPS.find((g) => g.key === famKey);
-      const list = (group && group.roles && group.roles.length > 1) ? group.roles : ROLES;
-      const pool = list.filter((r) => r.id !== currentRole);
-      const next = pick(pool) || list[0];
-      applyRole(next.id, true);
-      showBubble(`老铁换上了新装扮：${next.label}`, 2600);
-    });
-  }
+  setInterval(() => {
+    if (sceneAutoSw && sceneAutoSw.checked) {
+      const target = resolveSceneByLocalTime();
+      if (target !== currentScene) applyScene(target, true);
+    }
+  }, 5 * 60 * 1000);
 
   // ── 13. 陪伴书桌总开关 + 大小滑块（移除右上角打叉与右下角常驻小条）+ 数据分析弹窗 ──
   const deskCloseBtn = $("ccb-desk-close");
@@ -1241,8 +1316,8 @@
 
   function applyDeskSize(px) {
     deskWidth = Math.max(220, Math.min(440, Number(px) || 320));
-    panel.style.width = `${deskWidth}px`;
-    const scale = Math.max(0.82, Math.min(1.35, deskWidth / 320));
+    // 仅缩放悬浮球，不缩小下方展开的设置框体
+    const scale = Math.max(0.72, Math.min(1.35, deskWidth / 320));
     orbWrap.style.setProperty("--ccb-scale", String(scale));
     orbWrap.style.transform = `scale(${scale})`;
     orbWrap.style.transformOrigin = "bottom right";
@@ -1411,16 +1486,31 @@
 
   initOrbPosition();
 
+  const isExternalPage = location.protocol !== "chrome-extension:";
+
   chrome.storage.local.get(
-    ["ccBuddyPetRole", "ccBuddyScene", "ccBuddyPetPersona", "ccBuddyFocusStats", "ccBuddyWebPetEnabled", "ccBuddyDeskVisible", "ccBuddyDeskWidth"],
+    [
+      "ccBuddyPetRole", "ccBuddyScene", "ccBuddyPetPersona", "ccBuddyFocusStats",
+      "ccBuddyWebPetEnabled", "ccBuddyDeskVisible", "ccBuddyDeskWidth",
+      "ccBuddyAutoScene", "ccBuddyAutoOutfit",
+    ],
     (d) => {
       if (d.ccBuddyPetRole) currentRole = d.ccBuddyPetRole;
       if (d.ccBuddyScene) currentScene = d.ccBuddyScene;
       if (d.ccBuddyPetPersona) persona = { ...DEFAULT_PERSONA, ...d.ccBuddyPetPersona };
       if (d.ccBuddyFocusStats) focusStats = { ...focusStats, ...d.ccBuddyFocusStats };
 
+      const autoScene = Boolean(d.ccBuddyAutoScene);
+      const autoOutfit = Boolean(d.ccBuddyAutoOutfit);
+      if (sceneAutoSw) sceneAutoSw.checked = autoScene;
+      if (outfitAutoSw) outfitAutoSw.checked = autoOutfit;
+      if (autoScene) currentScene = resolveSceneByLocalTime();
+
       applyRole(currentRole, false);
       applyScene(currentScene, false);
+      if (autoOutfit && !isExternalPage) {
+        pickRandomOutfitInFamily();
+      }
       renderFocusSummary();
       renderPomo();
       $("ccb-persona-input").value = persona.style || "";
@@ -1429,7 +1519,7 @@
       $("ccb-web-pet-toggle").checked = webPetOn;
       if (wsQuickPet) wsQuickPet.checked = webPetOn;
 
-      const visible = Boolean(d.ccBuddyDeskVisible);
+      const visible = isExternalPage ? webPetOn : Boolean(d.ccBuddyDeskVisible);
       const w = Number(d.ccBuddyDeskWidth) || 320;
       applyDeskSize(w);
       applyDeskVisibility(visible);
@@ -1439,4 +1529,26 @@
       if (deskSizeWrap) deskSizeWrap.style.display = visible ? "block" : "none";
     }
   );
+
+  // 跨页面实时同步（外部网页与工作台内老铁形象/天气/人设/大小/开关 100% 同步）
+  try {
+    chrome.storage.onChanged.addListener((ch, area) => {
+      if (area !== "local") return;
+      if (ch.ccBuddyPetRole && ch.ccBuddyPetRole.newValue && ch.ccBuddyPetRole.newValue !== currentRole) {
+        applyRole(ch.ccBuddyPetRole.newValue, false);
+      }
+      if (ch.ccBuddyScene && ch.ccBuddyScene.newValue && ch.ccBuddyScene.newValue !== currentScene) {
+        applyScene(ch.ccBuddyScene.newValue, false);
+      }
+      if (ch.ccBuddyDeskWidth && ch.ccBuddyDeskWidth.newValue) {
+        applyDeskSize(ch.ccBuddyDeskWidth.newValue);
+      }
+      if (ch.ccBuddyPetPersona && ch.ccBuddyPetPersona.newValue) {
+        persona = { ...DEFAULT_PERSONA, ...ch.ccBuddyPetPersona.newValue };
+      }
+      if (isExternalPage && ch.ccBuddyWebPetEnabled) {
+        applyDeskVisibility(Boolean(ch.ccBuddyWebPetEnabled.newValue));
+      }
+    });
+  } catch (_) {}
 })();

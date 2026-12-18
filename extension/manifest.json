@@ -50,12 +50,13 @@
         "https://twitter.com/*"
       ],
       "css": [
-        "pet_widget.css"
+        "companion_desk.css"
       ],
       "js": [
         "shared.js",
         "i18n.js",
-        "pet_widget.js",
+        "theme-logic.js",
+        "companion_desk.js",
         "content.js"
       ],
       "run_at": "document_idle"
@@ -66,10 +67,11 @@
         "https://zhuanlan.zhihu.com/*"
       ],
       "css": [
-        "pet_widget.css"
+        "companion_desk.css"
       ],
       "js": [
-        "pet_widget.js",
+        "theme-logic.js",
+        "companion_desk.js",
         "content_zhihu.js"
       ],
       "run_at": "document_idle"
