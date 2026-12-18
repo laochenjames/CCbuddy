@@ -32,7 +32,7 @@
   }
 
   const SCENES = [
-    { id: "morning", label: "清晨书桌", file: assetUrl("scenes/morning.webp") },
+    { id: "morning", label: "清晨微光", file: assetUrl("scenes/morning.webp") },
     { id: "afternoon", label: "午后阳光", file: assetUrl("scenes/afternoon.webp") },
     { id: "dusk", label: "黄昏微光", file: assetUrl("scenes/dusk.webp") },
     { id: "night", label: "深夜台灯", file: assetUrl("scenes/night.webp") },
@@ -135,7 +135,7 @@
   const orbWrap = document.createElement("div");
   orbWrap.id = "ccb-orb-wrap";
   orbWrap.className = "ccb-orb-wrap";
-  orbWrap.setAttribute("aria-label", "陪伴书桌悬浮球");
+  orbWrap.setAttribute("aria-label", "陪伴老铁悬浮球");
   orbWrap.innerHTML = `
     <div id="ccb-stage-bubble" class="ccb-stage-bubble" aria-live="polite"></div>
     <div id="ccb-orb-shell" class="ccb-orb-shell" role="button" tabindex="0" title="按住拖动 · 轻点互动喝水" aria-label="轻点与宠物互动，按住拖动位置">
@@ -144,7 +144,7 @@
         <circle id="ccb-orb-ring-fill" class="ccb-orb-ring-fill" cx="56" cy="56" r="${RING_RADIUS}" stroke-dasharray="${RING_CIRCUMFERENCE}" stroke-dashoffset="${RING_CIRCUMFERENCE}"></circle>
       </svg>
       <div class="ccb-orb-stage">
-        <img id="ccb-stage-bg" class="ccb-stage-bg" src="${assetUrl("scenes/afternoon.webp")}" alt="书桌场景" draggable="false">
+        <img id="ccb-stage-bg" class="ccb-stage-bg" src="${assetUrl("scenes/afternoon.webp")}" alt="老铁场景" draggable="false">
         <div class="ccb-pet-sprite-wrap">
           <img id="ccb-pet-img" class="ccb-stage-pet-img" src="${assetUrl("sprites/chabit/working.webp")}" alt="陪伴老铁" draggable="false">
           <img id="ccb-pet-eye-overlay" class="ccb-pet-eye-overlay" src="${assetUrl("sprites/chabit/eye_normal.webp")}" alt="" draggable="false">
@@ -152,7 +152,7 @@
       </div>
       <button id="ccb-orb-hide" class="ccb-orb-hide-btn" type="button" title="暂时隐藏悬浮球" aria-label="暂时隐藏悬浮球">×</button>
     </div>
-    <button id="ccb-toggle-expand" class="ccb-orb-toggle-btn" type="button" aria-expanded="false" title="展开或收起陪伴书桌设置">
+    <button id="ccb-toggle-expand" class="ccb-orb-toggle-btn" type="button" aria-expanded="false" title="展开或收起老铁设置">
       <span id="ccb-orb-timer" class="ccb-orb-toggle-timer hidden">25:00</span>
       <span id="ccb-toggle-label">展开</span>
       <span class="ccb-orb-toggle-chevron" aria-hidden="true">▾</span>
@@ -164,11 +164,11 @@
   const panel = document.createElement("aside");
   panel.id = "ccb-desk-drawer";
   panel.className = "ccb-desk-panel hidden";
-  panel.setAttribute("aria-label", "陪伴书桌设置面板");
+  panel.setAttribute("aria-label", "老铁设置面板");
   panel.innerHTML = `
     <div class="ccb-desk-head">
       <div class="ccb-desk-head-left">
-        <span class="ccb-desk-title">老铁书桌</span>
+        <span class="ccb-desk-title">赛博老铁</span>
         <span class="ccb-desk-sep" aria-hidden="true">·</span>
         <span id="ccb-state-pill" class="ccb-desk-state">专注陪伴</span>
       </div>
@@ -216,7 +216,7 @@
           <span id="ccb-current-role-label" class="ccb-card-meta">小狗 CICI</span>
         </div>
         <select id="ccb-role-select" class="ccb-sr-only" aria-label="选择宠物形象"></select>
-        <select id="ccb-scene-select" class="ccb-sr-only" aria-label="选择书桌场景"></select>
+        <select id="ccb-scene-select" class="ccb-sr-only" aria-label="选择老铁场景"></select>
 
         <div class="ccb-picker-label">
           <span>天气与场景</span>
@@ -226,7 +226,7 @@
           <span>天气按本地时间自动切换</span>
           <input id="ccb-scene-auto-sw" type="checkbox">
         </label>
-        <div id="ccb-scene-strip" class="ccb-scene-strip" role="radiogroup" aria-label="选择书桌场景"></div>
+        <div id="ccb-scene-strip" class="ccb-scene-strip" role="radiogroup" aria-label="选择老铁场景"></div>
 
         <div class="ccb-picker-label">
           <span>陪伴老铁与换装</span>
@@ -247,7 +247,7 @@
 
       <div class="ccb-card">
         <div class="ccb-card-title">
-          <span>书桌白噪音</span>
+          <span>老铁白噪音</span>
           <div style="display:flex;align-items:center;gap:6px;">
             <button id="ccb-noise-mute" class="ccb-btn ghost hidden" type="button">全部静音</button>
             <span class="ccb-card-meta">离线可用</span>
@@ -320,7 +320,7 @@
   fabBtn.setAttribute("aria-label", "显示陪伴悬浮球");
   fabBtn.innerHTML = `
     <img id="ccb-fab-avatar" class="ccb-desk-fab-avatar" src="${assetUrl("sprites/chabit/working.webp")}" alt="">
-    <span>陪伴书桌</span>
+    <span>陪伴老铁</span>
     <span id="ccb-fab-timer" class="ccb-desk-fab-timer hidden"></span>
   `;
   document.body.appendChild(fabBtn);
@@ -1140,7 +1140,7 @@
       { label: "灵感收录", val: `${totalCollected} 条` },
       { label: "合成产出", val: `${totalOut} 篇 · 整理 ${totalOrganized}` },
       { label: "今日采风 (X/知乎)", val: `${browsingMin} 分钟` },
-      { label: "今日书桌专注", val: `${deskMin} 分钟 · ${todayPomos} 番茄` },
+      { label: "今日老铁专注", val: `${deskMin} 分钟 · ${todayPomos} 番茄` },
     ];
 
     metrics.forEach((m, i) => {
@@ -1340,7 +1340,7 @@
     block.style.cssText = "margin-top:8px;padding-top:8px;border-top:1px solid rgba(128,128,128,0.18);";
     block.innerHTML = `
       <label class="ws-toggle-row" for="ws-desk-master-toggle">
-        <span>🐾 陪伴书桌悬浮窗</span>
+        <span>🐾 老铁悬浮窗</span>
         <input type="checkbox" id="ws-desk-master-toggle" class="ws-switch">
       </label>
       <div id="ws-desk-size-wrap" style="display:none;margin-top:6px;">
@@ -1440,7 +1440,7 @@
       { label: "累计收录", val: `${totalIn} 条` },
       { label: "已整理/分析", val: `${totalAnalyzed} 条` },
       { label: "合成产出", val: `${totalOut} 篇` },
-      { label: "今日采风/书桌", val: `${todayBrowseMin}m / ${todayDeskMin}m` },
+      { label: "今日采风/专注", val: `${todayBrowseMin}m / ${todayDeskMin}m` },
     ].map((k) => `
       <div style="background:rgba(128,128,128,0.1);border-radius:10px;padding:10px;text-align:center;">
         <div style="font-size:11px;opacity:0.72;">${k.label}</div>

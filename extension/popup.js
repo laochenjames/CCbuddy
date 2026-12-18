@@ -4,7 +4,7 @@
   const PERSONA_LABELS = {
     money: "💰 赚钱/变现",
     invest: "📈 投资/交易",
-    learn: "🤖 AI 干货",
+    learn: "🤖 AI 灵感",
     reply: "💬 互动/接话",
     custom: "✏️ 自定义",
   };

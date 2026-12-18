@@ -15,7 +15,7 @@
         <div class="ws-logo"><img src="icons/icon48.png" alt="CCbuddy"></div>
         <div style="min-width:0;">
           <div class="ws-brand-title">CCbuddy</div>
-          <div class="ws-brand-sub">灵感收录 · 陪伴书桌</div>
+          <div class="ws-brand-sub">灵感收录 · 赛博老铁</div>
         </div>
       </div>
       <button type="button" id="btn-collapse-sidebar" class="ws-icon-btn" title="收起侧栏 (S)" aria-label="收起侧栏">
@@ -27,7 +27,7 @@
       <button type="button" class="ws-nav-item active" id="ws-nav-library" data-view="library" role="tab" aria-selected="true">
         <span class="ws-nav-item-left">
           <svg class="ws-nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
-          <span class="ws-nav-label">干货收录库</span>
+          <span class="ws-nav-label">灵感收录库</span>
         </span>
         <span id="ws-nav-lib-count" class="ws-nav-meta">0</span>
       </button>
@@ -40,7 +40,7 @@
       <button type="button" class="ws-nav-item" id="ws-nav-desk">
         <span class="ws-nav-item-left">
           <svg class="ws-nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
-          <span class="ws-nav-label">陪伴书桌</span>
+          <span class="ws-nav-label">陪伴老铁</span>
         </span>
         <span class="ws-nav-meta">D</span>
       </button>
@@ -89,10 +89,10 @@
     <div class="ws-side-card">
       <div class="ws-toggle-item">
         <label class="ws-toggle-row" for="ws-quick-collect">
-          <span>干货收录</span>
+          <span>灵感收录</span>
           <input type="checkbox" id="ws-quick-collect" class="ws-switch">
         </label>
-        <div class="ws-toggle-desc">刷 X / 知乎时筛选高价值内容收入书桌</div>
+        <div class="ws-toggle-desc">刷 X / 知乎时筛选高价值内容收进灵感库</div>
       </div>
       <div class="ws-toggle-item">
         <label class="ws-toggle-row" for="ws-quick-cc">
@@ -232,7 +232,7 @@
   welcomeBanner.className = "cc-welcome-banner hidden";
   welcomeBanner.innerHTML = `
     <div>
-      <strong>欢迎来到 CCbuddy 创作书桌</strong>：先在左侧「模型连接与授权」登录 Grok 或填入 API Key；开启「干货收录」可在采风时自动沉淀高信噪比素材。
+      <strong>欢迎来到 CCbuddy 赛博老铁</strong>：先在左侧「模型连接与授权」登录 Grok 或填入 API Key；开启「灵感收录」可在采风时自动沉淀高信噪比素材。
     </div>
     <button type="button" id="cc-welcome-close" class="lib-btn" style="flex-shrink:0;">知道了</button>
   `;

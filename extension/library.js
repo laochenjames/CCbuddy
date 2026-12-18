@@ -493,8 +493,8 @@
         const isReadView = currentFilter === "read";
         main.innerHTML = `
           <div class="lib-empty">
-            <h3 class="lib-empty-title">${isReadView ? "还没有标为已看的条目" : "灵感书桌目前干干净净"}</h3>
-            <p class="lib-empty-desc">${isReadView ? "在「未看」列表中阅读并按 M 键标记已看后，会归档在这里方便日后复盘。" : "在左侧开启「干货收录」后正常浏览 X 或知乎，高信噪比推文与回答会自动沉淀到这里。"}</p>
+            <h3 class="lib-empty-title">${isReadView ? "还没有标为已看的条目" : "灵感库目前干干净净"}</h3>
+            <p class="lib-empty-desc">${isReadView ? "在「未看」列表中阅读并按 M 键标记已看后，会归档在这里方便日后复盘。" : "在左侧开启「灵感收录」后正常浏览 X 或知乎，高信噪比推文与回答会自动沉淀到这里。"}</p>
           </div>
         `;
       }

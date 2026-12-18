@@ -79,7 +79,7 @@
 
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.textContent = "📥 收进书桌";
+      btn.textContent = "📥 收进灵感库";
       Object.assign(btn.style, {
         marginLeft: "12px",
         background: "transparent",

@@ -1,0 +1,1318 @@
+[
+  {
+    "roleId": "grok2",
+    "character": "ANI",
+    "sourceFolder": "01_洛丽塔甜心风",
+    "name": "洛丽塔甜心风",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "grok3",
+    "character": "ANI",
+    "sourceFolder": "02_哥特暗夜风",
+    "name": "哥特暗夜风",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "grok4",
+    "character": "ANI",
+    "sourceFolder": "03_魔法学院风",
+    "name": "魔法学院风",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "grok5",
+    "character": "ANI",
+    "sourceFolder": "04_蒸汽朋克风",
+    "name": "蒸汽朋克风",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "grok6",
+    "character": "ANI",
+    "sourceFolder": "05_和风小巫女",
+    "name": "和风小巫女",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "grok7",
+    "character": "ANI",
+    "sourceFolder": "06_星夜公主风",
+    "name": "星夜公主风",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "grok8",
+    "character": "ANI",
+    "sourceFolder": "07_运动休闲风",
+    "name": "运动休闲风",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "grok9",
+    "character": "ANI",
+    "sourceFolder": "08_侦探推理风",
+    "name": "侦探推理风",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "grok10",
+    "character": "ANI",
+    "sourceFolder": "09_音乐演奏风",
+    "name": "音乐演奏风",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "grok11",
+    "character": "ANI",
+    "sourceFolder": "10_未来科技风",
+    "name": "未来科技风",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "grok12",
+    "character": "ANI",
+    "sourceFolder": "11_厨师甜点风",
+    "name": "厨师甜点风",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": true
+  },
+  {
+    "roleId": "grok13",
+    "character": "ANI",
+    "sourceFolder": "12_森林精灵风",
+    "name": "森林精灵风",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": true
+  },
+  {
+    "roleId": "deepseek2",
+    "character": "大肥鱼",
+    "sourceFolder": "01_哥特甜心风",
+    "name": "哥特甜心风",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "deepseek3",
+    "character": "大肥鱼",
+    "sourceFolder": "01_清新学园风",
+    "name": "清新学园风",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "deepseek4",
+    "character": "大肥鱼",
+    "sourceFolder": "02_森林旅人风",
+    "name": "森林旅人风",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "deepseek5",
+    "character": "大肥鱼",
+    "sourceFolder": "02_洛丽塔甜美风",
+    "name": "洛丽塔甜美风",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "deepseek6",
+    "character": "大肥鱼",
+    "sourceFolder": "03_古堡贵族风",
+    "name": "古堡贵族风",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "deepseek7",
+    "character": "大肥鱼",
+    "sourceFolder": "03_居家休闲风",
+    "name": "居家休闲风",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "deepseek8",
+    "character": "大肥鱼",
+    "sourceFolder": "04_异世界冒险风",
+    "name": "异世界冒险风",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "deepseek9",
+    "character": "大肥鱼",
+    "sourceFolder": "05_治愈医生风",
+    "name": "治愈医生风",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "deepseek10",
+    "character": "大肥鱼",
+    "sourceFolder": "05_魔法学徒风",
+    "name": "魔法学徒风",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "deepseek11",
+    "character": "大肥鱼",
+    "sourceFolder": "06_和风浴衣风",
+    "name": "和风浴衣风",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "deepseek12",
+    "character": "大肥鱼",
+    "sourceFolder": "06_航海水手风",
+    "name": "航海水手风",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "deepseek13",
+    "character": "大肥鱼",
+    "sourceFolder": "08_咖啡店员风",
+    "name": "咖啡店员风",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": true
+  },
+  {
+    "roleId": "deepseek14",
+    "character": "大肥鱼",
+    "sourceFolder": "08_赛博朋克风",
+    "name": "赛博朋克风",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "deepseek15",
+    "character": "大肥鱼",
+    "sourceFolder": "10_侦探推理风",
+    "name": "侦探推理风",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "deepseek16",
+    "character": "大肥鱼",
+    "sourceFolder": "10_冬日暖绒风",
+    "name": "冬日暖绒风",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "deepseek17",
+    "character": "大肥鱼",
+    "sourceFolder": "11_摇滚乐队风",
+    "name": "摇滚乐队风",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "deepseek18",
+    "character": "大肥鱼",
+    "sourceFolder": "12_懒懒睡衣风",
+    "name": "懒懒睡衣风",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": true
+  },
+  {
+    "roleId": "deepseek19",
+    "character": "大肥鱼",
+    "sourceFolder": "12_简约工装风",
+    "name": "简约工装风",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": true
+  },
+  {
+    "roleId": "xiaoc1",
+    "character": "小C",
+    "sourceFolder": "01_和风巫女",
+    "name": "和风巫女",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "xiaoc2",
+    "character": "小C",
+    "sourceFolder": "01_田园牧歌",
+    "name": "田园牧歌",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "xiaoc3",
+    "character": "小C",
+    "sourceFolder": "02_吸血猎人",
+    "name": "吸血猎人",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "xiaoc4",
+    "character": "小C",
+    "sourceFolder": "02_森林精灵",
+    "name": "森林精灵",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "xiaoc5",
+    "character": "小C",
+    "sourceFolder": "03_海底探险家",
+    "name": "海底探险家",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "xiaoc6",
+    "character": "小C",
+    "sourceFolder": "04_蒸汽工程师",
+    "name": "蒸汽工程师",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "xiaoc7",
+    "character": "小C",
+    "sourceFolder": "04_音乐演奏家",
+    "name": "音乐演奏家",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "xiaoc8",
+    "character": "小C",
+    "sourceFolder": "05_宇航员",
+    "name": "宇航员",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "xiaoc9",
+    "character": "小C",
+    "sourceFolder": "05_画家少女",
+    "name": "画家少女",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "xiaoc10",
+    "character": "小C",
+    "sourceFolder": "06_古风剑客",
+    "name": "古风剑客",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "xiaoc11",
+    "character": "小C",
+    "sourceFolder": "06_航空机长",
+    "name": "航空机长",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "xiaoc12",
+    "character": "小C",
+    "sourceFolder": "07_咖啡店店员",
+    "name": "咖啡店店员",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "xiaoc13",
+    "character": "小C",
+    "sourceFolder": "07_图书管理员",
+    "name": "图书管理员",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "xiaoc14",
+    "character": "小C",
+    "sourceFolder": "08_侦探故事",
+    "name": "侦探故事",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": true
+  },
+  {
+    "roleId": "xiaoc15",
+    "character": "小C",
+    "sourceFolder": "08_甜品店主厨",
+    "name": "甜品店主厨",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "xiaoc16",
+    "character": "小C",
+    "sourceFolder": "09_音乐指挥家",
+    "name": "音乐指挥家",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "xiaoc17",
+    "character": "小C",
+    "sourceFolder": "10_异世界旅人",
+    "name": "异世界旅人",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": true
+  },
+  {
+    "roleId": "xiaoc18",
+    "character": "小C",
+    "sourceFolder": "10_未来学者",
+    "name": "未来学者",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "xiaoc19",
+    "character": "小C",
+    "sourceFolder": "11_冬日暖心",
+    "name": "冬日暖心",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "xiaoc20",
+    "character": "小C",
+    "sourceFolder": "11_花艺师",
+    "name": "花艺师",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "xiaoc21",
+    "character": "小C",
+    "sourceFolder": "12_万圣奇夜",
+    "name": "万圣奇夜",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": true
+  },
+  {
+    "roleId": "maomao1",
+    "character": "猫猫",
+    "sourceFolder": "01_星空旅人",
+    "name": "星空旅人",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "maomao2",
+    "character": "猫猫",
+    "sourceFolder": "02_海边假日",
+    "name": "海边假日",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "maomao3",
+    "character": "猫猫",
+    "sourceFolder": "02_蒸汽机械师",
+    "name": "蒸汽机械师",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "maomao4",
+    "character": "猫猫",
+    "sourceFolder": "03_森林守护者",
+    "name": "森林守护者",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "maomao5",
+    "character": "猫猫",
+    "sourceFolder": "04_电子音乐人",
+    "name": "电子音乐人",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "maomao6",
+    "character": "猫猫",
+    "sourceFolder": "05_甜品时间",
+    "name": "甜品时间",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "maomao7",
+    "character": "猫猫",
+    "sourceFolder": "06_古风书生",
+    "name": "古风书生",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "maomao8",
+    "character": "猫猫",
+    "sourceFolder": "06_暗夜魔女",
+    "name": "暗夜魔女",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "maomao9",
+    "character": "猫猫",
+    "sourceFolder": "07_机械少女",
+    "name": "机械少女",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "maomao10",
+    "character": "猫猫",
+    "sourceFolder": "07_甜品店店员",
+    "name": "甜品店店员",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "maomao11",
+    "character": "猫猫",
+    "sourceFolder": "08_东方巫女",
+    "name": "东方巫女",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "maomao12",
+    "character": "猫猫",
+    "sourceFolder": "08_街头潮酷风",
+    "name": "街头潮酷风",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "maomao13",
+    "character": "猫猫",
+    "sourceFolder": "09_冬日暖炉",
+    "name": "冬日暖炉",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "maomao14",
+    "character": "猫猫",
+    "sourceFolder": "10_冬日毛绒装",
+    "name": "冬日毛绒装",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "maomao15",
+    "character": "猫猫",
+    "sourceFolder": "10_街头潮酷",
+    "name": "街头潮酷",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": true
+  },
+  {
+    "roleId": "maomao16",
+    "character": "猫猫",
+    "sourceFolder": "11_花店少女",
+    "name": "花店少女",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": true
+  },
+  {
+    "roleId": "longniang1",
+    "character": "龙娘",
+    "sourceFolder": "03_星辰占卜师",
+    "name": "星辰占卜师",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "longniang2",
+    "character": "龙娘",
+    "sourceFolder": "03_海底公主",
+    "name": "海底公主",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "longniang3",
+    "character": "龙娘",
+    "sourceFolder": "04_忍者之影",
+    "name": "忍者之影",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "longniang4",
+    "character": "龙娘",
+    "sourceFolder": "04_森林游侠",
+    "name": "森林游侠",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "longniang5",
+    "character": "龙娘",
+    "sourceFolder": "05_太空宇航员",
+    "name": "太空宇航员",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "longniang6",
+    "character": "龙娘",
+    "sourceFolder": "06_东方巫女",
+    "name": "东方巫女",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "longniang7",
+    "character": "龙娘",
+    "sourceFolder": "06_埃及法老",
+    "name": "埃及法老",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "longniang8",
+    "character": "龙娘",
+    "sourceFolder": "07_爵士晚宴",
+    "name": "爵士晚宴",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "longniang9",
+    "character": "龙娘",
+    "sourceFolder": "07_蒸汽机械师",
+    "name": "蒸汽机械师",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "longniang10",
+    "character": "龙娘",
+    "sourceFolder": "08_侦探推理",
+    "name": "侦探推理",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "longniang11",
+    "character": "龙娘",
+    "sourceFolder": "09_甜心甜点师",
+    "name": "甜心甜点师",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "longniang12",
+    "character": "龙娘",
+    "sourceFolder": "09_驭龙骑士",
+    "name": "驭龙骑士",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "longniang13",
+    "character": "龙娘",
+    "sourceFolder": "10_宫廷乐师",
+    "name": "宫廷乐师",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "longniang14",
+    "character": "龙娘",
+    "sourceFolder": "10_未来科技",
+    "name": "未来科技",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": true
+  },
+  {
+    "roleId": "longniang15",
+    "character": "龙娘",
+    "sourceFolder": "11_运动活力",
+    "name": "运动活力",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": true
+  },
+  {
+    "roleId": "longniang16",
+    "character": "龙娘",
+    "sourceFolder": "12_温泉浴衣",
+    "name": "温泉浴衣",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": true
+  },
+  {
+    "roleId": "longniang17",
+    "character": "龙娘",
+    "sourceFolder": "12_镜花水月",
+    "name": "镜花水月",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": true
+  },
+  {
+    "roleId": "longniang18",
+    "character": "龙娘",
+    "sourceFolder": "复古洛丽塔",
+    "name": "复古洛丽塔",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "longniang19",
+    "character": "龙娘",
+    "sourceFolder": "御姐侦探",
+    "name": "御姐侦探",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "longniang20",
+    "character": "龙娘",
+    "sourceFolder": "星辰占卜师",
+    "name": "星辰占卜师",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "longniang21",
+    "character": "龙娘",
+    "sourceFolder": "森林游侠",
+    "name": "森林游侠",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "longniang22",
+    "character": "龙娘",
+    "sourceFolder": "海洋少女",
+    "name": "海洋少女",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "longniang23",
+    "character": "龙娘",
+    "sourceFolder": "温泉浴衣",
+    "name": "温泉浴衣",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "longniang24",
+    "character": "龙娘",
+    "sourceFolder": "爵士晚宴",
+    "name": "爵士晚宴",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "longniang25",
+    "character": "龙娘",
+    "sourceFolder": "甜心点心师",
+    "name": "甜心点心师",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "longniang26",
+    "character": "龙娘",
+    "sourceFolder": "赛博龙娘",
+    "name": "赛博龙娘",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  },
+  {
+    "roleId": "longniang27",
+    "character": "龙娘",
+    "sourceFolder": "运动活力",
+    "name": "运动活力",
+    "frames": [
+      "working_normal.webp",
+      "working_closed.webp",
+      "daydreaming.webp",
+      "sleeping.webp",
+      "drinking.webp"
+    ],
+    "working_closed_placeholder": false
+  }
+]

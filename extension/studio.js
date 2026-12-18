@@ -200,7 +200,7 @@
             </ul>
             <label class="cc-onboard-check">
               <input type="checkbox" id="cc-ob-collect" ${ccGenOpts.auto_filter !== false ? "checked" : ""}>
-              <span>开启静默干货收录（浏览时自动筛选高价值英/中内容入库）</span>
+              <span>开启静默灵感收录（浏览时自动筛选高价值英/中内容入库）</span>
             </label>
             <button type="button" class="cc-onboard-start" id="cc-ob-start">同意并开始使用</button>
           </div>
@@ -352,9 +352,9 @@
   studioBackdrop.className = "cc-modal-backdrop hidden";
   studioBackdrop.id = "cc-studio-modal";
   studioBackdrop.innerHTML = `
-    <div class="cc-modal-card" role="dialog" aria-modal="true" aria-label="跨帖干货合成台">
+    <div class="cc-modal-card" role="dialog" aria-modal="true" aria-label="跨帖灵感合成台">
       <div class="cc-modal-head">
-        <h2>跨帖干货合成台</h2>
+        <h2>跨帖灵感合成台</h2>
         <button type="button" class="cc-modal-close" id="cc-studio-close" title="关闭" aria-label="关闭合成台">×</button>
       </div>
       <div class="cc-modal-body">
@@ -561,7 +561,7 @@
     const levels = [
       { lv: 1, title: "见习觅食犬", need: 0, next: 80 },
       { lv: 2, title: "灵感嗅探员", need: 80, next: 220 },
-      { lv: 3, title: "干货消化师", need: 220, next: 450 },
+      { lv: 3, title: "灵感消化师", need: 220, next: 450 },
       { lv: 4, title: "爆款炼金师", need: 450, next: 800 },
       { lv: 5, title: "顶级内容搭档", need: 800, next: 1500 },
     ];
