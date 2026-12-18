@@ -512,8 +512,8 @@
     <div class="ws-brand">
       <div class="ws-logo"><img src="icons/icon48.png" alt="CC"></div>
       <div>
-        <div class="ws-brand-title">什么值得看</div>
-        <div class="ws-brand-sub">CCagentX · 刷推滤镜</div>
+        <div class="ws-brand-title">CCbuddy 赛博老铁</div>
+        <div class="ws-brand-sub">灵感收录 · 陪伴书桌</div>
       </div>
     </div>
     <nav class="ws-nav" role="tablist" aria-label="主功能切换">

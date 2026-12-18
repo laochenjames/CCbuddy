@@ -1,11 +1,11 @@
 {
   "extName": {
-    "message": "CCagentX · X Feed Filter & AI Digest"
+    "message": "CCbuddy · Cyber Companion & Digest Desk"
   },
   "extDesc": {
-    "message": "Auto-filter high-signal X (Twitter) posts by your lens (Money/Trading/AI/Reply/Custom) with 1-click AI breakdown. 100% local BYOK for Grok / Gemini / DeepSeek."
+    "message": "Local-first cross-platform inspiration collector and Chill With You companion desk with Pomodoro, ambient noise, and AI digest."
   },
   "actionTitle": {
-    "message": "CCagentX · Open Library & Settings"
+    "message": "CCbuddy · Open Library & Companion Desk"
   }
 }

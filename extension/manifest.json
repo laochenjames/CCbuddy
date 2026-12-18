@@ -33,7 +33,7 @@
     "http://localhost/*"
   ],
   "action": {
-    "default_title": "什么值得看 · 打开收录库与设置",
+    "default_title": "CCbuddy 赛博老铁 · 打开收录库与陪伴书桌",
     "default_icon": {
       "16": "icons/icon16.png",
       "48": "icons/icon48.png",
