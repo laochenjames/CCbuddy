@@ -1390,11 +1390,11 @@
 
   function applyDeskSize(px) {
     deskWidth = Math.max(220, Math.min(440, Number(px) || 320));
-    // 仅缩放悬浮球，不缩小下方展开的设置框体
-    const scale = Math.max(0.72, Math.min(1.35, deskWidth / 320));
-    orbWrap.style.setProperty("--ccb-scale", String(scale));
-    orbWrap.style.transform = `scale(${scale})`;
-    orbWrap.style.transformOrigin = "bottom right";
+    // 直接改悬浮球真实宽高（避免 transform:scale 拉伸位图导致发糊），不缩小下方设置面板
+    const orbPx = Math.round(Math.max(84, Math.min(168, (deskWidth / 320) * 112)));
+    orbWrap.style.transform = "none";
+    orbShell.style.width = `${orbPx}px`;
+    orbShell.style.height = `${orbPx}px`;
   }
 
   // 在左侧栏挂载「陪伴书桌开关 + 悬浮窗大小滑块」
