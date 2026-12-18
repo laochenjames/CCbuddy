@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>CCbuddy 赛博工位卡 · 16s Promo</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1920px; height: 1080px; overflow: hidden;
+    background: radial-gradient(circle at 20% 15%, #e8f5ee 0%, #f4f6f8 48%, #e6edf5 100%);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: #161a1d;
+  }
+  .stage {
+    position: relative; width: 1920px; height: 1080px;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* 浏览器外框 */
+  .browser {
+    position: relative; width: 1680px; height: 940px;
+    background: #ffffff; border-radius: 22px;
+    box-shadow: 0 32px 90px rgba(15, 23, 42, 0.16), 0 0 0 1px rgba(15, 23, 42, 0.08);
+    overflow: hidden; display: flex; flex-direction: column;
+  }
+  .chrome-bar {
+    height: 58px; background: #f1f3f5; border-bottom: 1px solid #e2e6ea;
+    display: flex; align-items: center; padding: 0 20px; gap: 14px; flex: none;
+  }
+  .dots { display: flex; gap: 8px; }
+  .dot { width: 13px; height: 13px; border-radius: 50%; }
+  .dot.r { background: #ff5f57; } .dot.y { background: #febc2e; } .dot.g { background: #28c840; }
+  .addr {
+    flex: 1; height: 34px; background: #ffffff; border: 1px solid #dce1e6; border-radius: 999px;
+    display: flex; align-items: center; padding: 0 16px; font-size: 14px; color: #536471; gap: 8px;
+  }
+  .ext-bar { display: flex; align-items: center; gap: 10px; }
+  .ext-btn {
+    position: relative; width: 38px; height: 38px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    background: #ffffff; border: 1px solid #d5dbe1;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+  }
+  .ext-btn img { width: 26px; height: 26px; border-radius: 6px; object-fit: contain; }
+  .ext-btn.glow {
+    border-color: #2f9e5a;
+    box-shadow: 0 0 0 6px rgba(47, 158, 90, 0.25), 0 4px 14px rgba(47, 158, 90, 0.35);
+    transform: scale(1.1);
+  }
+
+  .viewport { position: relative; flex: 1; overflow: hidden; background: #ffffff; }
+
+  /* ================= 场景 1：X / Twitter 信息流 ================= */
+  .x-scene {
+    position: absolute; inset: 0; display: grid;
+    grid-template-columns: 280px 760px 1fr; background: #ffffff;
+  }
+  .x-left {
+    border-right: 1px solid #eff3f4; padding: 24px 28px;
+    display: flex; flex-direction: column; gap: 18px;
+  }
+  .x-logo { font-size: 34px; font-weight: 900; padding-left: 10px; }
+  .x-nav-i { font-size: 20px; font-weight: 600; color: #0f1419; padding: 10px 14px; border-radius: 999px; }
+  .x-nav-i.active { font-weight: 800; background: #eff3f4; }
+
+  .x-center { border-right: 1px solid #eff3f4; display: flex; flex-direction: column; overflow: hidden; }
+  .x-header {
+    height: 54px; border-bottom: 1px solid #eff3f4; display: flex; align-items: center;
+    padding: 0 20px; font-size: 19px; font-weight: 800; background: rgba(255,255,255,0.92); z-index: 2;
+  }
+  .x-feed-wrap { position: relative; flex: 1; overflow: hidden; }
+  .x-feed { position: absolute; left: 0; right: 0; top: 0; }
+
+  .composer {
+    padding: 16px 20px; border-bottom: 1px solid #eff3f4; display: flex; gap: 14px;
+    background: #ffffff;
+  }
+  .av {
+    width: 46px; height: 46px; border-radius: 50%; flex: none;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; font-weight: 700; color: #fff;
+  }
+  .comp-body { flex: 1; }
+  .comp-input { min-height: 56px; font-size: 19px; line-height: 1.5; color: #0f1419; padding: 6px 0; }
+  .comp-placeholder { color: #8b98a5; }
+  .comp-foot {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-top: 10px; border-top: 1px solid #eff3f4;
+  }
+  .comp-icons { color: #1d9bf0; font-size: 17px; letter-spacing: 10px; }
+  .btn-post {
+    background: #0f1419; color: #fff; border: none; border-radius: 999px;
+    padding: 9px 22px; font-size: 15px; font-weight: 700;
+  }
+  .btn-post.pressed { transform: scale(0.94); background: #2f9e5a; }
+
+  .tweet {
+    padding: 18px 20px; border-bottom: 1px solid #eff3f4; display: flex; gap: 14px;
+    background: #ffffff;
+  }
+  .tweet.new-tweet { background: #f3fbf6; }
+  .tw-body { flex: 1; }
+  .tw-head { display: flex; align-items: center; gap: 6px; font-size: 15.5px; margin-bottom: 5px; }
+  .tw-name { font-weight: 700; color: #0f1419; }
+  .tw-handle { color: #536471; }
+  .tw-text { font-size: 16.5px; line-height: 1.55; color: #0f1419; margin-bottom: 12px; }
+  .tw-actions { display: flex; justify-content: space-between; max-width: 520px; color: #536471; font-size: 14.5px; }
+  .tw-act {
+    display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px;
+    border-radius: 999px; font-weight: 500;
+  }
+  .tw-act.liked { color: #f91880; background: rgba(249, 24, 128, 0.12); font-weight: 700; }
+  .tw-act.reposted { color: #00ba7c; background: rgba(0, 186, 124, 0.14); font-weight: 700; }
+  .tw-act.bookmarked { color: #1d9bf0; background: rgba(29, 155, 240, 0.14); font-weight: 700; }
+
+  .x-right { padding: 20px 26px; display: flex; flex-direction: column; gap: 16px; }
+  .x-card { background: #f7f9f9; border-radius: 16px; padding: 16px 18px; }
+  .x-card h3 { font-size: 17px; margin-bottom: 10px; }
+  .x-trend { padding: 8px 0; border-bottom: 1px solid #eff3f4; font-size: 14px; }
+  .x-trend:last-child { border-bottom: none; }
+  .x-trend b { display: block; font-size: 15px; margin: 2px 0; }
+  .x-trend span { color: #536471; font-size: 12.5px; }
+
+  /* ================= 网页右下角桌宠 + 气泡 + 工位卡「今日小结」 ================= */
+  .pet-wrap {
+    position: absolute; right: 56px; bottom: 44px; z-index: 20;
+    display: flex; flex-direction: column; align-items: flex-end;
+  }
+  .pet-bubble {
+    background: #ffffff; border: 1.5px solid #2f9e5a; color: #161a1d;
+    padding: 8px 16px; border-radius: 16px; font-size: 15px; font-weight: 600;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12); margin-bottom: 10px;
+    white-space: nowrap; opacity: 0; transform: translateY(8px) scale(0.92);
+    align-self: center;
+  }
+  .pet-img {
+    width: 148px; height: 148px; object-fit: contain;
+    filter: drop-shadow(0 10px 18px rgba(15, 23, 42, 0.16));
+  }
+
+  /* 仿截图：工位卡「今日小结」悬浮卡片 */
+  .today-card {
+    position: absolute; right: 178px; bottom: 20px; width: 396px;
+    background: #ffffff; border-radius: 20px; padding: 20px 22px;
+    box-shadow: 0 20px 54px rgba(15, 23, 42, 0.18), 0 0 0 1px rgba(15, 23, 42, 0.06);
+    opacity: 0; transform: translateY(14px) scale(0.94);
+    transform-origin: bottom right;
+  }
+  .tc-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px; }
+  .tc-title { font-size: 17px; font-weight: 700; color: #161a1d; }
+  .tc-dur { font-size: 30px; font-weight: 800; color: #161a1d; letter-spacing: -0.5px; }
+  .tc-pills { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 16px; }
+  .tc-pill {
+    background: #f3f4f6; border-radius: 12px; padding: 10px 4px; text-align: center;
+  }
+  .tc-pill b { display: block; font-size: 21px; font-weight: 800; color: #161a1d; line-height: 1.2; }
+  .tc-pill b.zero { color: #9ca3af; font-weight: 500; }
+  .tc-pill span { display: block; font-size: 12px; color: #6b7280; margin-top: 3px; }
+  .tc-sep { height: 1px; background: #eceff2; margin: 12px 0; }
+  .tc-sec-lbl { font-size: 12.5px; color: #6b7280; margin-bottom: 8px; }
+  .tc-site-row { display: flex; justify-content: space-between; align-items: center; font-size: 15px; font-weight: 700; }
+  .tc-site-sub { font-size: 13px; color: #6b7280; margin-top: 4px; padding-left: 22px; }
+  .tc-days { font-size: 14px; color: #4b5563; }
+
+  /* ================= 场景 2：赛博工位卡数据分析工作台 ================= */
+  .wc-scene {
+    position: absolute; inset: 0; background: #f6f7f8;
+    display: flex; opacity: 0; pointer-events: none;
+    transform: scale(0.96);
+  }
+  .wc-side {
+    width: 260px; background: #ffffff; border-right: 1px solid #e3e6e8;
+    padding: 22px 16px; display: flex; flex-direction: column; gap: 16px;
+  }
+  .wc-brand { display: flex; align-items: center; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid #e3e6e8; }
+  .wc-brand img { width: 40px; height: 40px; border-radius: 10px; }
+  .wc-brand-t { font-size: 17px; font-weight: 800; }
+  .wc-brand-s { font-size: 12px; color: #6b7280; }
+  .wc-nav-btn {
+    padding: 11px 14px; border-radius: 10px; font-size: 15px; font-weight: 700;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .wc-nav-btn.active { background: #e8f5ee; color: #2f9e5a; border: 1px solid #b7e4c7; }
+  .wc-nav-btn.dim { color: #536471; }
+  .wc-side-card {
+    background: #f6f7f8; border: 1px solid #e3e6e8; border-radius: 12px; padding: 14px;
+    font-size: 13px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .wc-tog { display: flex; justify-content: space-between; align-items: center; font-weight: 600; }
+  .wc-pill-on { width: 38px; height: 22px; border-radius: 999px; background: #2f9e5a; position: relative; }
+  .wc-pill-on::after { content: ''; position: absolute; right: 3px; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; }
+
+  .wc-main { flex: 1; padding: 24px 30px; display: flex; flex-direction: column; gap: 16px; }
+  .wc-top { display: flex; justify-content: space-between; align-items: center; }
+  .wc-top h1 { font-size: 24px; font-weight: 800; }
+  .wc-pills { display: flex; gap: 4px; background: #fff; border: 1px solid #e3e6e8; padding: 3px; border-radius: 10px; }
+  .wc-pills span { padding: 5px 14px; border-radius: 8px; font-size: 13.5px; font-weight: 600; color: #6b7280; }
+  .wc-pills span.on { background: #2f9e5a; color: #fff; }
+
+  .wc-kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+  .wc-kpi { background: #fff; border: 1px solid #e3e6e8; border-radius: 14px; padding: 14px 16px; }
+  .wc-kpi.hl { border-color: #86d3a6; background: #f2fbf5; }
+  .wc-kpi-l { font-size: 13px; color: #6b7280; margin-bottom: 4px; }
+  .wc-kpi-v { font-size: 26px; font-weight: 800; color: #161a1d; }
+  .wc-kpi-d { font-size: 12.5px; color: #2f9e5a; font-weight: 600; margin-top: 3px; }
+
+  .wc-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 16px; flex: 1; }
+  .wc-box {
+    background: #fff; border: 1px solid #e3e6e8; border-radius: 16px; padding: 18px 20px;
+    display: flex; flex-direction: column;
+  }
+  .wc-box h2 { font-size: 16px; font-weight: 700; margin-bottom: 12px; display: flex; justify-content: space-between; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; flex: 1; }
+  .cal-c {
+    border-radius: 9px; border: 1px solid #e8ecef; padding: 6px 8px; font-size: 12px;
+    display: flex; flex-direction: column; justify-content: space-between; background: #fff;
+  }
+  .cal-c.lv1 { background: #e6f4ec; }
+  .cal-c.lv2 { background: #b8e2c9; }
+  .cal-c.lv3 { background: #6cc592; color: #fff; }
+  .cal-c.lv4 { background: #2f9e5a; color: #fff; }
+  .cal-c.today { box-shadow: inset 0 0 0 2px #161a1d; }
+
+  .bars-wrap { display: flex; align-items: flex-end; gap: 10px; height: 220px; padding-top: 20px; margin-bottom: 16px; }
+  .b-col { flex: 1; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; }
+  .b-bar { width: 76%; border-radius: 8px 8px 3px 3px; background: linear-gradient(180deg, #2f9e5a, #6cc592); }
+  .b-lbl { font-size: 11.5px; color: #6b7280; }
+  .site-bars { display: flex; flex-direction: column; gap: 10px; }
+  .sb-row { font-size: 13px; }
+  .sb-top { display: flex; justify-content: space-between; margin-bottom: 4px; font-weight: 600; }
+  .sb-tr { height: 9px; border-radius: 999px; background: #eff3f4; overflow: hidden; }
+  .sb-fl { height: 100%; border-radius: 999px; background: #2f9e5a; }
+
+  /* 底部解说字幕 */
+  .caption-pill {
+    position: absolute; bottom: 26px; left: 50%; transform: translateX(-50%);
+    background: rgba(15, 23, 42, 0.88); color: #ffffff;
+    padding: 12px 28px; border-radius: 999px; font-size: 20px; font-weight: 700;
+    letter-spacing: 0.4px; box-shadow: 0 12px 32px rgba(15, 23, 42, 0.28);
+    z-index: 40; white-space: nowrap;
+  }
+
+  /* 模拟鼠标光标 + 点击波纹（尖端对齐坐标点） */
+  .cursor {
+    position: absolute; left: 0; top: 0; z-index: 50; pointer-events: none;
+    width: 34px; height: 34px; margin-left: -4px; margin-top: -2px;
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.28));
+  }
+  .ripple {
+    position: absolute; left: 0; top: 0; width: 46px; height: 46px;
+    border-radius: 50%; border: 3px solid #2f9e5a; z-index: 45; pointer-events: none;
+    opacity: 0; transform: translate(-50%, -50%) scale(0.3);
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="browser" id="browser">
+    <div class="chrome-bar">
+      <div class="dots"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
+      <div class="addr" id="addr">🔒 https://x.com/home</div>
+      <div class="ext-bar">
+        <div class="ext-btn" id="ext-btn"><img src="../icons/icon48.png" alt="CCbuddy"></div>
+      </div>
+    </div>
+
+    <div class="viewport">
+      <!-- 场景 1：X 信息流 -->
+      <div class="x-scene" id="x-scene">
+        <div class="x-left">
+          <div class="x-logo">𝕏</div>
+          <div class="x-nav-i active">🏠 首页</div>
+          <div class="x-nav-i">🔍 探索</div>
+          <div class="x-nav-i">🔔 通知</div>
+          <div class="x-nav-i">🔖 书签</div>
+          <div class="x-nav-i">👤 个人资料</div>
+        </div>
+
+        <div class="x-center">
+          <div class="x-header">为你推荐</div>
+          <div class="x-feed-wrap">
+            <div class="x-feed" id="x-feed">
+              <div class="composer">
+                <div class="av" style="background:#2f9e5a;">C</div>
+                <div class="comp-body">
+                  <div class="comp-input" id="comp-input"><span class="comp-placeholder">有什么新鲜事？</span></div>
+                  <div class="comp-foot">
+                    <div class="comp-icons">🖼 📊 😀 📅</div>
+                    <button class="btn-post" id="btn-post">发布</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="tweet new-tweet" id="new-tweet" style="display:none;">
+                <div class="av" style="background:#2f9e5a;">C</div>
+                <div class="tw-body">
+                  <div class="tw-head"><span class="tw-name">CC 开发者</span><span class="tw-handle">@ccbuddy_dev · 刚刚</span></div>
+                  <div class="tw-text">今天继续打磨赛博工位卡 ✨ 把每一次浏览和输出都留下来</div>
+                  <div class="tw-actions">
+                    <span class="tw-act">💬 1</span><span class="tw-act">🔁 2</span><span class="tw-act">❤️ 5</span><span class="tw-act">🔖</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="tweet">
+                <div class="av" style="background:#1d9bf0;">A</div>
+                <div class="tw-body">
+                  <div class="tw-head"><span class="tw-name">Alex · 独立开发</span><span class="tw-handle">@alex_builds · 12分钟</span></div>
+                  <div class="tw-text">好用的工具不需要存在感太强，安静记下你的节奏，复盘时一眼看懂就够了。</div>
+                  <div class="tw-actions">
+                    <span class="tw-act">💬 14</span>
+                    <span class="tw-act" id="act-repost">🔁 <span id="cnt-repost">28</span></span>
+                    <span class="tw-act" id="act-like">❤️ <span id="cnt-like">142</span></span>
+                    <span class="tw-act" id="act-bm">🔖 <span id="cnt-bm">39</span></span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="tweet">
+                <div class="av" style="background:#7c3aed;">M</div>
+                <div class="tw-body">
+                  <div class="tw-head"><span class="tw-name">Mina 设计手记</span><span class="tw-handle">@mina_ui · 38分钟</span></div>
+                  <div class="tw-text">把每天在推特、AI 和文档上的时间画成热力图，比任何待办清单都诚实 📊</div>
+                  <div class="tw-actions">
+                    <span class="tw-act">💬 9</span><span class="tw-act">🔁 19</span><span class="tw-act">❤️ 96</span><span class="tw-act">🔖 24</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="tweet">
+                <div class="av" style="background:#ea580c;">K</div>
+                <div class="tw-body">
+                  <div class="tw-head"><span class="tw-name">Kevin 冲浪日志</span><span class="tw-handle">@kevin_web · 1小时</span></div>
+                  <div class="tw-text">桌宠不只是卖萌，更像是坐在工位旁的赛博搭子，记录你每天的投入。</div>
+                  <div class="tw-actions">
+                    <span class="tw-act">💬 6</span><span class="tw-act">🔁 11</span><span class="tw-act">❤️ 73</span><span class="tw-act">🔖 15</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="x-right">
+          <div class="x-card">
+            <h3>正在发生</h3>
+            <div class="x-trend"><span>效率工具 · 热门</span><b>#赛博工位卡</b><span>1.2 万帖子</span></div>
+            <div class="x-trend"><span>独立开发 · 趋势</span><b>CCbuddy</b><span>8,420 帖子</span></div>
+            <div class="x-trend"><span>AI 协作 · 热门</span><b>本地数据可视化</b><span>5,190 帖子</span></div>
+          </div>
+        </div>
+
+        <!-- 右下角桌宠 + 工位卡「今日小结」 -->
+        <div class="pet-wrap" id="pet-wrap">
+          <div class="pet-bubble" id="pet-bubble">这条懂我</div>
+          <img class="pet-img" id="pet-img" src="../sprites/xiaoc1/working.webp" alt="CCbuddy">
+
+          <div class="today-card" id="today-card">
+            <div class="tc-head">
+              <span class="tc-title">今日小结</span>
+              <span class="tc-dur">20分</span>
+            </div>
+            <div class="tc-pills">
+              <div class="tc-pill"><b>10</b><span>发文</span></div>
+              <div class="tc-pill"><b>4</b><span>点赞</span></div>
+              <div class="tc-pill"><b>1</b><span>收藏</span></div>
+              <div class="tc-pill"><b>3</b><span>转发</span></div>
+              <div class="tc-pill"><b>1</b><span>关注</span></div>
+            </div>
+            <div class="tc-sep"></div>
+            <div class="tc-sec-lbl">分站明细</div>
+            <div class="tc-site-row"><span>𝕏 推特</span><span>20分</span></div>
+            <div class="tc-site-sub">发文 10 &nbsp; 赞 4 &nbsp; 藏 1 &nbsp; 转 3 &nbsp; 关注 1</div>
+            <div class="tc-sep"></div>
+            <div class="tc-sec-lbl">陪伴</div>
+            <div class="tc-days">一起 32 天</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 场景 2：赛博工位卡数据分析工作台 -->
+      <div class="wc-scene" id="wc-scene">
+        <aside class="wc-side">
+          <div class="wc-brand">
+            <img src="../icons/icon48.png" alt="logo">
+            <div>
+              <div class="wc-brand-t">赛博工位卡</div>
+              <div class="wc-brand-s">CCbuddy · 行为数据 & 陪伴</div>
+            </div>
+          </div>
+          <div class="wc-nav-btn active">📅 个人工位卡</div>
+          <div class="wc-nav-btn dim">⚙️ 设置中心</div>
+          <div class="wc-side-card">
+            <div class="wc-tog"><span>显示网页小人</span><span class="wc-pill-on"></span></div>
+            <div style="color:#6b7280; font-size:12px;">关闭后隐藏小人，行为数据照常记录</div>
+          </div>
+        </aside>
+
+        <div class="wc-main">
+          <div class="wc-top">
+            <h1>📅 个人工位卡 · 数据分析</h1>
+            <div class="wc-pills"><span class="on">今日</span><span>近 7 天</span><span>本月</span></div>
+          </div>
+
+          <div class="wc-kpis">
+            <div class="wc-kpi hl"><div class="wc-kpi-l">⏱️ 今日在线</div><div class="wc-kpi-v">20分</div><div class="wc-kpi-d">较昨日 ↑ +8m</div></div>
+            <div class="wc-kpi"><div class="wc-kpi-l">𝕏 发推 / 回复</div><div class="wc-kpi-v">10</div><div class="wc-kpi-d">较昨日 ↑ +3</div></div>
+            <div class="wc-kpi"><div class="wc-kpi-l">❤️ 点赞 / 转发</div><div class="wc-kpi-v">4 / 3</div><div class="wc-kpi-d">推特互动反馈</div></div>
+            <div class="wc-kpi"><div class="wc-kpi-l">🔖 收藏 / 关注</div><div class="wc-kpi-v">1 / 1</div><div class="wc-kpi-d">信息沉淀与连接</div></div>
+            <div class="wc-kpi"><div class="wc-kpi-l">🗓️ 累计打卡</div><div class="wc-kpi-v">32 天</div><div class="wc-kpi-d">100% 本地隐私</div></div>
+          </div>
+
+          <div class="wc-grid">
+            <div class="wc-box">
+              <h2><span>工位打卡热力日历</span><span style="font-size:13px; color:#6b7280; font-weight:500;">2026 年 12 月</span></h2>
+              <div class="cal-grid" id="cal-grid"></div>
+            </div>
+            <div class="wc-box">
+              <h2><span>📈 近 14 天活跃趋势</span><span style="font-size:12.5px; color:#6b7280; font-weight:500;">在线时长 & 发推</span></h2>
+              <div class="bars-wrap" id="bars-wrap"></div>
+              <div class="site-bars">
+                <div class="sb-row"><div class="sb-top"><span>𝕏 推特</span><span>52m (62%)</span></div><div class="sb-tr"><div class="sb-fl" id="sb1" style="width:0%"></div></div></div>
+                <div class="sb-row"><div class="sb-top"><span>🤖 ChatGPT / Claude</span><span>21m (25%)</span></div><div class="sb-tr"><div class="sb-fl" id="sb2" style="width:0%"></div></div></div>
+                <div class="sb-row"><div class="sb-top"><span>📝 Notion / GitHub</span><span>11m (13%)</span></div><div class="sb-tr"><div class="sb-fl" id="sb3" style="width:0%"></div></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <svg class="cursor" id="cursor" viewBox="0 0 24 24">
+      <path d="M4 2 L4 19 L9 14.5 L12.5 22 L15 20.8 L11.5 13.5 L18 13.5 Z" fill="#161a1d" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <div class="ripple" id="ripple"></div>
+  </div>
+
+  <div class="caption-pill" id="caption">逛推特 · 点赞、转发、收藏自动记录</div>
+</div>
+
+<script>
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const ease = (t) => t < 0.5 ? 2*t*t : 1 - Math.pow(-2*t + 2, 2)/2;
+  const lerp = (a, b, t) => a + (b - a) * ease(clamp(t, 0, 1));
+
+  // 生成日历格子
+  const calGrid = document.getElementById('cal-grid');
+  const lvs = [0,1,2,3,2,1,0, 2,3,4,2,1,2,3, 4,2,3,1,2,3,4, 2,1,3,4,2,3,3];
+  const posts = [0,1,0,2,1,0,0, 1,2,4,1,0,1,2, 3,1,2,0,1,2,5, 1,0,2,3,1,2,10];
+  for (let i = 1; i <= 28; i++) {
+    const c = document.createElement('div');
+    const lv = lvs[i - 1];
+    c.className = 'cal-c' + (lv ? ' lv' + lv : '') + (i === 14 ? ' today' : '');
+    c.innerHTML = `<div style="display:flex;justify-content:space-between;"><span>${i}</span>${posts[i-1] ? `<span style="font-size:10px;font-weight:700;">发${posts[i-1]}</span>` : ''}</div><div style="font-weight:700;">${lv ? (lv*28 + (i%17)) + 'm' : ''}</div>`;
+    calGrid.appendChild(c);
+  }
+
+  // 生成 14 天趋势柱
+  const barsWrap = document.getElementById('bars-wrap');
+  const barHeights = [35, 52, 44, 78, 62, 40, 88, 70, 55, 92, 66, 80, 72, 96];
+  const barEls = [];
+  barHeights.forEach((h, idx) => {
+    const col = document.createElement('div');
+    col.className = 'b-col';
+    const b = document.createElement('div');
+    b.className = 'b-bar';
+    b.style.height = '0%';
+    barEls.push({ el: b, target: h });
+    const l = document.createElement('div');
+    l.className = 'b-lbl';
+    l.textContent = `12/${idx + 1}`;
+    col.append(b, l);
+    barsWrap.appendChild(col);
+  });
+
+  // 实时读取每个真实 DOM 按钮中心坐标（相对 #browser），彻底杜绝偏移！
+  function centerOf(id) {
+    const bRect = document.getElementById('browser').getBoundingClientRect();
+    const r = document.getElementById(id).getBoundingClientRect();
+    return [r.left + r.width / 2 - bRect.left, r.top + r.height / 2 - bRect.top];
+  }
+  const POS = {
+    start:   [640, 560],
+    like:    centerOf('act-like'),
+    repost:  centerOf('act-repost'),
+    bm:      centerOf('act-bm'),
+    comp:    centerOf('comp-input'),
+    postBtn: centerOf('btn-post'),
+    pet:     centerOf('pet-img'),
+    extBtn:  centerOf('ext-btn'),
+  };
+
+  function getCursor(t) {
+    if (t < 2.0) return POS.start;
+    if (t < 2.6) return [lerp(POS.start[0], POS.like[0], (t-2.0)/0.6), lerp(POS.start[1], POS.like[1], (t-2.0)/0.6)];
+    if (t < 3.2) return POS.like;
+    if (t < 3.8) return [lerp(POS.like[0], POS.repost[0], (t-3.2)/0.6), lerp(POS.like[1], POS.repost[1], (t-3.2)/0.6)];
+    if (t < 4.4) return POS.repost;
+    if (t < 5.0) return [lerp(POS.repost[0], POS.bm[0], (t-4.4)/0.6), lerp(POS.repost[1], POS.bm[1], (t-4.4)/0.6)];
+    if (t < 5.8) return POS.bm;
+    if (t < 6.4) return [lerp(POS.bm[0], POS.comp[0], (t-5.8)/0.6), lerp(POS.bm[1], POS.comp[1], (t-5.8)/0.6)];
+    if (t < 7.8) return POS.comp;
+    if (t < 8.3) return [lerp(POS.comp[0], POS.postBtn[0], (t-7.8)/0.5), lerp(POS.comp[1], POS.postBtn[1], (t-7.8)/0.5)];
+    if (t < 9.0) return POS.postBtn;
+    if (t < 9.7) return [lerp(POS.postBtn[0], POS.pet[0], (t-9.0)/0.7), lerp(POS.postBtn[1], POS.pet[1], (t-9.0)/0.7)];
+    if (t < 10.9) return POS.pet;
+    if (t < 11.5) return [lerp(POS.pet[0], POS.extBtn[0], (t-10.9)/0.6), lerp(POS.pet[1], POS.extBtn[1], (t-10.9)/0.6)];
+    return POS.extBtn;
+  }
+
+  const CLICK_TIMES = [2.65, 3.85, 5.05, 8.35, 9.75, 11.55];
+  const POST_TXT = '今天继续打磨赛博工位卡 ✨ 把每一次浏览和输出都留下来';
+
+  window.renderAt = function(t) {
+    // 1. 信息流从容浏览（0.2 -> 1.8s 轻微滚动再回到顶）
+    const feedY = t < 1.8 ? -Math.sin((t / 1.8) * Math.PI) * 95 : 0;
+    document.getElementById('x-feed').style.transform = `translateY(${feedY}px)`;
+
+    // 2. 点赞 / 转发 / 收藏状态
+    const liked = t >= 2.65;
+    const reposted = t >= 3.85;
+    const bmed = t >= 5.05;
+    document.getElementById('act-like').className = 'tw-act' + (liked ? ' liked' : '');
+    document.getElementById('cnt-like').textContent = liked ? '143' : '142';
+    document.getElementById('act-repost').className = 'tw-act' + (reposted ? ' reposted' : '');
+    document.getElementById('cnt-repost').textContent = reposted ? '29' : '28';
+    document.getElementById('act-bm').className = 'tw-act' + (bmed ? ' bookmarked' : '');
+    document.getElementById('cnt-bm').textContent = bmed ? '40' : '39';
+
+    // 3. 发帖子打字 + 发布
+    const compEl = document.getElementById('comp-input');
+    const postBtn = document.getElementById('btn-post');
+    const newTw = document.getElementById('new-tweet');
+    if (t >= 6.45 && t < 8.4) {
+      const n = Math.floor(clamp((t - 6.45) / 1.25, 0, 1) * POST_TXT.length);
+      compEl.textContent = POST_TXT.slice(0, n) + (n < POST_TXT.length ? '|' : '');
+    } else {
+      compEl.innerHTML = '<span class="comp-placeholder">有什么新鲜事？</span>';
+    }
+    postBtn.className = 'btn-post' + (t >= 8.3 && t < 8.55 ? ' pressed' : '');
+    newTw.style.display = t >= 8.4 ? 'flex' : 'none';
+
+    // 4. 桌宠微呼吸 + 气泡 + 点击弹出工位卡「今日小结」
+    const petImg = document.getElementById('pet-img');
+    const breathe = Math.sin(t * 4.0) * 3;
+    const bounce = (t >= 9.75 && t < 10.05) ? -Math.sin(((t - 9.75) / 0.3) * Math.PI) * 18 : 0;
+    petImg.style.transform = `translateY(${breathe + bounce}px)`;
+
+    const bubble = document.getElementById('pet-bubble');
+    let bTxt = '', bOp = 0;
+    if (t >= 2.7 && t < 3.65) { bTxt = '这条懂我 👍'; bOp = 1; }
+    else if (t >= 3.9 && t < 4.85) { bTxt = '好内容转一下 🔁'; bOp = 1; }
+    else if (t >= 5.1 && t < 6.05) { bTxt = '先收着，以后看 🔖'; bOp = 1; }
+    else if (t >= 8.45 && t < 9.5) { bTxt = '发出去啦！✨'; bOp = 1; }
+    bubble.textContent = bTxt;
+    bubble.style.opacity = bOp;
+    bubble.style.transform = bOp ? 'translateY(0) scale(1)' : 'translateY(8px) scale(0.92)';
+
+    const todayCard = document.getElementById('today-card');
+    const showCard = clamp((t - 9.8) / 0.28, 0, 1);
+    todayCard.style.opacity = showCard;
+    todayCard.style.transform = `translateY(${(1 - showCard) * 14}px) scale(${0.94 + showCard * 0.06})`;
+
+    // 5. 右上角扩展按钮高亮 + 切换到赛博工位卡数据分析页
+    const extBtn = document.getElementById('ext-btn');
+    extBtn.className = 'ext-btn' + (t >= 11.35 && t < 11.95 ? ' glow' : '');
+
+    const wcP = clamp((t - 11.65) / 0.5, 0, 1);
+    const wcEase = ease(wcP);
+    const wcScene = document.getElementById('wc-scene');
+    const xScene = document.getElementById('x-scene');
+    wcScene.style.opacity = wcEase;
+    wcScene.style.transform = `scale(${0.96 + 0.04 * wcEase})`;
+    xScene.style.opacity = 1 - wcEase;
+    document.getElementById('addr').textContent = wcP > 0.3 ? 'CCbuddy 赛博工位卡 · 行为数据分析' : '🔒 https://x.com/home';
+
+    // 图表柱子动画（11.9s -> 13.0s）
+    const barP = ease(clamp((t - 11.9) / 1.1, 0, 1));
+    barEls.forEach((b) => { b.el.style.height = (b.target * barP) + '%'; });
+    document.getElementById('sb1').style.width = (62 * barP) + '%';
+    document.getElementById('sb2').style.width = (25 * barP) + '%';
+    document.getElementById('sb3').style.width = (13 * barP) + '%';
+
+    // 6. 鼠标与点击波纹
+    const [cx, cy] = getCursor(t);
+    const cur = document.getElementById('cursor');
+    cur.style.transform = `translate(${cx}px, ${cy}px)`;
+    cur.style.opacity = t > 12.1 ? clamp(1 - (t - 12.1) / 0.35, 0, 1) : 1;
+
+    const rip = document.getElementById('ripple');
+    let rOp = 0, rScale = 0.3;
+    for (const ct of CLICK_TIMES) {
+      if (t >= ct && t < ct + 0.4) {
+        const p = (t - ct) / 0.4;
+        rOp = 1 - p;
+        rScale = 0.3 + p * 1.15;
+      }
+    }
+    rip.style.left = cx + 'px';
+    rip.style.top = cy + 'px';
+    rip.style.opacity = rOp;
+    rip.style.transform = `translate(-50%, -50%) scale(${rScale})`;
+
+    // 7. 底部解说字幕
+    const cap = document.getElementById('caption');
+    if (t < 6.0) cap.textContent = '逛推特 · 点赞、转发、收藏自动记录';
+    else if (t < 9.3) cap.textContent = '发一条新帖 · 小人第一时间陪你打卡';
+    else if (t < 11.3) cap.textContent = '点击桌宠 · 弹出今日小结工位卡';
+    else cap.textContent = '点击右上角插件图标 · 查看完整赛博工位卡数据分析';
+  };
+
+  window.__ready = true;
+  if (!window.__HEADLESS_CAPTURE__) {
+    let t0 = performance.now();
+    (function loop(now) {
+      window.renderAt(((now - t0) / 1000) % 16.0);
+      requestAnimationFrame(loop);
+    })(t0);
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,327 @@
+/* ==========================================================================
+   CCagentX Embedded Settings Sidebar Theme Stylesheet (popup.html)
+   Mirrors all 4 themes (mono, anime, obsidian, editorial) with full contrast parity
+   ========================================================================== */
+
+:root,
+html[data-theme="mono"] {
+  --bg: #f7f7f8;
+  --surface: #ffffff;
+  --surface-subtle: #f4f4f5;
+  --ink: #27272a;
+  --ink-secondary: #52525b;
+  --ink-muted: #71717a;
+  --border: #e4e4e7;
+  --border-strong: #71717a;
+  --accent: #3f3f46;
+  --accent-ink: #ffffff;
+  --accent-soft: #f4f4f5;
+  --toggle-on: #16a34a;
+  --toggle-off: #d4d4d8;
+  --radius: 6px;
+  --ctrl-radius: 4px;
+  --border-w: 1px;
+  --shadow: none;
+  --font-body: "Plus Jakarta Sans", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+html[data-theme="anime"] {
+  --bg: #fff7eb;
+  --surface: #ffffff;
+  --surface-subtle: #fffbeb;
+  --ink: #18181b;
+  --ink-secondary: #27272a;
+  --ink-muted: #52525b;
+  --border: #18181b;
+  --border-strong: #18181b;
+  --accent: #ff4d6d;
+  --accent-ink: #ffffff;
+  --accent-soft: #fef08a;
+  --toggle-on: #0ea5e9;
+  --toggle-off: #e4e4e7;
+  --radius: 12px;
+  --ctrl-radius: 8px;
+  --border-w: 2px;
+  --shadow: 3px 3px 0 #18181b;
+  --font-body: "Plus Jakarta Sans", "Noto Sans SC", -apple-system, sans-serif;
+}
+
+html[data-theme="obsidian"] {
+  --bg: #10141d;
+  --surface: #151b26;
+  --surface-subtle: #1c2433;
+  --ink: #f1f5f9;
+  --ink-secondary: #cbd5e1;
+  --ink-muted: #94a3b8;
+  --border: #242d3d;
+  --border-strong: #475569;
+  --accent: #f59e0b;
+  --accent-ink: #0b0e14;
+  --accent-soft: rgba(245, 158, 11, 0.14);
+  --toggle-on: #f59e0b;
+  --toggle-off: #334155;
+  --radius: 8px;
+  --ctrl-radius: 6px;
+  --border-w: 1px;
+  --shadow: none;
+  --font-body: "Plus Jakarta Sans", "Noto Sans SC", -apple-system, sans-serif;
+  color-scheme: dark;
+}
+
+html[data-theme="editorial"] {
+  --bg: #efeae0;
+  --surface: #fffefa;
+  --surface-subtle: #f6f3ec;
+  --ink: #1c1917;
+  --ink-secondary: #44403c;
+  --ink-muted: #78716c;
+  --border: #ddd6c7;
+  --border-strong: #a8a29e;
+  --accent: #b83b17;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(184, 59, 23, 0.1);
+  --toggle-on: #b83b17;
+  --toggle-off: #d6d3d1;
+  --radius: 8px;
+  --ctrl-radius: 6px;
+  --border-w: 1px;
+  --shadow: none;
+  --font-body: "Plus Jakarta Sans", "Noto Sans SC", -apple-system, sans-serif;
+}
+
+body {
+  background: var(--bg) !important;
+  color: var(--ink) !important;
+  font-family: var(--font-body) !important;
+  line-height: 1.6;
+  letter-spacing: 0.015em;
+  -webkit-font-smoothing: antialiased;
+}
+
+body.is-embed {
+  max-height: none !important;
+  height: auto !important;
+  overflow: visible !important;
+  background: var(--bg) !important;
+}
+
+body.is-embed .pp-main {
+  overflow: visible !important;
+  padding: 16px 14px 32px !important;
+}
+
+.pp-panel {
+  gap: 14px !important;
+}
+
+.pp-header {
+  background: var(--surface) !important;
+  border-bottom: var(--border-w) solid var(--border) !important;
+}
+
+.pp-box,
+.pp-section {
+  background: var(--surface) !important;
+  border: var(--border-w) solid var(--border) !important;
+  border-left: var(--border-w) solid var(--border) !important;
+  border-radius: var(--radius) !important;
+  box-shadow: var(--shadow) !important;
+}
+
+.pp-section[open] {
+  border-color: var(--border) !important;
+  border-left: var(--border-w) solid var(--border) !important;
+  box-shadow: var(--shadow) !important;
+}
+
+.pp-section-head {
+  background: var(--surface-subtle) !important;
+  color: var(--ink) !important;
+  padding: 11px 14px !important;
+  letter-spacing: 0.015em;
+}
+
+.pp-section[open] > .pp-section-head {
+  background: var(--surface-subtle) !important;
+  border-bottom: 1px solid var(--border) !important;
+}
+
+.pp-section-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px !important;
+  padding: 14px 14px 16px !important;
+}
+
+.pp-caret {
+  background: transparent !important;
+  color: var(--ink-muted) !important;
+}
+
+.pp-section[open] > .pp-section-head .pp-caret {
+  background: var(--accent) !important;
+  color: var(--accent-ink) !important;
+}
+
+/* Zero-pill scope labels: quiet unboxed text */
+.pp-scope-tag {
+  background: transparent !important;
+  color: var(--ink-muted) !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  font-size: 11px !important;
+  letter-spacing: 0.02em;
+}
+
+.pp-form label {
+  gap: 6px !important;
+  line-height: 1.5;
+}
+
+.pp-form label,
+.pp-sub-label,
+.pp-muted,
+.pp-mini-check {
+  color: var(--ink-secondary) !important;
+}
+
+.pp-sub-label {
+  line-height: 1.55 !important;
+  margin-top: 2px !important;
+}
+
+.pp-muted {
+  line-height: 1.6;
+}
+
+.pp-muted:has(button) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pp-switch-checks {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 12px !important;
+  padding: 2px 0 4px;
+}
+
+.pp-box-head > span:first-child,
+details > summary {
+  color: var(--ink) !important;
+}
+
+.pp-form label.pp-mini-check {
+  flex-direction: row !important;
+  align-items: center;
+  gap: 7px !important;
+}
+
+.pp-check {
+  color: var(--ink) !important;
+  gap: 9px !important;
+  padding: 2px 0;
+  line-height: 1.5;
+}
+
+#collect-row {
+  align-items: center !important;
+  gap: 8px !important;
+  padding-top: 2px;
+}
+
+.pp-pills {
+  gap: 8px !important;
+}
+
+.pp-input {
+  background: var(--surface-subtle) !important;
+  border: var(--border-w) solid var(--border) !important;
+  border-radius: var(--ctrl-radius) !important;
+  color: var(--ink) !important;
+  padding: 8px 10px !important;
+  line-height: 1.5;
+  letter-spacing: 0.01em;
+}
+
+.pp-input::placeholder {
+  color: var(--ink-muted);
+}
+
+.pp-input:focus {
+  outline: none;
+  border-color: var(--accent) !important;
+}
+
+.pp-btn {
+  background: var(--surface) !important;
+  border: var(--border-w) solid var(--border) !important;
+  border-radius: var(--ctrl-radius) !important;
+  color: var(--ink) !important;
+  font-weight: 600;
+  padding: 6px 12px !important;
+}
+
+.pp-btn:hover {
+  border-color: var(--border-strong) !important;
+}
+
+.pp-btn.primary {
+  background: var(--accent) !important;
+  border-color: var(--accent) !important;
+  color: var(--accent-ink) !important;
+}
+
+html[data-theme="anime"] .pp-btn.primary {
+  border-color: #18181b !important;
+  box-shadow: 2px 2px 0 #18181b;
+}
+
+.pp-pill {
+  background: var(--surface-subtle) !important;
+  border: var(--border-w) solid var(--border) !important;
+  border-radius: var(--ctrl-radius) !important;
+  color: var(--ink-secondary) !important;
+  font-weight: 600;
+}
+
+.pp-pill.active {
+  background: var(--accent) !important;
+  border-color: var(--accent) !important;
+  color: var(--accent-ink) !important;
+}
+
+html[data-theme="anime"] .pp-pill.active {
+  background: #fef08a !important;
+  border-color: #18181b !important;
+  color: #18181b !important;
+  box-shadow: 1.5px 1.5px 0 #18181b;
+}
+
+.pp-badge {
+  background: var(--surface-subtle) !important;
+  color: var(--ink-muted) !important;
+}
+
+.pp-check input[type="checkbox"],
+.pp-mini-check input[type="checkbox"] {
+  background: var(--toggle-off) !important;
+}
+
+.pp-check input[type="checkbox"]:checked,
+.pp-mini-check input[type="checkbox"]:checked {
+  background: var(--toggle-on) !important;
+}
+
+#filter-log-list {
+  background: var(--surface-subtle) !important;
+  border-color: var(--border) !important;
+  color: var(--ink-secondary) !important;
+}
+
+.pp-status {
+  color: var(--accent) !important;
+  font-weight: 600;
+}

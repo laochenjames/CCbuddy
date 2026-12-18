@@ -1,0 +1,11 @@
+{
+  "extName": {
+    "message": "什么值得看"
+  },
+  "extDesc": {
+    "message": "逛 X (Twitter) 时帮你判断哪些推文值得点开：按你的视角（赚钱/交易/AI/互动/自定义）自动过滤、一键拆解，纯本地直连 Grok / Gemini / DeepSeek。"
+  },
+  "actionTitle": {
+    "message": "什么值得看 · 打开收录库与设置"
+  }
+}

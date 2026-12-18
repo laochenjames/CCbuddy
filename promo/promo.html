@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>CCbuddy 10s Promo</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    background: #0b0f19;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    color: #fff;
+    user-select: none;
+  }
+
+  #stage {
+    position: relative;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    background:
+      radial-gradient(900px 600px at 22% 20%, rgba(56, 189, 248, 0.22), transparent 65%),
+      radial-gradient(900px 700px at 80% 78%, rgba(168, 85, 247, 0.22), transparent 65%),
+      linear-gradient(145deg, #0b1020 0%, #111827 52%, #090d16 100%);
+  }
+
+  /* Camera wrapper for smooth Apple-style zoom & pan */
+  #camera {
+    position: absolute;
+    inset: 0;
+    transform-origin: 50% 50%;
+    will-change: transform, opacity, filter;
+  }
+
+  /* Browser mockup window */
+  .browser {
+    position: absolute;
+    left: 210px;
+    top: 110px;
+    width: 1500px;
+    height: 860px;
+    border-radius: 26px;
+    background: #0f1419;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow:
+      0 40px 100px rgba(0, 0, 0, 0.65),
+      0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+    overflow: hidden;
+  }
+
+  .browser-bar {
+    height: 54px;
+    background: #161b22;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    align-items: center;
+    padding: 0 22px;
+    gap: 10px;
+  }
+  .dot { width: 14px; height: 14px; border-radius: 50%; }
+  .dot.r { background: #ff5f56; }
+  .dot.y { background: #ffbd2e; }
+  .dot.g { background: #27c93f; }
+  .url-pill {
+    margin-left: 28px;
+    height: 32px;
+    width: 420px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.06);
+    display: flex;
+    align-items: center;
+    padding: 0 14px;
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.55);
+    letter-spacing: 0.3px;
+  }
+
+  /* X / Twitter layout inside browser */
+  .x-layout {
+    display: grid;
+    grid-template-columns: 260px 680px 1fr;
+    height: calc(100% - 54px);
+  }
+  .x-sidebar {
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 26px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+  .x-logo {
+    font-size: 32px;
+    font-weight: 900;
+    color: #fff;
+    margin-bottom: 8px;
+  }
+  .x-nav-item {
+    font-size: 19px;
+    color: rgba(255, 255, 255, 0.72);
+    font-weight: 500;
+  }
+  .x-nav-item.active { color: #fff; font-weight: 700; }
+
+  .x-feed {
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 24px 28px;
+  }
+  .x-tabs {
+    display: flex;
+    gap: 48px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    font-size: 17px;
+    font-weight: 700;
+  }
+  .x-tab-active {
+    position: relative;
+    color: #fff;
+  }
+  .x-tab-active::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: -17px;
+    height: 4px;
+    border-radius: 4px;
+    background: #1d9bf0;
+  }
+
+  .composer {
+    display: flex;
+    gap: 16px;
+    padding: 26px 0 22px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .avatar {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #38bdf8, #818cf8);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 20px;
+  }
+  .composer-body { flex: 1; }
+  .composer-input {
+    min-height: 92px;
+    font-size: 30px;
+    line-height: 1.45;
+    font-weight: 600;
+    color: #f8fafc;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .composer-placeholder {
+    color: rgba(255, 255, 255, 0.32);
+    font-weight: 400;
+  }
+  .char-pop {
+    display: inline-block;
+    transform-origin: 50% 80%;
+  }
+  .caret {
+    display: inline-block;
+    width: 3px;
+    height: 34px;
+    background: #1d9bf0;
+    margin-left: 3px;
+    border-radius: 2px;
+  }
+
+  .composer-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+  }
+  .composer-icons {
+    display: flex;
+    gap: 18px;
+    color: #1d9bf0;
+    font-size: 18px;
+    opacity: 0.85;
+  }
+  .post-btn {
+    padding: 11px 28px;
+    border-radius: 999px;
+    background: #1d9bf0;
+    color: #fff;
+    font-size: 17px;
+    font-weight: 700;
+    position: relative;
+    box-shadow: 0 6px 20px rgba(29, 155, 240, 0.35);
+    transform-origin: center;
+  }
+  .post-ripple {
+    position: absolute;
+    inset: -6px;
+    border-radius: 999px;
+    border: 3px solid #38bdf8;
+    opacity: 0;
+  }
+
+  .sent-toast {
+    margin-top: 18px;
+    padding: 14px 18px;
+    border-radius: 14px;
+    background: rgba(29, 155, 240, 0.14);
+    border: 1px solid rgba(29, 155, 240, 0.35);
+    font-size: 16px;
+    color: #bae6fd;
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  .dummy-post {
+    margin-top: 22px;
+    padding: 18px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+  }
+  .dummy-line {
+    height: 12px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.08);
+    margin-bottom: 10px;
+  }
+
+  .x-right {
+    padding: 24px;
+    position: relative;
+  }
+  .trend-card {
+    background: rgba(255, 255, 255, 0.04);
+    border-radius: 18px;
+    padding: 18px 20px;
+  }
+  .trend-title { font-size: 18px; font-weight: 700; margin-bottom: 14px; }
+  .trend-row {
+    height: 14px;
+    border-radius: 7px;
+    background: rgba(255, 255, 255, 0.07);
+    margin-bottom: 12px;
+  }
+
+  /* CCbuddy widget docked bottom-right of browser */
+  #pet-widget {
+    position: absolute;
+    right: 44px;
+    bottom: 24px;
+    width: 240px;
+    height: 240px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  #pet-img {
+    width: 230px;
+    height: 230px;
+    object-fit: contain;
+    filter: drop-shadow(0 16px 26px rgba(0, 0, 0, 0.55));
+    transform-origin: 50% 90%;
+  }
+  #pet-bubble {
+    position: absolute;
+    bottom: 222px;
+    right: 16px;
+    white-space: nowrap;
+    padding: 14px 22px;
+    border-radius: 20px 20px 6px 20px;
+    background: rgba(255, 255, 255, 0.96);
+    color: #0f172a;
+    font-size: 21px;
+    font-weight: 700;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    opacity: 0;
+    transform: translateY(14px) scale(0.86);
+    transform-origin: 85% 100%;
+  }
+
+  /* Fake macOS cursor */
+  #cursor {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 34px;
+    height: 34px;
+    z-index: 60;
+    pointer-events: none;
+    filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45));
+  }
+
+  /* Shot 3: Floating Desk Card overlay */
+  #card-layer {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    opacity: 0;
+    z-index: 70;
+    background: radial-gradient(circle at 50% 50%, rgba(15, 23, 42, 0.72), rgba(7, 10, 18, 0.92));
+  }
+  .desk-card {
+    width: 780px;
+    padding: 44px 48px;
+    border-radius: 34px;
+    background: linear-gradient(145deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.98));
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 50px 120px rgba(0, 0, 0, 0.7), 0 0 80px rgba(56, 189, 248, 0.16);
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 36px;
+    align-items: center;
+    position: relative;
+  }
+  .card-pet {
+    width: 220px;
+    height: 220px;
+    object-fit: contain;
+    filter: drop-shadow(0 16px 28px rgba(0,0,0,0.45));
+  }
+  .card-badge {
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.16);
+    color: #7dd3fc;
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .card-title {
+    font-size: 34px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    margin-bottom: 20px;
+  }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+  .stat-box {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 18px;
+    padding: 16px 14px;
+  }
+  .stat-val {
+    font-size: 28px;
+    font-weight: 800;
+    color: #fff;
+  }
+  .stat-lbl {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.55);
+    margin-top: 4px;
+  }
+  .site-pills {
+    display: flex;
+    gap: 10px;
+    margin-top: 18px;
+    flex-wrap: wrap;
+  }
+  .site-pill {
+    padding: 6px 13px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.85);
+    font-weight: 600;
+  }
+
+  /* Shot 4: Apple-Keynote Fast-to-Slow Outfit Montage -> Logo Reveal */
+  #finale-layer {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    z-index: 80;
+    background: radial-gradient(circle at 50% 50%, #161f35 0%, #070a12 72%);
+  }
+  #montage-glow {
+    position: absolute;
+    width: 680px;
+    height: 680px;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.45;
+  }
+  #montage-wrap {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  #montage-img {
+    width: 440px;
+    height: 440px;
+    object-fit: contain;
+    filter: drop-shadow(0 30px 60px rgba(0, 0, 0, 0.6));
+  }
+  #montage-tag {
+    margin-top: 16px;
+    padding: 8px 22px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #f8fafc;
+  }
+
+  #logo-reveal {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transform: scale(0.78);
+  }
+  .logo-icon-wrap {
+    width: 156px;
+    height: 156px;
+    border-radius: 38px;
+    background: linear-gradient(145deg, #1e293b, #0f172a);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 28px 70px rgba(56, 189, 248, 0.35), 0 0 0 1px rgba(255,255,255,0.08) inset;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 28px;
+  }
+  .logo-icon-wrap img {
+    width: 112px;
+    height: 112px;
+    object-fit: contain;
+  }
+  .logo-name {
+    font-size: 84px;
+    font-weight: 900;
+    letter-spacing: -2px;
+    background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .logo-sub {
+    margin-top: 12px;
+    font-size: 28px;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.72);
+    letter-spacing: 2px;
+  }
+  .logo-sites {
+    margin-top: 26px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(175px, 1fr));
+    gap: 12px;
+    width: 780px;
+  }
+  .logo-site-pill {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    font-size: 18px;
+    font-weight: 700;
+    color: #f8fafc;
+  }
+  .site-ico {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 15px;
+    font-weight: 900;
+    color: #fff;
+  }
+  .site-ico svg {
+    width: 18px;
+    height: 18px;
+    display: block;
+  }
+  .logo-pill {
+    margin-top: 26px;
+    padding: 12px 28px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.24), rgba(168, 85, 247, 0.24));
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    font-size: 19px;
+    font-weight: 700;
+    color: #f8fafc;
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="camera">
+    <div class="browser">
+      <div class="browser-bar">
+        <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+        <div class="url-pill">x.com / home</div>
+      </div>
+      <div class="x-layout">
+        <div class="x-sidebar">
+          <div class="x-logo">𝕏</div>
+          <div class="x-nav-item active">Home</div>
+          <div class="x-nav-item">Explore</div>
+          <div class="x-nav-item">Notifications</div>
+          <div class="x-nav-item">Bookmarks</div>
+          <div class="x-nav-item">Profile</div>
+        </div>
+        <div class="x-feed">
+          <div class="x-tabs">
+            <span class="x-tab-active">For you</span>
+            <span style="color:rgba(255,255,255,0.45)">Following</span>
+          </div>
+          <div class="composer">
+            <div class="avatar">C</div>
+            <div class="composer-body">
+              <div class="composer-input" id="composer-input">
+                <span class="composer-placeholder" id="placeholder">What is happening?!</span>
+              </div>
+              <div class="composer-footer">
+                <div class="composer-icons">
+                  <span>🖼</span><span>GIF</span><span>📊</span><span>😊</span>
+                </div>
+                <div class="post-btn" id="post-btn">
+                  Post
+                  <div class="post-ripple" id="post-ripple"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="sent-toast" id="sent-toast">✓ Your post was sent.</div>
+          <div class="dummy-post">
+            <div class="dummy-line" style="width:42%"></div>
+            <div class="dummy-line" style="width:86%"></div>
+            <div class="dummy-line" style="width:68%"></div>
+          </div>
+        </div>
+        <div class="x-right">
+          <div class="trend-card">
+            <div class="trend-title">What’s happening</div>
+            <div class="trend-row" style="width:65%"></div>
+            <div class="trend-row" style="width:88%"></div>
+            <div class="trend-row" style="width:52%"></div>
+          </div>
+          <div id="pet-widget">
+            <div id="pet-bubble">你好呀！我也在陪你刷屏 ✨</div>
+            <img id="pet-img" src="../sprites/maomao1/working_normal.webp" alt="CCbuddy" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Crisp SVG pointer -->
+    <svg id="cursor" viewBox="0 0 28 28" fill="none">
+      <path d="M5 3L22 14.5L14.2 16.2L10.5 24L5 3Z" fill="#ffffff" stroke="#0f172a" stroke-width="2" stroke-linejoin="round"/>
+    </svg>
+  </div>
+
+  <!-- Shot 3: Desk Card -->
+  <div id="card-layer">
+    <div class="desk-card" id="desk-card">
+      <img class="card-pet" src="../sprites/xiaoc1/drinking.webp" alt="pet" />
+      <div>
+        <div class="card-badge">CCbuddy · 今日工位卡</div>
+        <div class="card-title">陪伴与摸鱼，一眼看见</div>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-val" id="stat-time">2h 18m</div>
+            <div class="stat-lbl">今日在线陪伴</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val">14 天</div>
+            <div class="stat-lbl">连续打卡解锁</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val">24 套</div>
+            <div class="stat-lbl">角色与时装</div>
+          </div>
+        </div>
+        <div class="site-pills">
+          <span class="site-pill">𝕏 Twitter</span>
+          <span class="site-pill">ChatGPT</span>
+          <span class="site-pill">Claude</span>
+          <span class="site-pill">GitHub</span>
+          <span class="site-pill">小红书 / B站</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shot 4: Fast-to-Slow Outfit Montage -> Logo -->
+  <div id="finale-layer">
+    <div id="montage-glow"></div>
+    <div id="montage-wrap">
+      <img id="montage-img" src="../sprites/chabit/working_normal.webp" alt="outfit" />
+      <div id="montage-tag">CiCi · 经典工位</div>
+    </div>
+    <div id="logo-reveal">
+      <div class="logo-icon-wrap">
+        <img src="../icons/icon128.png" alt="CCbuddy Logo" />
+      </div>
+      <div class="logo-name">CCbuddy</div>
+      <div class="logo-sub">赛博同桌 · 陪你刷屏、写代码、摸鱼</div>
+      <div class="logo-sites">
+        <span class="logo-site-pill"><span class="site-ico" style="background:#000;border:1px solid rgba(255,255,255,.25)">𝕏</span>X / Twitter</span>
+        <span class="logo-site-pill"><span class="site-ico" style="background:#e6162d"><svg viewBox="0 0 24 24" fill="#fff"><path d="M10.2 18.6c-4.3.4-8-1.6-8.2-4.4-.2-2.8 3.1-5.5 7.4-5.9 4.3-.4 8 1.6 8.2 4.4.2 2.8-3.1 5.5-7.4 5.9zm9.5-7.7c-.4-.1-.7-.2-.5-.8.5-1.3.5-2.4 0-3.2-.9-1.3-3.4-1.2-6.2-.1 0 0-.9.4-.7-.3.4-1.4.4-2.6-.3-3.3-1.6-1.6-5.8.1-9.4 3.7C.9 8.7 0 10.9 0 12.9c0 4 5.1 6.4 10.1 6.4 6.6 0 11-3.8 11-6.9 0-1.9-1.6-2.9-1.4-1.5z"/></svg></span>微博</span>
+        <span class="logo-site-pill"><span class="site-ico" style="background:#0066ff">知</span>知乎</span>
+        <span class="logo-site-pill"><span class="site-ico" style="background:#ff2442">书</span>小红书</span>
+        <span class="logo-site-pill"><span class="site-ico" style="background:#fb7299"><svg viewBox="0 0 24 24" fill="#fff"><path d="M7.5 4.2l2.1 2.1h4.8l2.1-2.1 1.4 1.4-1.5 1.5H19a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2v-8a2 2 0 012-2h2.6L6.1 5.6l1.4-1.4zM8.5 12a1.2 1.2 0 100 2.4 1.2 1.2 0 000-2.4zm7 0a1.2 1.2 0 100 2.4 1.2 1.2 0 000-2.4z"/></svg></span>B站</span>
+        <span class="logo-site-pill"><span class="site-ico" style="background:#111;border:1px solid #25f4ee"><svg viewBox="0 0 24 24" fill="#fff"><path d="M16.5 3h-2.8v11.1a2.6 2.6 0 11-2.6-2.6c.3 0 .6 0 .8.1V8.7a5.5 5.5 0 104.6 5.4V8.5a6.4 6.4 0 003.8 1.2V6.9A3.8 3.8 0 0116.5 3z"/></svg></span>抖音</span>
+        <span class="logo-site-pill"><span class="site-ico" style="background:#10a37f"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="7"/><path d="M12 5v14M5 12h14"/></svg></span>ChatGPT</span>
+        <span class="logo-site-pill"><span class="site-ico" style="background:#d97757"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2z"/></svg></span>Claude</span>
+        <span class="logo-site-pill"><span class="site-ico" style="background:linear-gradient(135deg,#4285f4,#9b72cb)"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2c1.2 5.4 4.6 8.8 10 10-5.4 1.2-8.8 4.6-10 10-1.2-5.4-4.6-8.8-10-10 5.4-1.2 8.8-4.6 10-10z"/></svg></span>Gemini</span>
+        <span class="logo-site-pill"><span class="site-ico" style="background:#1f2937;border:1px solid rgba(255,255,255,.35)">N</span>Notion</span>
+        <span class="logo-site-pill"><span class="site-ico" style="background:linear-gradient(135deg,#00d6b9,#3370ff)"><svg viewBox="0 0 24 24" fill="#fff"><path d="M4 6l16 5-7 3-3 6z"/></svg></span>飞书文档</span>
+        <span class="logo-site-pill"><span class="site-ico" style="background:#24292f;border:1px solid rgba(255,255,255,.25)"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 00-3.2 19.5c.5.1.7-.2.7-.5v-1.8c-2.8.6-3.4-1.2-3.4-1.2-.5-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.2-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 015 0c2-1.3 2.8-1 2.8-1 .5 1.4.2 2.5.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0012 2z"/></svg></span>GitHub</span>
+      </div>
+      <div class="logo-pill">Chrome Web Store 免费获取</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const TEXT = '你好CCbuddy';
+const OUTFITS = [
+  { src: '../sprites/chabit/working_normal.webp', label: 'CiCi · 经典工位', glow: '#38bdf8' },
+  { src: '../sprites/deepseek/working_normal.webp', label: '大肥鱼 · 蓝色连帽', glow: '#60a5fa' },
+  { src: '../sprites/grok/working_normal.webp', label: 'ANI · 赛博机甲', glow: '#a78bfa' },
+  { src: '../sprites/baozou1/working_normal.webp', label: '暴漫 · 经典打工人', glow: '#f59e0b' },
+  { src: '../sprites/xiaoc1/working_normal.webp', label: '小C · 阳光日常', glow: '#34d399' },
+  { src: '../sprites/maomao1/working_normal.webp', label: '猫猫 · 软萌桌宠', glow: '#fb7185' },
+  { src: '../sprites/longniang1/working_normal.webp', label: '龙娘 · 暗夜龙角', glow: '#c084fc' },
+  { src: '../sprites/deepseek4/working_normal.webp', label: '大肥鱼 · 冬日暖帽', glow: '#38bdf8' },
+  { src: '../sprites/grok4/working_normal.webp', label: 'ANI · 霓虹夜巡', glow: '#818cf8' },
+  { src: '../sprites/xiaoc5/working_normal.webp', label: '小C · 复古学院', glow: '#fbbf24' },
+  { src: '../sprites/maomao3/working_normal.webp', label: '猫猫 · 甜心限定', glow: '#f472b6' },
+  { src: '../sprites/longniang2/working_normal.webp', label: '龙娘 · 绯红礼装', glow: '#fb7185' },
+];
+
+// Decelerating timestamps inside [7.0, 8.75] (fast -> slow!)
+const MONTAGE_T = [
+  7.00, 7.07, 7.14, 7.22, 7.31, 7.41, 7.53, 7.67, 7.83, 8.02, 8.25, 8.52
+];
+
+// Preload all images so frame capture never flickers
+window.__ready = Promise.all([
+  ...OUTFITS.map(o => o.src),
+  '../sprites/maomao1/drinking.webp',
+  '../sprites/xiaoc1/drinking.webp',
+  '../icons/icon128.png',
+].map(src => new Promise(res => {
+  const im = new Image();
+  im.onload = im.onerror = () => res();
+  im.src = src;
+})));
+
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const easeOutCubic = t => 1 - Math.pow(1 - clamp(t), 3);
+const easeInOutCubic = t => {
+  t = clamp(t);
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+};
+const easeOutBack = t => {
+  t = clamp(t);
+  const c1 = 1.70158, c3 = c1 + 1;
+  return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+};
+
+const elCamera = document.getElementById('camera');
+const elInput = document.getElementById('composer-input');
+const elPostBtn = document.getElementById('post-btn');
+const elPostRipple = document.getElementById('post-ripple');
+const elSentToast = document.getElementById('sent-toast');
+const elPetImg = document.getElementById('pet-img');
+const elPetBubble = document.getElementById('pet-bubble');
+const elCursor = document.getElementById('cursor');
+const elCardLayer = document.getElementById('card-layer');
+const elDeskCard = document.getElementById('desk-card');
+const elFinale = document.getElementById('finale-layer');
+const elMontageWrap = document.getElementById('montage-wrap');
+const elMontageImg = document.getElementById('montage-img');
+const elMontageTag = document.getElementById('montage-tag');
+const elMontageGlow = document.getElementById('montage-glow');
+const elLogoReveal = document.getElementById('logo-reveal');
+
+window.renderAt = function(t) {
+  // -------- 1. CAMERA ZOOM & PAN (0.0 -> 5.2s) --------
+  let camScale = 1.0, camX = 0, camY = 0;
+  if (t < 0.7) {
+    const p = easeOutCubic(t / 0.7);
+    camScale = lerp(1.0, 1.62, p);
+    camX = lerp(0, 195, p);
+    camY = lerp(0, 170, p);
+  } else if (t < 2.6) {
+    camScale = 1.62;
+    camX = 195;
+    camY = 170;
+  } else if (t < 3.6) {
+    const p = easeInOutCubic((t - 2.6) / 1.0);
+    camScale = lerp(1.62, 1.85, p);
+    camX = lerp(195, -430, p);
+    camY = lerp(170, -245, p);
+  } else if (t < 5.2) {
+    camScale = 1.85;
+    camX = -430;
+    camY = -245;
+  } else {
+    camScale = 1.0;
+    camX = 0;
+    camY = 0;
+  }
+  elCamera.style.transform = `translate(${camX}px, ${camY}px) scale(${camScale})`;
+
+  // -------- 2. TYPING "你好CCbuddy" (0.45 -> 1.85s) --------
+  const typeStart = 0.45, charStep = 0.14;
+  if (t < typeStart) {
+    elInput.innerHTML = `<span class="composer-placeholder">What is happening?!</span><span class="caret" style="opacity:${Math.floor(t*3)%2?1:0.2}"></span>`;
+  } else {
+    let html = '';
+    for (let i = 0; i < TEXT.length; i++) {
+      const ct = t - (typeStart + i * charStep);
+      if (ct >= 0) {
+        const pop = ct < 0.18 ? lerp(1.42, 1.0, easeOutCubic(ct / 0.18)) : 1.0;
+        const ty = ct < 0.18 ? lerp(-10, 0, easeOutCubic(ct / 0.18)) : 0;
+        html += `<span class="char-pop" style="transform:translateY(${ty.toFixed(1)}px) scale(${pop.toFixed(3)})">${TEXT[i]}</span>`;
+      }
+    }
+    html += `<span class="caret" style="opacity:${t < 2.35 ? 1 : 0}"></span>`;
+    elInput.innerHTML = html;
+  }
+
+  // -------- 3. CURSOR + POST CLICK (1.85 -> 2.6s) + MOVE TO PET (2.6 -> 3.6s) --------
+  let cx = 680, cy = 350;
+  if (t < 1.85) {
+    cx = 760; cy = 360;
+  } else if (t < 2.25) {
+    const p = easeInOutCubic((t - 1.85) / 0.40);
+    cx = lerp(760, 1085, p);
+    cy = lerp(360, 442, p);
+  } else if (t < 2.6) {
+    cx = 1085; cy = 442;
+  } else if (t < 3.6) {
+    const p = easeInOutCubic((t - 2.6) / 1.0);
+    cx = lerp(1085, 1520, p);
+    cy = lerp(442, 790, p);
+  } else {
+    cx = 1520; cy = 790;
+  }
+  elCursor.style.transform = `translate(${cx}px, ${cy}px)`;
+  elCursor.style.opacity = t < 5.0 ? '1' : '0';
+
+  // Post button click bounce & ripple at t = 2.28s
+  if (t >= 2.25 && t <= 2.55) {
+    const cp = (t - 2.25) / 0.30;
+    const sc = cp < 0.35 ? lerp(1, 0.9, cp / 0.35) : lerp(0.9, 1, (cp - 0.35) / 0.65);
+    elPostBtn.style.transform = `scale(${sc})`;
+    elPostRipple.style.opacity = String(1 - cp);
+    elPostRipple.style.transform = `scale(${lerp(1, 1.38, cp)})`;
+  } else {
+    elPostBtn.style.transform = 'scale(1)';
+    elPostRipple.style.opacity = '0';
+  }
+
+  // Sent toast
+  if (t >= 2.38 && t < 5.1) {
+    const sp = easeOutCubic((t - 2.38) / 0.25);
+    elSentToast.style.opacity = String(sp);
+    elSentToast.style.transform = `translateY(${lerp(10, 0, sp)}px)`;
+  } else {
+    elSentToast.style.opacity = '0';
+  }
+
+  // -------- 4. PET REACTION & SPEECH BUBBLE (3.55 -> 5.2s) --------
+  if (t >= 3.55) {
+    elPetImg.src = '../sprites/maomao1/drinking.webp';
+    const bp = easeOutBack((t - 3.55) / 0.35);
+    elPetBubble.style.opacity = String(clamp((t - 3.55) / 0.2));
+    elPetBubble.style.transform = `translateY(${lerp(16, 0, bp)}px) scale(${lerp(0.84, 1, bp)})`;
+    const petBounce = t < 3.9 ? lerp(1, 1.07, Math.sin(((t - 3.55) / 0.35) * Math.PI)) : 1;
+    elPetImg.style.transform = `scale(${petBounce})`;
+  } else {
+    elPetImg.src = '../sprites/maomao1/working_normal.webp';
+    elPetBubble.style.opacity = '0';
+    elPetImg.style.transform = 'scale(1)';
+  }
+
+  // -------- 5. DESK CARD SHOWCASE (5.05 -> 7.0s) --------
+  if (t >= 5.05 && t < 7.05) {
+    const enter = easeOutCubic((t - 5.05) / 0.35);
+    const exit = t > 6.75 ? easeInOutCubic((t - 6.75) / 0.30) : 0;
+    const vis = enter * (1 - exit);
+    elCardLayer.style.opacity = String(vis);
+    const rotY = lerp(-10, 4, clamp((t - 5.05) / 1.9));
+    const sc = lerp(0.9, 1.0, enter) * lerp(1.0, 0.94, exit);
+    elDeskCard.style.transform = `perspective(1200px) rotateY(${rotY}deg) scale(${sc})`;
+  } else {
+    elCardLayer.style.opacity = '0';
+  }
+
+  // -------- 6. FAST-TO-SLOW OUTFIT MONTAGE (7.0 -> 8.85s) -> LOGO REVEAL (8.85 -> 10.0s) --------
+  if (t >= 6.95) {
+    const finIn = easeOutCubic((t - 6.95) / 0.18);
+    elFinale.style.opacity = String(finIn);
+
+    if (t < 8.85) {
+      let idx = 0;
+      for (let i = 0; i < MONTAGE_T.length; i++) {
+        if (t >= MONTAGE_T[i]) idx = i;
+      }
+      const o = OUTFITS[idx];
+      if (!elMontageImg.src.endsWith(o.src.slice(2))) {
+        elMontageImg.src = o.src;
+      }
+      elMontageTag.textContent = o.label;
+      elMontageGlow.style.background = o.glow;
+
+      const localT = t - MONTAGE_T[idx];
+      const pop = easeOutCubic(localT / 0.08);
+      const fadeOut = t > 8.65 ? 1 - easeInOutCubic((t - 8.65) / 0.20) : 1;
+      elMontageWrap.style.opacity = String(fadeOut);
+      elMontageWrap.style.transform = `scale(${lerp(0.88, 1.0, pop) * lerp(1.0, 1.15, 1 - fadeOut)})`;
+      elLogoReveal.style.opacity = '0';
+    } else {
+      elMontageWrap.style.opacity = '0';
+      elMontageGlow.style.background = '#38bdf8';
+      const lp = easeOutBack((t - 8.85) / 0.45);
+      elLogoReveal.style.opacity = String(clamp((t - 8.85) / 0.22));
+      elLogoReveal.style.transform = `scale(${lerp(0.76, 1.0, lp)})`;
+    }
+  } else {
+    elFinale.style.opacity = '0';
+  }
+};
+
+// Live preview mode when opened directly in browser
+if (!window.__HEADLESS_CAPTURE__) {
+  let start = null;
+  function tick(ts) {
+    if (!start) start = ts;
+    const t = ((ts - start) / 1000) % 10.0;
+    window.renderAt(t);
+    requestAnimationFrame(tick);
+  }
+  window.__ready.then(() => requestAnimationFrame(tick));
+}
+</script>
+</body>
+</html>

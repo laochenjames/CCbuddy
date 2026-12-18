@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>收录库 · 什么值得看</title>
+  <link rel="stylesheet" href="library.css">
+  <script src="theme-boot.js"></script>
+  <link rel="stylesheet" href="themes.css">
+  <link rel="stylesheet" href="companion_desk.css">
+  <style>.act-up,.act-down{display:none}</style>
+</head>
+<body>
+  <header class="lib-header">
+    <div class="lib-brand">
+      <img class="lib-logo" src="icons/icon48.png" alt="CC">
+      <div>
+        <h1>收录库</h1>
+        <div id="lib-summary" class="lib-summary">共 0 条 · 未深入/漏看 0 · 👍 率 —</div>
+      </div>
+    </div>
+    <div class="lib-filters" role="tablist">
+      <button class="lib-tab active" data-filter="new" type="button">未看</button>
+      <button class="lib-tab" data-filter="read" type="button">已看</button>
+    </div>
+    <div class="lib-head-actions">
+      <button id="btn-refresh" class="lib-btn" type="button">刷新</button>
+      <button id="btn-clear-lib" class="lib-btn danger" type="button">清空库</button>
+    </div>
+  </header>
+
+  <div id="lib-error-banner" class="lib-error-banner hidden" role="alert"></div>
+
+  <section class="lib-toolbar">
+    <div class="lib-lens-filters" role="tablist" aria-label="按视角分类">
+      <button class="lib-lens-pill active" data-lens="all" type="button">全部视角</button>
+      <button class="lib-lens-pill" data-lens="M" type="button">💰 赚钱</button>
+      <button class="lib-lens-pill" data-lens="I" type="button">📈 交易</button>
+      <button class="lib-lens-pill" data-lens="L" type="button">🤖 AI</button>
+      <button class="lib-lens-pill" data-lens="C" type="button">✏️ 自定义</button>
+    </div>
+    <div class="lib-search-wrap">
+      <input id="lib-search" class="lib-search-input" type="search" placeholder="搜索作者、正文、分析或深挖内容…" autocomplete="off">
+      <button id="lib-search-clear" class="lib-search-clear hidden" type="button" title="清空搜索">×</button>
+    </div>
+  </section>
+
+  <section class="lib-batch-bar">
+    <div class="lib-batch-controls">
+      <label class="lib-select-all-label">
+        <input id="chk-select-all" type="checkbox">
+        <span>全选当前</span>
+      </label>
+      <button id="btn-delete-selected" class="lib-btn danger" type="button" disabled>删除已选</button>
+      <span class="lib-batch-sep"></span>
+      <button id="btn-batch-all" class="lib-btn primary" type="button">一键分析</button>
+      <button id="btn-batch-new" class="lib-btn" type="button">只分析新增</button>
+      <span id="batch-estimate" class="lib-batch-est">将分析 0 条，约 0 次请求</span>
+    </div>
+    <div id="batch-progress-wrap" class="lib-batch-progress hidden">
+      <span id="batch-progress-text" class="lib-batch-text">准备中…</span>
+      <div class="lib-progress-track"><div id="batch-progress-fill" class="lib-progress-fill"></div></div>
+      <button id="btn-batch-cancel" class="lib-btn danger" type="button">取消</button>
+    </div>
+  </section>
+
+  <main id="lib-main" class="lib-main">
+    <div class="lib-empty">加载中…</div>
+  </main>
+
+  <script src="shared.js"></script>
+  <script src="i18n.js"></script>
+  <script src="library.js"></script>
+  <script src="split.js"></script>
+  <script src="theme-logic.js"></script>
+  <script src="workbench-ux.js"></script>
+  <script src="studio.js"></script>
+  <script src="companion_desk.js"></script>
+</body>
+</html>

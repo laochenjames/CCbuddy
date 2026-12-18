@@ -1,0 +1,1215 @@
+/* ==========================================================================
+   CCagentX Multi-Theme & Workbench UX Stylesheet
+   4 Curated Presets:
+     1. mono      (极简黑白 · Minimal Monochrome)
+     2. anime     (动漫风 · Japanese Manga Studio Cel-Shaded)
+     3. obsidian  (静谧深灰 · Deep Slate-Obsidian Dark)
+     4. editorial (杂志编辑 · Archival Print Broadsheet)
+   ========================================================================== */
+
+:root,
+html[data-theme="mono"] {
+  --bg: #ffffff;
+  --bg-pattern: none;
+  --sidebar-bg: #f7f7f8;
+  --surface: #ffffff;
+  --surface-subtle: #f4f4f5;
+  --surface-hover: #fafafa;
+  --sticky-bg: rgba(255, 255, 255, 0.94);
+
+  --ink: #27272a;
+  --ink-secondary: #52525b;
+  --ink-muted: #71717a;
+
+  --border: #e4e4e7;
+  --border-strong: #71717a;
+  --divider: #e4e4e7;
+
+  --accent: #3f3f46;
+  --accent-hover: #27272a;
+  --accent-ink: #ffffff;
+  --accent-soft: #f4f4f5;
+  --accent-soft-ink: #27272a;
+
+  --danger: #dc2626;
+  --danger-bg: #fef2f2;
+  --danger-border: #fecaca;
+  --toggle-on: #16a34a;
+  --toggle-off: #d4d4d8;
+
+  --radius-card: 6px;
+  --radius-ctrl: 4px;
+  --radius-tab: 4px;
+  --border-w: 1px;
+  --ctrl-border-w: 1px;
+  --shadow-card: none;
+  --shadow-ctrl: none;
+  --shadow-ctrl-hover: none;
+
+  --font-display: "Plus Jakarta Sans", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: "Plus Jakarta Sans", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --letter-body: 0em;
+  --heading-weight: 700;
+}
+
+/* 2. 动漫风 (Anime / Manga Studio Cel-Shaded) */
+html[data-theme="anime"] {
+  --bg: #fffdf7;
+  --bg-pattern: radial-gradient(rgba(24, 24, 27, 0.065) 1px, transparent 1px);
+  --bg-pattern-size: 14px 14px;
+  --sidebar-bg: #fff7eb;
+  --surface: #ffffff;
+  --surface-subtle: #fff6e6;
+  --surface-hover: #fffbeb;
+  --sticky-bg: rgba(255, 253, 247, 0.95);
+
+  --ink: #18181b;
+  --ink-secondary: #27272a;
+  --ink-muted: #52525b;
+
+  --border: #18181b;
+  --border-strong: #18181b;
+  --divider: rgba(24, 24, 27, 0.16);
+
+  --accent: #ff4d6d;
+  --accent-hover: #e11d48;
+  --accent-ink: #ffffff;
+  --accent-soft: #fef08a;
+  --accent-soft-ink: #18181b;
+  --anime-sky: #0ea5e9;
+  --anime-sky-soft: #e0f2fe;
+
+  --danger: #e11d48;
+  --danger-bg: #fff1f2;
+  --danger-border: #18181b;
+  --toggle-on: #0ea5e9;
+  --toggle-off: #e4e4e7;
+
+  --radius-card: 14px;
+  --radius-ctrl: 10px;
+  --radius-tab: 10px;
+  --border-w: 2px;
+  --ctrl-border-w: 2px;
+  --shadow-card: 4px 4px 0 #18181b;
+  --shadow-ctrl: 2px 2px 0 #18181b;
+  --shadow-ctrl-hover: 3px 3px 0 #18181b;
+
+  --font-display: "Outfit", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: "Plus Jakarta Sans", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  --letter-body: 0em;
+  --heading-weight: 800;
+}
+
+/* 3. 静谧深灰 (Obsidian Dark Reading Mode) */
+html[data-theme="obsidian"] {
+  --bg: #0b0e14;
+  --bg-pattern: none;
+  --sidebar-bg: #10141d;
+  --surface: #151b26;
+  --surface-subtle: #1c2433;
+  --surface-hover: #1a2230;
+  --sticky-bg: rgba(11, 14, 20, 0.94);
+
+  --ink: #f1f5f9;
+  --ink-secondary: #cbd5e1;
+  --ink-muted: #94a3b8;
+
+  --border: #242d3d;
+  --border-strong: #475569;
+  --divider: #242d3d;
+
+  --accent: #f59e0b;
+  --accent-hover: #fbbf24;
+  --accent-ink: #0b0e14;
+  --accent-soft: rgba(245, 158, 11, 0.14);
+  --accent-soft-ink: #fbbf24;
+
+  --danger: #f87171;
+  --danger-bg: rgba(239, 68, 68, 0.12);
+  --danger-border: rgba(248, 113, 113, 0.35);
+  --toggle-on: #f59e0b;
+  --toggle-off: #334155;
+
+  --radius-card: 8px;
+  --radius-ctrl: 6px;
+  --radius-tab: 6px;
+  --border-w: 1px;
+  --ctrl-border-w: 1px;
+  --shadow-card: none;
+  --shadow-ctrl: none;
+  --shadow-ctrl-hover: none;
+
+  --font-display: "Plus Jakarta Sans", "Noto Sans SC", -apple-system, sans-serif;
+  --font-body: "Plus Jakarta Sans", "Noto Sans SC", -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  --letter-body: 0.01em;
+  --heading-weight: 600;
+  color-scheme: dark;
+}
+
+/* 4. 杂志编辑 (Warm Editorial Broadsheet) */
+html[data-theme="editorial"] {
+  --bg: #f6f3ec;
+  --bg-pattern: none;
+  --sidebar-bg: #efeae0;
+  --surface: #fffefa;
+  --surface-subtle: #f3efe6;
+  --surface-hover: #fcfaf4;
+  --sticky-bg: rgba(246, 243, 236, 0.95);
+
+  --ink: #1c1917;
+  --ink-secondary: #44403c;
+  --ink-muted: #78716c;
+
+  --border: #ddd6c7;
+  --border-strong: #a8a29e;
+  --divider: #e4ddd0;
+
+  --accent: #b83b17;
+  --accent-hover: #9a3412;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(184, 59, 23, 0.09);
+  --accent-soft-ink: #9a3412;
+
+  --danger: #dc2626;
+  --danger-bg: #fef2f2;
+  --danger-border: #fca5a5;
+  --toggle-on: #b83b17;
+  --toggle-off: #d6d3d1;
+
+  --radius-card: 10px;
+  --radius-ctrl: 6px;
+  --radius-tab: 6px;
+  --border-w: 1px;
+  --ctrl-border-w: 1px;
+  --shadow-card: 0 1px 2px rgba(28, 25, 23, 0.04);
+  --shadow-ctrl: none;
+  --shadow-ctrl-hover: none;
+
+  --font-display: "Fraunces", "Noto Serif SC", Georgia, serif;
+  --font-body: "Plus Jakarta Sans", "Noto Sans SC", -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  --letter-body: 0em;
+  --heading-weight: 700;
+}
+
+/* ── Global Base ──────────────────────────────────────────────────────── */
+
+body {
+  background-color: var(--bg) !important;
+  background-image: var(--bg-pattern) !important;
+  background-size: var(--bg-pattern-size, auto) !important;
+  color: var(--ink) !important;
+  font-family: var(--font-body) !important;
+  font-size: 14px;
+  line-height: 1.7;
+  letter-spacing: calc(var(--letter-body) + 0.012em);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  transition: background-color 180ms cubic-bezier(0.16, 1, 0.3, 1), color 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+button:focus-visible,
+input:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ── Two-Column Workbench & Collapsible Settings Sidebar ──────────────── */
+
+.lib-page {
+  display: grid !important;
+  grid-template-columns: 236px minmax(0, 1fr) !important;
+  min-height: 100vh;
+  align-items: start;
+}
+
+body.sidebar-collapsed .lib-page {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+
+.lib-settings-side {
+  background: var(--sidebar-bg) !important;
+  border-right: var(--border-w) solid var(--border) !important;
+  min-height: 100vh;
+  overflow: hidden;
+  transition: opacity 160ms ease;
+}
+
+body.sidebar-collapsed .lib-settings-side {
+  display: none !important;
+}
+
+.lib-settings-head {
+  background: var(--sidebar-bg) !important;
+  border-bottom: var(--border-w) solid var(--divider) !important;
+  color: var(--ink) !important;
+  font-family: var(--font-display);
+  font-size: 13.5px !important;
+  font-weight: var(--heading-weight) !important;
+  padding: 14px 16px !important;
+  display: flex;
+  align-items: center;
+  justify-content: space-between !important;
+  gap: 8px;
+}
+
+.cc-sidebar-close-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: var(--radius-ctrl);
+  border: var(--ctrl-border-w) solid var(--border);
+  background: var(--surface);
+  color: var(--ink-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  box-shadow: var(--shadow-ctrl);
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), border-color 150ms ease, color 150ms ease;
+}
+
+.cc-sidebar-close-btn:hover {
+  border-color: var(--border-strong);
+  color: var(--ink);
+}
+
+/* ── Sticky Top Workbench Shell ───────────────────────────────────────── */
+
+.lib-top-sticky {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--sticky-bg) !important;
+  backdrop-filter: blur(12px);
+  border-bottom: var(--border-w) solid var(--border) !important;
+  padding-bottom: 12px !important;
+}
+
+.lib-top-sticky .lib-header {
+  padding: 14px 24px !important;
+  border-bottom: 1px solid var(--divider) !important;
+  background: transparent !important;
+  gap: 16px !important;
+}
+
+.lib-brand {
+  gap: 12px !important;
+}
+
+.lib-logo {
+  width: 30px !important;
+  height: 30px !important;
+  border-radius: var(--radius-ctrl) !important;
+  border: var(--ctrl-border-w) solid var(--border);
+  object-fit: cover;
+}
+
+html[data-theme="mono"] .lib-logo {
+  filter: grayscale(100%) contrast(1.02) brightness(1.1);
+}
+
+.lib-brand h1 {
+  font-family: var(--font-display);
+  font-size: 17.5px !important;
+  font-weight: var(--heading-weight) !important;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+  line-height: 1.25;
+}
+
+.lib-summary {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px !important;
+  letter-spacing: 0.02em;
+  color: var(--ink-muted) !important;
+  margin-top: 3px;
+}
+
+/* ── Segmented Controls (Unread/Read, Lenses, Themes, View) ───────────── */
+
+.lib-filters {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px !important;
+  padding: 3px;
+  background: var(--surface-subtle);
+  border: var(--ctrl-border-w) solid var(--border);
+  border-radius: var(--radius-tab);
+}
+
+.lib-tab {
+  padding: 5px 14px !important;
+  border-radius: calc(var(--radius-tab) - 2px) !important;
+  border: none !important;
+  background: transparent !important;
+  color: var(--ink-secondary) !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.lib-tab:hover {
+  color: var(--ink) !important;
+}
+
+.lib-tab.active {
+  background: var(--accent) !important;
+  color: var(--accent-ink) !important;
+}
+
+html[data-theme="anime"] .lib-tab.active {
+  box-shadow: 1.5px 1.5px 0 #18181b;
+}
+
+/* ── Theme & UX Utility Row (Integrated cleanly in toolbar) ───────────── */
+
+.cc-ux-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  margin: 10px 24px 0;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--divider);
+}
+
+.cc-ux-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cc-ux-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.cc-theme-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  background: var(--surface-subtle);
+  border: var(--ctrl-border-w) solid var(--border);
+  border-radius: var(--radius-tab);
+}
+
+.cc-theme-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: calc(var(--radius-tab) - 2px);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.cc-theme-btn:hover {
+  color: var(--ink);
+  background: var(--surface);
+}
+
+.cc-theme-btn[aria-checked="true"] {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--border-strong);
+}
+
+html[data-theme="mono"] .cc-theme-btn[aria-checked="true"] {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+
+html[data-theme="anime"] .cc-theme-btn[aria-checked="true"] {
+  background: #fef08a;
+  color: #18181b;
+  border: 1.5px solid #18181b;
+  box-shadow: 2px 2px 0 #18181b;
+}
+
+html[data-theme="obsidian"] .cc-theme-btn[aria-checked="true"] {
+  background: #242d3d;
+  color: #f8fafc;
+  border-color: #f59e0b;
+}
+
+html[data-theme="editorial"] .cc-theme-btn[aria-checked="true"] {
+  background: #b83b17;
+  color: #ffffff;
+  border-color: #b83b17;
+}
+
+.cc-swatch {
+  width: 11px;
+  height: 11px;
+  border-radius: 2px;
+  border: 1px solid rgba(128, 128, 128, 0.45);
+  display: inline-block;
+  flex-shrink: 0;
+  background: linear-gradient(135deg, var(--sw-bg) 50%, var(--sw-ac) 50%);
+}
+
+.cc-view-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  background: var(--surface-subtle);
+  border: var(--ctrl-border-w) solid var(--border);
+  border-radius: var(--radius-tab);
+}
+
+.cc-view-btn {
+  padding: 5px 10px;
+  border-radius: calc(var(--radius-tab) - 2px);
+  border: none;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.cc-view-btn.active {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+html[data-theme="anime"] .cc-view-btn.active {
+  background: var(--anime-sky-soft);
+  color: #0369a1;
+  box-shadow: 0 0 0 1.5px #18181b;
+}
+
+/* ── Toolbar (Lenses + Search) & Batch Bar ────────────────────────────── */
+
+.lib-top-sticky .lib-toolbar,
+.lib-top-sticky .lib-batch-bar {
+  margin: 10px 24px 0 !important;
+  padding: 0 !important;
+}
+
+.lib-lens-filters {
+  gap: 6px !important;
+}
+
+.lib-lens-pill {
+  padding: 5px 12px !important;
+  border-radius: var(--radius-ctrl) !important;
+  border: var(--ctrl-border-w) solid var(--border) !important;
+  background: var(--surface) !important;
+  color: var(--ink-secondary) !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  white-space: nowrap;
+  flex-shrink: 0;
+  box-shadow: var(--shadow-ctrl);
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.lib-lens-pill:hover {
+  border-color: var(--border-strong) !important;
+  color: var(--ink) !important;
+}
+
+.lib-lens-pill.active {
+  background: var(--accent-soft) !important;
+  border-color: var(--accent) !important;
+  color: var(--accent-soft-ink) !important;
+}
+
+html[data-theme="mono"] .lib-lens-pill.active {
+  background: var(--accent) !important;
+  border-color: var(--accent) !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="anime"] .lib-lens-pill.active {
+  background: #fef08a !important;
+  border-color: #18181b !important;
+  color: #18181b !important;
+  box-shadow: 2px 2px 0 #18181b;
+}
+
+.lib-search-wrap {
+  max-width: 320px !important;
+}
+
+.lib-search-input {
+  padding: 7px 32px 7px 12px !important;
+  border-radius: var(--radius-ctrl) !important;
+  border: var(--ctrl-border-w) solid var(--border) !important;
+  background: var(--surface) !important;
+  color: var(--ink) !important;
+  font-size: 12.5px !important;
+  box-shadow: var(--shadow-ctrl);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.lib-search-input::placeholder {
+  color: var(--ink-muted);
+}
+
+.lib-search-input:focus {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 2px var(--accent-soft) !important;
+}
+
+.lib-search-clear {
+  color: var(--ink-muted) !important;
+}
+
+.lib-search-clear:hover {
+  background: var(--surface-subtle) !important;
+  color: var(--ink) !important;
+}
+
+/* ── Buttons (Spatial Math: horizontal ≈ 2x vertical, single-line) ────── */
+
+.lib-btn {
+  padding: 6px 12px !important;
+  border-radius: var(--radius-ctrl) !important;
+  border: var(--ctrl-border-w) solid var(--border) !important;
+  background: var(--surface) !important;
+  color: var(--ink-secondary) !important;
+  font-size: 12px !important;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  flex-shrink: 0;
+  box-shadow: var(--shadow-ctrl);
+  transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1), background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.lib-btn:hover:not(:disabled) {
+  border-color: var(--border-strong) !important;
+  color: var(--ink) !important;
+  background: var(--surface-hover) !important;
+}
+
+html[data-theme="anime"] .lib-btn:active:not(:disabled) {
+  transform: translate(1.5px, 1.5px);
+  box-shadow: 0.5px 0.5px 0 #18181b;
+}
+
+.lib-btn.primary {
+  background: var(--accent) !important;
+  border-color: var(--accent) !important;
+  color: var(--accent-ink) !important;
+}
+
+html[data-theme="anime"] .lib-btn.primary {
+  border-color: #18181b !important;
+  box-shadow: 2px 2px 0 #18181b;
+}
+
+.lib-btn.primary:hover:not(:disabled) {
+  background: var(--accent-hover) !important;
+  border-color: var(--accent-hover) !important;
+  color: var(--accent-ink) !important;
+}
+
+html[data-theme="anime"] .lib-btn.primary:hover:not(:disabled) {
+  border-color: #18181b !important;
+}
+
+.lib-btn.danger:hover:not(:disabled) {
+  border-color: var(--danger) !important;
+  color: var(--danger) !important;
+  background: var(--danger-bg) !important;
+}
+
+.lib-select-all-label {
+  color: var(--ink-secondary) !important;
+  font-weight: 500;
+}
+
+.lib-batch-sep {
+  background: var(--divider) !important;
+}
+
+.lib-batch-controls {
+  gap: 10px !important;
+}
+
+.lib-batch-est {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px !important;
+  letter-spacing: 0.015em;
+  color: var(--ink-muted) !important;
+  margin-left: auto;
+}
+
+.lib-batch-progress {
+  background: var(--accent-soft) !important;
+  border: var(--ctrl-border-w) solid var(--border);
+  border-radius: var(--radius-ctrl) !important;
+}
+
+.lib-batch-text {
+  color: var(--accent-soft-ink) !important;
+}
+
+.lib-progress-track {
+  background: var(--divider) !important;
+}
+
+.lib-progress-fill {
+  background: var(--accent) !important;
+}
+
+.lib-select-all-label input[type="checkbox"],
+.lib-card-check[type="checkbox"] {
+  background: var(--toggle-off) !important;
+}
+
+.lib-select-all-label input[type="checkbox"]:checked,
+.lib-card-check[type="checkbox"]:checked {
+  background: var(--toggle-on) !important;
+}
+
+/* ── Anime Studio Banner (ONLY shown in Anime theme) ──────────────────── */
+
+.cc-anime-hero {
+  display: none;
+  margin: 18px 24px 0;
+  padding: 16px 20px;
+  background: #ffffff;
+  border: 2px solid #18181b;
+  border-radius: 14px;
+  box-shadow: 4px 4px 0 #18181b;
+  align-items: center;
+  gap: 18px;
+}
+
+html[data-theme="anime"] .cc-anime-hero {
+  display: flex;
+}
+
+.cc-anime-art-wrap {
+  width: 70px;
+  height: 70px;
+  border-radius: 12px;
+  border: 2px solid #18181b;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: linear-gradient(135deg, #ffe4e6 0%, #e0f2fe 100%);
+  box-shadow: 2px 2px 0 #18181b;
+}
+
+.cc-anime-art {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.cc-anime-copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.cc-anime-kicker {
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 800;
+  color: #0369a1;
+  letter-spacing: 0.03em;
+  margin-bottom: 4px;
+}
+
+.cc-anime-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 16.5px;
+  font-weight: 800;
+  letter-spacing: 0.015em;
+  color: #18181b;
+  line-height: 1.38;
+}
+
+.cc-anime-sub {
+  margin: 5px 0 0;
+  font-size: 13px;
+  line-height: 1.65;
+  letter-spacing: 0.018em;
+  color: #52525b;
+}
+
+/* ── Main Reading Stream & Cards (Zero-Pill Metadata + Clean Hierarchy) ─ */
+
+#lib-main {
+  padding: 22px 24px 60px !important;
+}
+
+.lib-day-group {
+  margin-bottom: 32px !important;
+}
+
+.lib-day-title {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.025em;
+  color: var(--ink-muted) !important;
+  margin: 0 0 14px !important;
+  padding-bottom: 8px !important;
+  border-bottom: 1px solid var(--divider) !important;
+}
+
+html[data-theme="anime"] .lib-day-title {
+  font-family: var(--font-display);
+  font-size: 13.5px !important;
+  font-weight: 800 !important;
+  color: #18181b !important;
+  border-bottom: 2px dashed rgba(24, 24, 27, 0.25) !important;
+}
+
+#lib-main .lib-card {
+  padding: 20px 22px !important;
+  margin-bottom: 18px !important;
+  border-radius: var(--radius-card) !important;
+  border: var(--border-w) solid var(--border) !important;
+  background: var(--surface) !important;
+  box-shadow: var(--shadow-card) !important;
+  transition: border-color 150ms ease, transform 150ms cubic-bezier(0.16, 1, 0.3, 1), opacity 150ms ease;
+}
+
+.lib-card-split {
+  gap: 20px !important;
+}
+
+.lib-card-left,
+.lib-card-right {
+  min-height: 232px !important;
+}
+
+#lib-main .lib-card:hover {
+  border-color: var(--border-strong) !important;
+}
+
+#lib-main .lib-card.is-selected {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 2px var(--accent-soft) !important;
+}
+
+html[data-theme="anime"] #lib-main .lib-card.is-selected {
+  background: #fffbeb !important;
+  border-color: #18181b !important;
+  box-shadow: 4px 4px 0 var(--accent) !important;
+}
+
+#lib-main .lib-card.is-kb-focused {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.lib-card.is-read {
+  opacity: 0.72;
+}
+
+.lib-card-head {
+  align-items: flex-start !important;
+  gap: 6px 12px !important;
+  margin-bottom: 10px !important;
+}
+
+.lib-meta-left {
+  gap: 6px 9px !important;
+  line-height: 1.5;
+}
+
+.lib-author {
+  font-family: var(--font-display);
+  font-size: 14.5px !important;
+  font-weight: var(--heading-weight) !important;
+  letter-spacing: 0.01em;
+  color: var(--ink) !important;
+}
+
+/* Zero-pill metadata discipline: unboxed clean text with separator */
+.lib-hits {
+  padding: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: var(--ink-secondary) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+}
+
+.lib-reason {
+  font-size: 12.5px !important;
+  letter-spacing: 0.015em;
+  color: var(--ink-muted) !important;
+  font-weight: 500 !important;
+}
+
+.lib-reason::before {
+  content: "· ";
+  color: var(--ink-muted);
+}
+
+html[data-theme="anime"] .lib-reason {
+  color: #e11d48 !important;
+  font-weight: 700 !important;
+}
+
+.lib-meta-right {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px !important;
+  letter-spacing: 0.02em;
+  color: var(--ink-muted) !important;
+  gap: 10px !important;
+  white-space: nowrap;
+  padding-top: 2px;
+}
+
+.lib-snippet {
+  margin: 2px 0 16px !important;
+  font-size: 14.5px !important;
+  line-height: 1.8 !important;
+  letter-spacing: 0.02em;
+  color: var(--ink) !important;
+}
+
+.lib-actions {
+  gap: 7px !important;
+  padding-top: 12px !important;
+  border-top: 1px solid var(--divider);
+}
+
+.lib-actions .lib-btn {
+  padding: 5px 10px !important;
+}
+
+html[data-theme="anime"] .lib-actions {
+  gap: 6px !important;
+}
+
+html[data-theme="anime"] .lib-actions .lib-btn {
+  padding: 4px 8.5px !important;
+  font-size: 11.5px !important;
+}
+
+.lib-card-right {
+  border-left: 1px solid var(--divider) !important;
+}
+
+html[data-theme="anime"] .lib-card-right {
+  border-left: 2px dashed rgba(24, 24, 27, 0.22) !important;
+}
+
+.lib-card-right-inner {
+  inset: 0 0 0 20px !important;
+  padding-right: 6px !important;
+  gap: 10px !important;
+}
+
+.lib-analysis {
+  background: var(--surface-subtle) !important;
+  border: 1px solid var(--divider) !important;
+  border-radius: calc(var(--radius-card) - 2px) !important;
+  padding: 16px 18px !important;
+  font-size: 13.5px !important;
+  line-height: 1.76 !important;
+  letter-spacing: 0.016em;
+  color: var(--ink-secondary) !important;
+}
+
+.lib-analysis p {
+  margin: 0 0 8px !important;
+}
+
+.lib-analysis p:not(:first-child) {
+  margin-top: 14px !important;
+}
+
+.lib-analysis ul,
+.lib-analysis ol {
+  margin: 0 0 10px !important;
+  padding-left: 18px !important;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.lib-analysis li {
+  line-height: 1.74;
+}
+
+/* Remove thick left accent bar from deep analysis box (Anti-Slop §1.C) */
+.lib-analysis-deep {
+  border-left: 1px solid var(--border-strong) !important;
+  border-color: var(--border-strong) !important;
+}
+
+.lib-analysis strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.lib-analysis a {
+  color: var(--accent) !important;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.lib-analysis code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: var(--surface);
+  border: 1px solid var(--divider);
+}
+
+.lib-analysis-status {
+  color: var(--ink) !important;
+}
+
+.lib-analysis-err {
+  color: var(--danger) !important;
+  font-weight: 500;
+}
+
+.lib-analysis-placeholder {
+  background: var(--surface-subtle) !important;
+  border: 1px dashed var(--border-strong) !important;
+  border-radius: calc(var(--radius-card) - 2px) !important;
+  color: var(--ink-muted) !important;
+  padding: 20px 14px !important;
+}
+
+.lib-empty {
+  color: var(--ink-muted) !important;
+  background: var(--surface);
+  border: var(--border-w) solid var(--border);
+  border-radius: var(--radius-card);
+  padding: 52px 24px !important;
+  box-shadow: var(--shadow-card);
+}
+
+.lib-error-banner {
+  background: var(--danger-bg) !important;
+  border: 1px solid var(--danger-border) !important;
+  color: var(--danger) !important;
+  border-radius: var(--radius-ctrl) !important;
+  margin: 10px 24px 0 !important;
+  max-width: none !important;
+}
+
+/* ── Compact View Mode ────────────────────────────────────────────────── */
+
+body[data-view="compact"] .lib-card-split {
+  grid-template-columns: 1fr !important;
+  gap: 12px !important;
+}
+
+body[data-view="compact"] .lib-card-left {
+  min-height: 0 !important;
+}
+
+body[data-view="compact"] .lib-card-right {
+  border-left: 0 !important;
+  border-top: 1px solid var(--divider) !important;
+  min-height: 0 !important;
+  padding-top: 12px;
+}
+
+body[data-view="compact"] .lib-card-right-inner {
+  position: static !important;
+  inset: auto !important;
+  max-height: 260px;
+  padding-right: 0 !important;
+}
+
+/* ── Keyboard Shortcuts Dialog & UX Toast ─────────────────────────────── */
+
+dialog.cc-shortcuts-dialog {
+  padding: 0;
+  border: var(--border-w) solid var(--border-strong);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.24);
+  max-width: 420px;
+  width: calc(100vw - 32px);
+}
+
+dialog.cc-shortcuts-dialog::backdrop {
+  background: rgba(9, 9, 11, 0.45);
+  backdrop-filter: blur(2px);
+}
+
+.cc-dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--divider);
+}
+
+.cc-dialog-head h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: var(--heading-weight);
+}
+
+.cc-dialog-body {
+  padding: 14px 18px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cc-shortcut-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--ink-secondary);
+}
+
+.cc-kbd {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 4px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-subtle);
+  color: var(--ink);
+}
+
+.cc-ux-toast {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 9990;
+  padding: 8px 14px;
+  border-radius: var(--radius-ctrl);
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 12.5px;
+  font-weight: 600;
+  border: var(--ctrl-border-w) solid var(--border-strong);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+  transition: opacity 160ms ease, transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cc-ux-toast.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ── Mobile Responsive (15% Mobile Sticky Cap & Immediate Content) ────── */
+
+@media (max-width: 860px) {
+  .lib-page {
+    grid-template-columns: 1fr !important;
+  }
+
+  .lib-settings-side {
+    min-height: auto !important;
+    border-right: 0 !important;
+    border-bottom: var(--border-w) solid var(--border) !important;
+  }
+
+  /* Keep mobile sticky chrome minimal (<15% viewport) so cards shine immediately */
+  .lib-top-sticky {
+    position: static !important;
+    backdrop-filter: none;
+  }
+
+  .lib-top-sticky .lib-header {
+    padding: 12px 14px !important;
+    gap: 10px !important;
+  }
+
+  .cc-ux-bar,
+  .lib-top-sticky .lib-toolbar,
+  .lib-top-sticky .lib-batch-bar {
+    margin: 10px 14px 0 !important;
+  }
+
+  .lib-batch-est {
+    margin-left: 0;
+  }
+
+  .cc-theme-switcher {
+    flex-wrap: wrap;
+  }
+
+  #lib-main {
+    padding: 16px 14px 44px !important;
+  }
+
+  .lib-btn,
+  .lib-tab,
+  .lib-lens-pill,
+  .cc-theme-btn,
+  .cc-view-btn {
+    min-height: 36px;
+  }
+
+  .cc-anime-hero {
+    margin: 14px 14px 0;
+    padding: 14px 16px;
+    gap: 14px;
+  }
+
+  .cc-anime-art-wrap {
+    width: 56px;
+    height: 56px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
