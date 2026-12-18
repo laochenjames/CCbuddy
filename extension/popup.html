@@ -3,21 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CCbuddy 赛博老铁</title>
+  <title>CCbuddy 设置与历史</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="popup.css">
   <script src="theme-boot.js"></script>
   <link rel="stylesheet" href="popup-themes.css">
-  <style>[hidden]{display:none!important}
-  #panel-settings:not(.hidden){display:flex;flex-direction:column}
-  #sec-collect{order:-1}
-  .pp-save-footer{order:1}
-  #collect-row{display:flex;align-items:flex-start;gap:6px;order:-1}
-  #collect-row details{flex:1}
-  #collect-row summary{cursor:pointer;list-style:none;width:16px;height:16px;border:1px solid #a8a29e;border-radius:50%;text-align:center;line-height:16px;font-size:11px}</style>
 </head>
 <body>
   <header class="pp-header">
-    <div class="pp-brand"><img class="pp-logo" src="icons/icon48.png" alt="CC"><span>CCbuddy 赛博老铁</span></div>
+    <div class="pp-brand"><img class="pp-logo" src="icons/icon48.png" alt="CCbuddy"><span>CCbuddy</span></div>
     <div class="pp-tabs" role="tablist">
       <button id="tab-history" class="pp-tab active" type="button">历史</button>
       <button id="tab-settings" class="pp-tab" type="button">设置</button>
@@ -28,8 +24,8 @@
     <section id="panel-history" class="pp-panel">
       <div class="pp-bar">
         <span id="history-count" class="pp-muted">共 0 条记录</span>
-        <div style="display:flex;gap:6px;">
-          <button id="btn-open-library" class="pp-btn primary" type="button">📚 打开收录库</button>
+        <div class="pp-bar-actions">
+          <button id="btn-open-library" class="pp-btn primary" type="button">打开收录库</button>
           <button id="btn-clear-history" class="pp-btn" type="button">清空历史</button>
         </div>
       </div>
@@ -39,17 +35,17 @@
     <section id="panel-settings" class="pp-panel hidden">
       <details class="pp-box pp-section" hidden>
         <summary class="pp-box-head pp-section-head">
-          <span class="pp-section-title"><span class="pp-caret">▸</span><strong>🔑 模型与 API Key</strong></span>
+          <span class="pp-section-title"><span class="pp-caret">▸</span><strong>模型与 API Key</strong></span>
           <span class="pp-scope-tag scope-common">通用</span>
         </summary>
         <div class="pp-form pp-section-body">
           <div hidden>
-            <div class="pp-box-head" style="margin-bottom:4px;">
-              <span style="font-size:12px;font-weight:600;color:#44403c;">⚡ Grok 订阅一键登录</span>
+            <div class="pp-box-head">
+              <span class="pp-sub-heading">Grok 订阅一键登录</span>
               <span id="grok-oauth-badge" class="pp-badge">未登录</span>
             </div>
             <div id="grok-oauth-code" class="pp-code hidden"></div>
-            <div class="pp-row-btns" style="margin-bottom:6px;">
+            <div class="pp-row-btns">
               <button id="btn-grok-oauth-login" class="pp-btn primary" type="button">登录 Grok 订阅</button>
               <button id="btn-grok-oauth-logout" class="pp-btn hidden" type="button">退出</button>
             </div>
@@ -73,7 +69,7 @@
         </div>
       </details>
 
-      <div class="pp-box" style="padding:10px 12px;">
+      <div class="pp-box pp-quick-toggle-box">
         <label class="pp-check">
           <input id="cfg-show-buttons" type="checkbox">
           <span><strong>开启推文分析</strong>（在推文下方显示 CC 按钮与分析设置）</span>
@@ -82,67 +78,71 @@
 
       <details id="sec-tweet-analysis" class="pp-box pp-section" open>
         <summary class="pp-box-head pp-section-head">
-          <span class="pp-section-title"><span class="pp-caret">▸</span><strong>🐦 推文分析</strong></span>
-          <span class="pp-scope-tag scope-x">推特用</span>
+          <span class="pp-section-title"><span class="pp-caret">▸</span><strong>推文分析偏好</strong></span>
+          <span class="pp-scope-tag scope-x">X / 推特</span>
         </summary>
         <div class="pp-form pp-section-body">
-          <div class="pp-sub-label" style="margin-top:0;">视角限定（可选）：写「身份 + 在做的事 + 约束」，前端最后选的视角自动全局生效</div>
-          <div class="pp-q-row"><span class="pp-q-ico">💰</span><input id="cfg-q-money" class="pp-input cfg-q" data-lens="money" type="text" maxlength="60" placeholder="赚钱：如 独立开发者，做 Chrome 插件，预算低"></div>
-          <div class="pp-q-row"><span class="pp-q-ico">📈</span><input id="cfg-q-invest" class="pp-input cfg-q" data-lens="invest" type="text" maxlength="60" placeholder="交易：如 只做加密和美股短线，不碰期权"></div>
-          <div class="pp-q-row"><span class="pp-q-ico">🤖</span><input id="cfg-q-learn" class="pp-input cfg-q" data-lens="learn" type="text" maxlength="60" placeholder="AI：填你关注的细分赛道，如 Agent工作流 / AI编程"></div>
-          <div class="pp-q-row"><span class="pp-q-ico">💬</span><input id="cfg-q-reply" class="pp-input cfg-q" data-lens="reply" type="text" maxlength="60" placeholder="互动：如 我做AI产品，想和一线开发者平等交流"></div>
-          <div class="pp-q-row"><span class="pp-q-ico">✏️</span><input id="cfg-custom-persona" class="pp-input" type="text" maxlength="80" placeholder="自定义：我是谁 / 我想要什么（如 独立开发者找副业）"></div>
-          <label class="pp-check">
-            <input id="cfg-web-search" type="checkbox">
-            <span>联网分析（默认关闭；深挖始终联网）</span>
-          </label>
-          <label class="pp-check">
-            <input id="cfg-no-thinking" type="checkbox" checked>
-            <span>关闭思考（首字更快 / 省额度）</span>
-          </label>
-          <label class="pp-check">
-            <input id="cfg-x-video" type="checkbox">
-            <span>看视频（仅 Grok 联网时生效，较耗额度）</span>
-          </label>
+          <div class="pp-sub-label">视角限定（可选）：填写「身份 + 在做的事 + 约束」，前端最后选的视角自动全局生效</div>
+          <div class="pp-q-row"><span class="pp-q-label">赚钱</span><input id="cfg-q-money" class="pp-input cfg-q" data-lens="money" type="text" maxlength="60" placeholder="如：独立开发者，做 Chrome 插件，预算低"></div>
+          <div class="pp-q-row"><span class="pp-q-label">交易</span><input id="cfg-q-invest" class="pp-input cfg-q" data-lens="invest" type="text" maxlength="60" placeholder="如：只做加密和美股短线，不碰期权"></div>
+          <div class="pp-q-row"><span class="pp-q-label">AI</span><input id="cfg-q-learn" class="pp-input cfg-q" data-lens="learn" type="text" maxlength="60" placeholder="填你关注的细分赛道，如 Agent 工作流 / AI 编程"></div>
+          <div class="pp-q-row"><span class="pp-q-label">互动</span><input id="cfg-q-reply" class="pp-input cfg-q" data-lens="reply" type="text" maxlength="60" placeholder="如：我做 AI 产品，想和一线开发者平等交流"></div>
+          <div class="pp-q-row"><span class="pp-q-label">自定义</span><input id="cfg-custom-persona" class="pp-input" type="text" maxlength="80" placeholder="我是谁 / 我想要什么（如：独立开发者找副业）"></div>
+          <div class="pp-check-group">
+            <label class="pp-check">
+              <input id="cfg-web-search" type="checkbox">
+              <span>联网分析（默认关闭；深挖始终联网）</span>
+            </label>
+            <label class="pp-check">
+              <input id="cfg-no-thinking" type="checkbox" checked>
+              <span>关闭思考（首字更快 / 省额度）</span>
+            </label>
+            <label class="pp-check">
+              <input id="cfg-x-video" type="checkbox">
+              <span>看视频（仅 Grok 联网时生效，较耗额度）</span>
+            </label>
+          </div>
         </div>
       </details>
 
       <details id="sec-collect" class="pp-box pp-section" open>
         <summary class="pp-box-head pp-section-head">
-          <span class="pp-section-title"><span class="pp-caret">▸</span><strong>📚 干货收录</strong></span>
-          <span class="pp-scope-tag scope-lib">收录用</span>
+          <span class="pp-section-title"><span class="pp-caret">▸</span><strong>干货收录规则</strong></span>
+          <span class="pp-scope-tag scope-lib">收录库</span>
         </summary>
         <div class="pp-form pp-section-body">
           <div id="collect-row">
             <label class="pp-check">
               <input id="cfg-auto-filter" type="checkbox" checked>
-              <span><strong>干货收录</strong>（自动筛选并收录高价值推文）</span>
+              <span><strong>自动筛选并收录高价值推文</strong></span>
             </label>
           </div>
-          <div class="pp-muted" style="font-size:11.5px;line-height:1.45;">
-            <div id="filter-stats">今日已判断 0 条</div>
-            <div id="filter-stats-detail">命中 0 · ? 0 · 0 0 · 跳过 0 · 分析 0/0</div>
-            <div id="lib-metrics">收录库：共 0 条</div>
-            <button id="btn-copy-feedback" class="pp-btn" type="button" style="margin-top:4px;">复制漏判反馈（0）</button>
+          <div class="pp-metrics-strip">
+            <div class="pp-metrics-lines">
+              <div id="filter-stats">今日已判断 0 条</div>
+              <div id="filter-stats-detail">命中 0 · ? 0 · 0 0 · 跳过 0 · 分析 0/0</div>
+              <div id="lib-metrics">收录库：共 0 条</div>
+            </div>
+            <button id="btn-copy-feedback" class="pp-btn" type="button">复制漏判反馈（0）</button>
           </div>
-          <div id="bg-auth-expired-banner" style="display:none;color:#dc2626;font-weight:600;">自动分析已暂停：登录已过期，请重新登录</div>
+          <div id="bg-auth-expired-banner" class="pp-alert-banner" style="display:none;">自动分析已暂停：登录已过期，请重新登录</div>
           <div class="pp-sub-label">收录视角与独立限定（至少开启 1 个，独立于推文分析）</div>
           <div class="pp-collect-lenses">
             <div class="pp-collect-lens-row">
-              <label class="pp-mini-check"><input type="checkbox" class="cfg-sw-p" value="money" checked><span>💰 赚钱</span></label>
+              <label class="pp-mini-check"><input type="checkbox" class="cfg-sw-p" value="money" checked><span>赚钱</span></label>
               <input class="pp-input cfg-cq" data-lens="money" type="text" maxlength="60" placeholder="赚钱收录限定（可选）">
             </div>
             <div class="pp-collect-lens-row">
-              <label class="pp-mini-check"><input type="checkbox" class="cfg-sw-p" value="invest" checked><span>📈 交易</span></label>
+              <label class="pp-mini-check"><input type="checkbox" class="cfg-sw-p" value="invest" checked><span>交易</span></label>
               <input class="pp-input cfg-cq" data-lens="invest" type="text" maxlength="60" placeholder="交易收录限定（可选）">
             </div>
             <div class="pp-collect-lens-row">
-              <label class="pp-mini-check"><input type="checkbox" class="cfg-sw-p" value="learn" checked><span>🤖 AI</span></label>
+              <label class="pp-mini-check"><input type="checkbox" class="cfg-sw-p" value="learn" checked><span>AI</span></label>
               <input class="pp-input cfg-cq" data-lens="learn" type="text" maxlength="60" placeholder="AI 细分赛道限定（可选）">
             </div>
-            <label class="pp-mini-check" hidden><input type="checkbox" class="cfg-sw-p" value="reply"><span>💬 互动</span></label>
+            <label class="pp-mini-check" hidden><input type="checkbox" class="cfg-sw-p" value="reply"><span>互动</span></label>
             <div class="pp-collect-lens-row">
-              <label class="pp-mini-check"><input type="checkbox" class="cfg-sw-p" value="custom" checked><span>✏️ 自定义</span></label>
+              <label class="pp-mini-check"><input type="checkbox" class="cfg-sw-p" value="custom" checked><span>自定义</span></label>
               <input class="pp-input cfg-cq" data-lens="custom" type="text" maxlength="60" placeholder="自定义收录方向（可选）">
             </div>
           </div>
@@ -155,28 +155,33 @@
           </label>
           <label>
             <span>收录黑名单（每行一个 @账号或显示名）</span>
-            <textarea id="cfg-block" class="pp-input" rows="3"></textarea>
+            <textarea id="cfg-block" class="pp-input" rows="3" placeholder="每行输入一个不想收录的 @handle 或显示名"></textarea>
           </label>
-          <div class="pp-muted">移除过的推文（不再收录）：<span id="block-id-count">0</span> 条 <button id="btn-clear-block-ids" class="pp-btn" type="button">清空</button></div>
-          <label>
-            <span>过滤用模型（可选，留空沿用主模型）</span>
-            <input id="cfg-filter-model" class="pp-input" type="text" placeholder="留空则与上方主模型一致">
-          </label>
-          <label>
-            <span>每日过滤上限（默认 1500）</span>
-            <input id="cfg-filter-cap" class="pp-input" type="number" min="50" max="10000" step="50" value="1500">
-          </label>
-          <label>
-            <span>每日自动分析上限（默认 100）</span>
-            <input id="cfg-analysis-cap" class="pp-input" type="number" min="1" max="5000" step="10" value="100">
-          </label>
-          <details style="margin:6px 0 4px;">
-            <summary style="cursor:pointer;font-size:12px;font-weight:600;color:#44403c;">判断日志（最近 1000 条，可按作者搜索）</summary>
-            <div style="display:flex;gap:6px;margin:6px 0;">
-              <input id="filter-log-search" class="pp-input" type="text" placeholder="按作者搜索…" style="flex:1;">
+          <div class="pp-muted pp-inline-row">
+            <span>移除过的推文（不再收录）：<strong id="block-id-count">0</strong> 条</span>
+            <button id="btn-clear-block-ids" class="pp-btn" type="button">清空记录</button>
+          </div>
+          <div class="pp-field-grid">
+            <label>
+              <span>过滤用模型（留空沿用主模型）</span>
+              <input id="cfg-filter-model" class="pp-input" type="text" placeholder="留空与主模型一致">
+            </label>
+            <label>
+              <span>每日过滤上限</span>
+              <input id="cfg-filter-cap" class="pp-input" type="number" min="50" max="10000" step="50" value="1500">
+            </label>
+            <label>
+              <span>每日自动分析上限</span>
+              <input id="cfg-analysis-cap" class="pp-input" type="number" min="1" max="5000" step="10" value="100">
+            </label>
+          </div>
+          <details class="pp-log-details">
+            <summary>判断日志（最近 1000 条，可按作者搜索）</summary>
+            <div class="pp-log-controls">
+              <input id="filter-log-search" class="pp-input" type="text" placeholder="按作者搜索…">
               <button id="btn-clear-filter-log" class="pp-btn" type="button">清空日志</button>
             </div>
-            <div id="filter-log-list" style="max-height:180px;overflow-y:auto;font-size:11.5px;line-height:1.45;border:1px solid rgba(120,113,108,0.2);border-radius:6px;padding:6px;background:#fff;"></div>
+            <div id="filter-log-list" class="pp-log-list"></div>
           </details>
         </div>
       </details>

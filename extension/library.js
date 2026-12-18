@@ -1,7 +1,7 @@
 (function () {
   const MISSED_VISIBLE_MS = 1500;
   const BATCH_CONCURRENCY = 2;
-  const LETTER_ICON = { M: "💰", I: "📈", L: "🤖", R: "", C: "✏️" };
+  const LETTER_LABEL = { M: "赚钱", I: "交易", L: "AI", R: "互动", C: "自定义" };
   const LETTER_LENS = { M: "money", I: "invest", L: "learn", R: "reply", C: "custom" };
 
   let allItems = [];
@@ -50,12 +50,6 @@
   function isMissed() {
     return false;
   }
-  function unusedMissed(it) {
-    if (it.status === "read" || it.engaged) return false;
-    if (it.captureMode === "all") return (Number(it.visibleMs) || 0) < MISSED_VISIBLE_MS;
-    // 停留模式：库里都是停留过的推文，未点进/未互动即视为「未深入」
-    return true;
-  }
 
   function fmtDay(ts) {
     const d = new Date(ts || Date.now());
@@ -70,8 +64,8 @@
   function fmtViewInfo(it) {
     if (it.engaged) return "已互动";
     const ms = Number(it.visibleMs) || 0;
-    if (ms < 100) return "未停留";
-    return `停留 ${(ms / 1000).toFixed(1)} 秒`;
+    if (ms < 100) return "快速收录";
+    return `停留 ${(ms / 1000).toFixed(1)}s`;
   }
 
   function cleanSnippet(text) {
@@ -80,27 +74,84 @@
       .map((l) => l.trim())
       .filter((l) => l && !l.startsWith("作者：") && !l.startsWith("链接："));
     const body = lines.join("\n").trim() || "（无正文）";
-    return body.length > 260 ? body.slice(0, 260) + "…" : body;
+    return body.length > 280 ? body.slice(0, 280) + "…" : body;
+  }
+
+  function formatHitsText(hitsStr) {
+    const labels = String(hitsStr || "")
+      .split("")
+      .map((l) => LETTER_LABEL[l])
+      .filter(Boolean);
+    return labels.length ? labels.join(" / ") : "精选";
+  }
+
+  function updateCountsAndTabs() {
+    const logic = globalThis.CCThemeLogic;
+    const counts = logic
+      ? logic.computeFilterCounts(allItems, currentFilter)
+      : {
+          total: allItems.length,
+          unread: allItems.filter((x) => x.status !== "read").length,
+          read: allItems.filter((x) => x.status === "read").length,
+          lenses: { all: allItems.length, M: 0, I: 0, L: 0, C: 0 },
+        };
+
+    const i18n = globalThis.CCI18n;
+    const t = (k) => (i18n ? i18n.t(k) : k);
+
+    const tabNew = document.querySelector('.lib-tab[data-filter="new"]');
+    const tabRead = document.querySelector('.lib-tab[data-filter="read"]');
+    if (tabNew) {
+      tabNew.innerHTML = `${escapeHtml(t("tabNew"))} <span class="lib-tab-count">${counts.unread}</span>`;
+      tabNew.setAttribute("aria-selected", currentFilter === "new" ? "true" : "false");
+    }
+    if (tabRead) {
+      tabRead.innerHTML = `${escapeHtml(t("tabRead"))} <span class="lib-tab-count">${counts.read}</span>`;
+      tabRead.setAttribute("aria-selected", currentFilter === "read" ? "true" : "false");
+    }
+
+    const lensMap = {
+      all: t("lensAll"),
+      M: t("lensMoney"),
+      I: t("lensInvest"),
+      L: t("lensAi"),
+      C: t("lensCustom"),
+    };
+    document.querySelectorAll(".lib-lens-pill").forEach((btn) => {
+      const k = btn.dataset.lens || "all";
+      const label = lensMap[k] || k;
+      const n = counts.lenses[k] ?? 0;
+      btn.innerHTML = n > 0 ? `${escapeHtml(label)} <span class="lib-lens-count">${n}</span>` : escapeHtml(label);
+      btn.setAttribute("aria-selected", currentLensFilter === k ? "true" : "false");
+    });
+
+    const summaryEl = document.getElementById("lib-summary");
+    if (summaryEl) {
+      summaryEl.textContent = `共 ${counts.total} 条 · 未看 ${counts.unread}`;
+    }
+
+    const navCount = document.getElementById("ws-nav-lib-count");
+    if (navCount) navCount.textContent = String(counts.unread);
   }
 
   function updateSummaryAndEstimate() {
-    const total = allItems.length;
-    const missed = allItems.filter(isMissed).length;
-    const voted = allItems.filter((x) => x.vote === "up" || x.vote === "down");
-    const up = voted.filter((x) => x.vote === "up").length;
-    const rate = voted.length ? `${Math.round((up / voted.length) * 100)}% (${up}/${voted.length})` : "—";
-    document.getElementById("lib-summary").textContent = `共 ${total} 条 · 未看 ${allItems.filter((x) => x.status !== "read").length}`;
-
+    updateCountsAndTabs();
     const pendingAll = allItems.filter(needsAnalysis).length;
     const pendingNew = allItems.filter((x) => x.status !== "read" && needsAnalysis(x)).length;
     const btnAll = document.getElementById("btn-batch-all");
     const btnNew = document.getElementById("btn-batch-new");
-    btnAll.textContent = `一键分析（${pendingAll}）`;
-    btnNew.textContent = `只分析新增（${pendingNew}）`;
-    btnAll.disabled = batchRunning || pendingAll === 0;
-    btnNew.disabled = batchRunning || pendingNew === 0;
-    document.getElementById("batch-estimate").textContent =
-      `将分析 ${pendingAll} 条（新增 ${pendingNew} 条），约 ${pendingAll} 次请求`;
+    if (btnAll) {
+      btnAll.textContent = `一键分析（${pendingAll}）`;
+      btnAll.disabled = batchRunning || pendingAll === 0;
+    }
+    if (btnNew) {
+      btnNew.textContent = `只分析新增（${pendingNew}）`;
+      btnNew.disabled = batchRunning || pendingNew === 0;
+    }
+    const estEl = document.getElementById("batch-estimate");
+    if (estEl) {
+      estEl.textContent = `待分析 ${pendingAll} 条（新增 ${pendingNew} 条）`;
+    }
   }
 
   function sendAction(payload) {
@@ -178,7 +229,6 @@
         const item = queue[cursor++];
         let res = await requestAnalyzeOnce(item);
         if (!res.ok && !batchCancelled) {
-          // 失败重试一次
           res = await requestAnalyzeOnce(item);
         }
         if (res.ok && res.markdown) {
@@ -239,16 +289,21 @@
     let streamText = "";
     let finished = false;
 
+    const kickerHtml =
+      depth === "deep"
+        ? `<div class="lib-analysis-kicker"><span>联网深挖核查</span><span>${escapeHtml({ money: "赚钱", invest: "交易", learn: "AI", reply: "互动", custom: "自定义" }[personaId] || personaId)}</span></div>`
+        : `<div class="lib-analysis-kicker"><span>快速解读</span><span>${escapeHtml({ money: "赚钱", invest: "交易", learn: "AI", reply: "互动", custom: "自定义" }[personaId] || personaId)}</span></div>`;
+
     port.onMessage.addListener(async (res) => {
       if (!res) return;
       if (res.type === "delta" && res.text) {
         streamText += res.text;
-        boxEl.innerHTML = renderSimpleMarkdown(streamText);
+        boxEl.innerHTML = `${kickerHtml}${renderSimpleMarkdown(streamText)}`;
       } else if (res.type === "done") {
         finished = true;
         const md = res.markdown || streamText;
         const notice = res.notice ? `<div class="lib-analysis-status" style="margin-bottom:6px;">${escapeHtml(res.notice)}</div>` : "";
-        boxEl.innerHTML = `${notice}${renderSimpleMarkdown(md)}`;
+        boxEl.innerHTML = `${kickerHtml}${notice}${renderSimpleMarkdown(md)}`;
         if (depth === "fast" && md) {
           const qualSig = currentQualSigFor(personaId);
           const saveRes = await sendAction({
@@ -267,6 +322,9 @@
             item.analyzedAt = Date.now();
             item.analysisQualifierSig = qualSig;
             item.analysisState = "done";
+            const card = document.querySelector(`.lib-card[data-id="${CSS.escape(String(item.id))}"]`);
+            const fastBtn = card && card.querySelector(".act-fast");
+            if (fastBtn) fastBtn.textContent = "重跑分析";
             updateSummaryAndEstimate();
           }
         } else if (depth === "deep" && md) {
@@ -353,7 +411,8 @@
     const box = card.querySelector(".lib-analysis-fast");
     if (box && hasAnalysis) {
       box.classList.remove("hidden");
-      box.innerHTML = `${stale ? '<div class="lib-stale-tag">定语已变更，此分析已过期</div>' : ""}${renderSimpleMarkdown(it.analysis)}`;
+      const lensText = { money: "赚钱", invest: "交易", learn: "AI", reply: "互动", custom: "自定义" }[it.analysisLens || primaryPersonaOf(it)] || "解读";
+      box.innerHTML = `<div class="lib-analysis-kicker"><span>快速解读</span><span>${escapeHtml(lensText)}</span></div>${stale ? '<div class="lib-stale-tag">定语已变更，建议重跑分析</div>' : ""}${renderSimpleMarkdown(it.analysis)}`;
     }
   }
 
@@ -374,7 +433,7 @@
     if (delBtn) {
       const count = selectedIds.size;
       delBtn.disabled = count === 0;
-      delBtn.textContent = count > 0 ? `删除已选（${count}）` : "删除已选";
+      delBtn.textContent = count > 0 ? `删除已选 (${count})` : "删除已选";
     }
   }
 
@@ -409,9 +468,36 @@
       lastVisibleIds = [];
       updateSelectionUI();
       const hasSubFilter = currentLensFilter !== "all" || Boolean(q);
-      main.innerHTML = hasSubFilter
-        ? '<div class="lib-empty">没有找到匹配的收录推文。<br>试试切换视角或清空搜索关键词。</div>'
-        : '<div class="lib-empty">当前筛选下暂无收录推文。<br>在设置中开启「自动过滤」后刷 X，命中的推文会自动收录到这里。</div>';
+      if (hasSubFilter) {
+        main.innerHTML = `
+          <div class="lib-empty">
+            <h3 class="lib-empty-title">没有找到匹配的灵感条目</h3>
+            <p class="lib-empty-desc">当前筛选条件（视角或搜索词）下暂无结果，可以清空条件查看全部收录。</p>
+            <button type="button" id="btn-reset-filters" class="lib-btn primary">重置筛选条件</button>
+          </div>
+        `;
+        const resetBtn = document.getElementById("btn-reset-filters");
+        if (resetBtn) {
+          resetBtn.addEventListener("click", () => {
+            currentLensFilter = "all";
+            searchQuery = "";
+            const input = document.getElementById("lib-search");
+            if (input) input.value = "";
+            const clear = document.getElementById("lib-search-clear");
+            if (clear) clear.classList.add("hidden");
+            document.querySelectorAll(".lib-lens-pill").forEach((b) => b.classList.toggle("active", b.dataset.lens === "all"));
+            render();
+          });
+        }
+      } else {
+        const isReadView = currentFilter === "read";
+        main.innerHTML = `
+          <div class="lib-empty">
+            <h3 class="lib-empty-title">${isReadView ? "还没有标为已看的条目" : "灵感书桌目前干干净净"}</h3>
+            <p class="lib-empty-desc">${isReadView ? "在「未看」列表中阅读并按 M 键标记已看后，会归档在这里方便日后复盘。" : "在左侧开启「干货收录」后正常浏览 X 或知乎，高信噪比推文与回答会自动沉淀到这里。"}</p>
+          </div>
+        `;
+      }
       window.scrollTo(0, savedScrollY);
       return;
     }
@@ -444,7 +530,7 @@
 
       const title = document.createElement("h2");
       title.className = "lib-day-title";
-      title.textContent = `${day}（${items.length} 条）`;
+      title.innerHTML = `<span>${escapeHtml(day)}</span><span>${items.length} 条收录</span>`;
       section.appendChild(title);
 
       items.forEach((it) => {
@@ -453,13 +539,13 @@
         const card = document.createElement("article");
         card.className = "lib-card" + (it.status === "read" ? " is-read" : "") + (isSel ? " is-selected" : "");
         card.dataset.id = sid;
-        const icons = String(it.hits || "").split("").map((l) => LETTER_ICON[l] || "").join("");
-        const missedLabel = it.captureMode === "all" ? "疑似漏看" : "未深入";
-        const missedTag = isMissed(it) ? `<span class="lib-badge-missed">${missedLabel}</span>` : "";
-        const failedTag = !it.analysis && it.analysisState === "failed" ? '<span class="lib-badge-missed">自动分析失败</span>' : "";
+        const hitsText = formatHitsText(it.hits);
+        const failedTag = !it.analysis && it.analysisState === "failed" ? '<span class="lib-analysis-err">分析失败</span>' : "";
         const stale = isAnalysisStale(it);
         const hasAnalysis = Boolean(it.analysis);
         const hasDeep = Boolean(it.deepAnalysis);
+        const fastLensText = { money: "赚钱", invest: "交易", learn: "AI", reply: "互动", custom: "自定义" }[it.analysisLens || primaryPersonaOf(it)] || "解读";
+        const deepLensText = { money: "赚钱", invest: "交易", learn: "AI", reply: "互动", custom: "自定义" }[it.deepLens] || "";
 
         const urlHandleMatch = !it.author && /(?:x|twitter)\.com\/([^/]+)\/status\//.exec(it.url || "");
         const displayAuthor = it.author || (urlHandleMatch && urlHandleMatch[1] && urlHandleMatch[1].toLowerCase() !== "i" ? `@${urlHandleMatch[1]}` : "未知作者");
@@ -467,38 +553,38 @@
         card.innerHTML = `
           <div class="lib-card-head">
             <div class="lib-meta-left">
-              <input class="lib-card-check" type="checkbox" ${isSel ? "checked" : ""} aria-label="选择此条">
+              <input class="lib-card-check" type="checkbox" ${isSel ? "checked" : ""} aria-label="选择 ${escapeHtml(displayAuthor)} 的收录">
               <span class="lib-author">${escapeHtml(displayAuthor)}</span>
-              <span class="lib-hits">${escapeHtml(icons || "命中")}</span>
+              <span class="lib-hits">${escapeHtml(hitsText)}</span>
               ${it.reason ? `<span class="lib-reason">${escapeHtml(it.reason)}</span>` : ""}
             </div>
             <div class="lib-meta-right">
               ${failedTag}
-              ${missedTag}
               <span>${escapeHtml(fmtViewInfo(it))}</span>
               <span>${escapeHtml(fmtTime(it.firstSeenAt))}</span>
             </div>
           </div>
           <div class="lib-snippet">${escapeHtml(cleanSnippet(it.text))}</div>
           <div class="lib-actions">
-            ${it.url ? '<button class="lib-btn act-open" type="button">原推文 ↗</button>' : ""}
             <button class="lib-btn primary act-fast" type="button">${hasAnalysis ? (stale ? "重新分析" : "重跑分析") : "详细分析"}</button>
-            <button class="lib-btn act-deep" type="button">${hasDeep ? "重新深挖" : "🔍 深挖"}</button>
+            <button class="lib-btn act-deep" type="button">${hasDeep ? "重新深挖" : "深挖核实"}</button>
             <button class="lib-btn act-status" type="button">${it.status === "read" ? "标为未看" : "标为已看"}</button>
-            <button class="lib-btn act-up ${it.vote === "up" ? "active" : ""}" type="button">👍</button>
-            <button class="lib-btn act-down ${it.vote === "down" ? "active" : ""}" type="button">👎</button>
-            <button class="lib-btn danger act-remove" type="button">移除</button>
-            ${/(?:x|twitter)\.com\/(\w+)\/status\//.test(it.url || "") ? `<button class="lib-btn danger act-block" type="button" data-handle="${/\.com\/(\w+)\/status\//.exec(it.url)[1]}">拉黑作者</button>` : ""}
+            ${it.url ? '<button class="lib-btn ghost act-open" type="button">原推文 ↗</button>' : ""}
+            <button class="lib-btn act-up ${it.vote === "up" ? "active" : ""}" type="button" aria-label="点赞">👍</button>
+            <button class="lib-btn act-down ${it.vote === "down" ? "active" : ""}" type="button" aria-label="踩">👎</button>
+            <button class="lib-btn ghost danger act-remove" type="button">移除</button>
+            ${/(?:x|twitter)\.com\/(\w+)\/status\//.test(it.url || "") ? `<button class="lib-btn ghost danger act-block" type="button" data-handle="${/\.com\/(\w+)\/status\//.exec(it.url)[1]}">拉黑作者</button>` : ""}
           </div>
           <div class="lib-detail">
-          <div class="lib-full">${escapeHtml(it.text || "")}</div>
-          <div class="lib-analysis lib-analysis-fast ${hasAnalysis ? "" : "hidden"}">
-            ${stale ? '<div class="lib-stale-tag">定语已变更，此分析已过期</div>' : ""}
-            ${hasAnalysis ? renderSimpleMarkdown(it.analysis) : ""}
-          </div>
-          <div class="lib-analysis lib-analysis-deep ${hasDeep ? "" : "hidden"}" style="border-left:3px solid #c2410c;">
-            ${hasDeep ? `<div class="lib-analysis-status" style="margin-bottom:4px;font-weight:600;">🔍 联网深挖核查${it.deepLens ? " · " + escapeHtml({ money: "💰 赚钱", invest: "📈 交易", learn: "🤖 AI", reply: "💬 互动", custom: "✨ 自定义" }[it.deepLens] || it.deepLens) : ""}</div>` + renderSimpleMarkdown(it.deepAnalysis) : ""}
-          </div>
+            <div class="lib-full">${escapeHtml(it.text || "")}</div>
+            <div class="lib-analysis lib-analysis-fast ${hasAnalysis ? "" : "hidden"}">
+              ${hasAnalysis ? `<div class="lib-analysis-kicker"><span>快速解读</span><span>${escapeHtml(fastLensText)}</span></div>` : ""}
+              ${stale ? '<div class="lib-stale-tag">定语已变更，建议重跑分析</div>' : ""}
+              ${hasAnalysis ? renderSimpleMarkdown(it.analysis) : ""}
+            </div>
+            <div class="lib-analysis lib-analysis-deep ${hasDeep ? "" : "hidden"}">
+              ${hasDeep ? `<div class="lib-analysis-kicker"><span>联网深挖核查</span><span>${escapeHtml(deepLensText)}</span></div>` + renderSimpleMarkdown(it.deepAnalysis) : ""}
+            </div>
           </div>
         `;
 
@@ -671,23 +757,35 @@
     });
   }
 
-  document.getElementById("btn-batch-all").addEventListener("click", () => runBatchAnalyze(false));
-  document.getElementById("btn-batch-new").addEventListener("click", () => runBatchAnalyze(true));
-  document.getElementById("btn-batch-cancel").addEventListener("click", () => { batchCancelled = true; });
-  document.getElementById("btn-refresh").addEventListener("click", loadLibrary);
-  document.getElementById("btn-clear-lib").addEventListener("click", async () => {
-    if (!allItems.length || !confirm("确定清空收录库？此操作不可恢复。")) return;
-    const prevList = allItems;
-    allItems = [];
-    const res = await sendAction({ action: "clear" });
-    if (!res.ok) {
-      allItems = prevList;
-      renderErrorBanner({ reason: res.error || "清空失败" });
-    } else {
-      renderErrorBanner(null);
-    }
-    render();
-  });
+  const btnBatchAll = document.getElementById("btn-batch-all");
+  const btnBatchNew = document.getElementById("btn-batch-new");
+  const btnBatchCancel = document.getElementById("btn-batch-cancel");
+  const btnRefresh = document.getElementById("btn-refresh");
+  const btnClearLib = document.getElementById("btn-clear-lib");
+
+  if (btnBatchAll) btnBatchAll.addEventListener("click", () => runBatchAnalyze(false));
+  if (btnBatchNew) btnBatchNew.addEventListener("click", () => runBatchAnalyze(true));
+  if (btnBatchCancel) btnBatchCancel.addEventListener("click", () => { batchCancelled = true; });
+  if (btnRefresh) btnRefresh.addEventListener("click", loadLibrary);
+  if (btnClearLib) {
+    btnClearLib.addEventListener("click", async () => {
+      if (!allItems.length || !confirm("确定清空收录库？此操作不可恢复。")) return;
+      const prevList = allItems;
+      allItems = [];
+      const res = await sendAction({ action: "clear" });
+      if (!res.ok) {
+        allItems = prevList;
+        renderErrorBanner({ reason: res.error || "清空失败" });
+      } else {
+        renderErrorBanner(null);
+      }
+      render();
+    });
+  }
+
+  if (globalThis.CCI18n) {
+    globalThis.CCI18n.onChange(() => updateCountsAndTabs());
+  }
 
   loadLibrary();
 })();

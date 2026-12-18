@@ -1,18 +1,20 @@
-// CCbuddy · 可拖拽悬浮陪伴书桌（CCbd 分层眨眼 + 上下呼吸浮动 + 收起态番茄倒计时 + 展开态设置/白噪音/AI人设/工位卡）
+// CCbuddy · 圆形悬浮陪伴球 + 独立锚定设置面板（零偏移原地展开收起 + 四边碰撞约束 + 可视化角色/场景 + 番茄钟 + 白噪音 + 工位卡）
 (function () {
   "use strict";
   if (window.__CCBuddyDeskMounted) return;
   window.__CCBuddyDeskMounted = true;
 
+  const logic = window.CCThemeLogic || {};
   const LAYERED_EYE_ROLES = new Set(["chabit", "grok", "deepseek"]);
+  const ORB_POS_KEY = "ccbuddy:orb_pos_v1";
 
   const ROLES = [
     { id: "chabit", label: "小狗 CICI" },
     { id: "chabit2", label: "小狗 CICI · 2" },
     { id: "grok", label: "Grok 搭子" },
-    ...Array.from({ length: 11 }, (_, i) => ({ id: `grok${i + 2}`, label: `Grok 搭子 · ${i + 2}` })),
+    ...Array.from({ length: 11 }, (_, i) => ({ id: `grok${i + 2}`, label: `Grok · ${i + 2}` })),
     { id: "deepseek", label: "DeepSeek 搭子" },
-    ...Array.from({ length: 10 }, (_, i) => ({ id: `deepseek${i + 2}`, label: `DeepSeek 搭子 · ${i + 2}` })),
+    ...Array.from({ length: 10 }, (_, i) => ({ id: `deepseek${i + 2}`, label: `DeepSeek · ${i + 2}` })),
     ...Array.from({ length: 13 }, (_, i) => ({ id: `xiaoc${i + 1}`, label: `小C · ${i + 1}` })),
     ...Array.from({ length: 11 }, (_, i) => ({ id: `maomao${i + 1}`, label: `猫猫 · ${i + 1}` })),
     ...Array.from({ length: 13 }, (_, i) => ({ id: `longniang${i + 1}`, label: `龙娘 · ${i + 1}` })),
@@ -70,6 +72,10 @@
     return ROLES.find((r) => r.id === id) || ROLES[0];
   }
 
+  function getSceneMeta(id) {
+    return SCENES.find((s) => s.id === id) || SCENES[1];
+  }
+
   function baseSpritePath(roleId, state) {
     const isLayered = LAYERED_EYE_ROLES.has(roleId);
     if (state === "daydreaming") return `sprites/${roleId}/daydreaming.webp`;
@@ -78,43 +84,95 @@
     return isLayered ? `sprites/${roleId}/working.webp` : `sprites/${roleId}/working_normal.webp`;
   }
 
-  // ── 1. 构建可拖拽悬浮陪伴书桌（默认收起态：宠物 + 下方倒计时栏）──
-  const drawer = document.createElement("aside");
-  drawer.id = "ccb-desk-drawer";
-  drawer.className = "ccb-desk-drawer hidden";
-  drawer.innerHTML = `
-    <div class="ccb-desk-head" id="ccb-drag-handle" title="按住拖动位置">
-      <div class="ccb-desk-head-left">
-        <span>🐾 陪伴书桌</span>
-        <span id="ccb-state-pill" class="ccb-desk-state-pill">专注陪伴</span>
+  function formatPomo(sec) {
+    if (typeof logic.formatPomoTime === "function") return logic.formatPomoTime(sec);
+    const safe = Math.max(0, Math.floor(Number(sec) || 0));
+    const m = Math.floor(safe / 60);
+    const s = safe % 60;
+    return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+  }
+
+  function calcProgress(presetMin, sec) {
+    if (typeof logic.computePomoProgress === "function") return logic.computePomoProgress(presetMin, sec);
+    if (presetMin <= 0) return Math.min(100, Math.round(((sec % 1500) / 1500) * 100));
+    const total = presetMin * 60;
+    return Math.min(100, Math.round((Math.max(0, total - sec) / total) * 100));
+  }
+
+  const ROLE_GROUPS =
+    typeof logic.groupRolesByFamily === "function"
+      ? logic.groupRolesByFamily(ROLES)
+      : [{ key: "all", label: "全部", roles: ROLES }];
+
+  function findFamilyKeyForRole(roleId) {
+    const found = ROLE_GROUPS.find((g) => g.roles.some((r) => r.id === roleId));
+    return found ? found.key : ROLE_GROUPS[0].key;
+  }
+
+  // ── 1. 构建圆形悬浮陪伴球（独立固定坐标，绝不因展开面板而漂移） ──
+  const RING_RADIUS = 53;
+  const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
+
+  const orbWrap = document.createElement("div");
+  orbWrap.id = "ccb-orb-wrap";
+  orbWrap.className = "ccb-orb-wrap";
+  orbWrap.setAttribute("aria-label", "陪伴书桌悬浮球");
+  orbWrap.innerHTML = `
+    <div id="ccb-stage-bubble" class="ccb-stage-bubble" aria-live="polite"></div>
+    <div id="ccb-orb-shell" class="ccb-orb-shell" role="button" tabindex="0" title="按住拖动 · 轻点互动喝水" aria-label="轻点与宠物互动，按住拖动位置">
+      <svg class="ccb-orb-ring-svg" viewBox="0 0 112 112" aria-hidden="true">
+        <circle class="ccb-orb-ring-track" cx="56" cy="56" r="${RING_RADIUS}"></circle>
+        <circle id="ccb-orb-ring-fill" class="ccb-orb-ring-fill" cx="56" cy="56" r="${RING_RADIUS}" stroke-dasharray="${RING_CIRCUMFERENCE}" stroke-dashoffset="${RING_CIRCUMFERENCE}"></circle>
+      </svg>
+      <div class="ccb-orb-stage">
+        <img id="ccb-stage-bg" class="ccb-stage-bg" src="scenes/afternoon.webp" alt="书桌场景" draggable="false">
+        <div class="ccb-pet-sprite-wrap">
+          <img id="ccb-pet-img" class="ccb-stage-pet-img" src="sprites/chabit/working.webp" alt="陪伴宠物" draggable="false">
+          <img id="ccb-pet-eye-overlay" class="ccb-pet-eye-overlay" src="sprites/chabit/eye_normal.webp" alt="" draggable="false">
+        </div>
       </div>
-      <button id="ccb-desk-close" class="ccb-desk-close" type="button" title="隐藏">×</button>
+      <button id="ccb-orb-hide" class="ccb-orb-hide-btn" type="button" title="暂时隐藏悬浮球" aria-label="暂时隐藏悬浮球">×</button>
+    </div>
+    <button id="ccb-toggle-expand" class="ccb-orb-toggle-btn" type="button" aria-expanded="false" title="展开或收起陪伴书桌设置">
+      <span id="ccb-orb-timer" class="ccb-orb-toggle-timer hidden">25:00</span>
+      <span id="ccb-toggle-label">展开</span>
+      <span class="ccb-orb-toggle-chevron" aria-hidden="true">▾</span>
+    </button>
+  `;
+  document.body.appendChild(orbWrap);
+
+  // ── 2. 构建独立锚定的浮动设置面板（宽度与悬浮球解耦，自动在球上方或下方展开） ──
+  const panel = document.createElement("aside");
+  panel.id = "ccb-desk-drawer";
+  panel.className = "ccb-desk-panel hidden";
+  panel.setAttribute("aria-label", "陪伴书桌设置面板");
+  panel.innerHTML = `
+    <div class="ccb-desk-head">
+      <div class="ccb-desk-head-left">
+        <span class="ccb-desk-title">陪伴书桌</span>
+        <span class="ccb-desk-sep" aria-hidden="true">·</span>
+        <span id="ccb-state-pill" class="ccb-desk-state">专注陪伴</span>
+      </div>
+      <button id="ccb-desk-close" class="ccb-desk-close" type="button" title="收起面板" aria-label="收起面板">×</button>
     </div>
 
-    <div class="ccb-stage">
-      <img id="ccb-stage-bg" class="ccb-stage-bg" src="scenes/afternoon.webp" alt="书桌场景">
-      <div id="ccb-stage-bubble" class="ccb-stage-bubble"></div>
-      <button id="ccb-pet-btn" class="ccb-stage-pet-btn" type="button">
-        <div class="ccb-pet-sprite-wrap">
-          <img id="ccb-pet-img" class="ccb-stage-pet-img" src="sprites/chabit/working.webp" alt="陪伴宠物">
-          <img id="ccb-pet-eye-overlay" class="ccb-pet-eye-overlay" src="sprites/chabit/eye_normal.webp" alt="">
-        </div>
-      </button>
+    <div class="ccb-pomo-track" aria-hidden="true">
+      <div id="ccb-pomo-progress" class="ccb-pomo-progress"></div>
     </div>
 
     <div class="ccb-mini-bar">
       <div id="ccb-pomo-time" class="ccb-pomo-time">25:00</div>
       <div class="ccb-mini-actions">
         <button id="ccb-pomo-start" class="ccb-btn primary" type="button">开始</button>
-        <button id="ccb-toggle-expand" class="ccb-btn" type="button">▾ 展开</button>
+        <button id="ccb-pomo-reset" class="ccb-btn" type="button">重置</button>
       </div>
     </div>
 
-    <div id="ccb-expand-body" class="ccb-expand-body hidden">
+    <div id="ccb-expand-body" class="ccb-expand-body">
       <div class="ccb-card">
         <div class="ccb-card-title">
-          <span>⏱ 番茄设置</span>
-          <span id="ccb-focus-summary" class="ccb-status-note">今日 0 番茄 · 0 分钟</span>
+          <span>番茄计时</span>
+          <span id="ccb-focus-summary" class="ccb-card-meta">今日 0 番茄 · 0 分钟</span>
         </div>
         <div class="ccb-pomo-presets">
           <button class="ccb-pill" data-min="15" type="button">15m</button>
@@ -122,77 +180,119 @@
           <button class="ccb-pill" data-min="45" type="button">45m</button>
           <button class="ccb-pill" data-min="0" type="button">正计时</button>
         </div>
-        <div class="ccb-row">
-          <button id="ccb-pomo-reset" class="ccb-btn" style="flex:1" type="button">重置计时</button>
-        </div>
       </div>
 
       <div class="ccb-card">
-        <div class="ccb-card-title"><span>🎧 书桌白噪音</span><span class="ccb-status-note">离线可用</span></div>
-        <div class="ccb-noise-row">
-          <label><input id="ccb-snd-rain" type="checkbox"> 🌧 雨声</label>
-          <input id="ccb-vol-rain" type="range" min="0" max="100" value="45">
+        <div class="ccb-card-title">
+          <span>形象与场景</span>
+          <span id="ccb-current-role-label" class="ccb-card-meta">小狗 CICI</span>
         </div>
-        <div class="ccb-noise-row">
-          <label><input id="ccb-snd-warm" type="checkbox"> 🔥 暖风</label>
-          <input id="ccb-vol-warm" type="range" min="0" max="100" value="35">
-        </div>
-        <div class="ccb-noise-row">
-          <label><input id="ccb-snd-lofi" type="checkbox"> 🎹 氛围</label>
-          <input id="ccb-vol-lofi" type="range" min="0" max="100" value="30">
-        </div>
-      </div>
+        <select id="ccb-role-select" class="ccb-sr-only" aria-label="选择宠物形象"></select>
+        <select id="ccb-scene-select" class="ccb-sr-only" aria-label="选择书桌场景"></select>
 
-      <div class="ccb-card">
-        <div class="ccb-card-title"><span>🎨 形象与场景</span></div>
-        <div class="ccb-row">
-          <select id="ccb-role-select" class="ccb-select" aria-label="选择宠物形象"></select>
-          <select id="ccb-scene-select" class="ccb-select" aria-label="选择书桌场景"></select>
+        <div class="ccb-picker-label">
+          <span>书桌场景</span>
+          <span id="ccb-current-scene-label">午后阳光</span>
         </div>
+        <div id="ccb-scene-strip" class="ccb-scene-strip" role="radiogroup" aria-label="选择书桌场景"></div>
+
+        <div class="ccb-picker-label">
+          <span>陪伴角色</span>
+          <span id="ccb-family-count"></span>
+        </div>
+        <div id="ccb-family-tabs" class="ccb-family-tabs" role="tablist" aria-label="角色系列"></div>
+        <div id="ccb-role-grid" class="ccb-role-grid" role="radiogroup" aria-label="选择角色形象"></div>
+
         <label class="ccb-toggle-line">
-          <span>在外部网页显示纯陪伴桌宠</span>
+          <span>外部网页显示纯陪伴桌宠</span>
           <input id="ccb-web-pet-toggle" type="checkbox">
         </label>
       </div>
 
       <div class="ccb-card">
-        <div class="ccb-card-title"><span>✨ AI 定制宠物风格（Grok / BYOK）</span></div>
+        <div class="ccb-card-title">
+          <span>书桌白噪音</span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <button id="ccb-noise-mute" class="ccb-btn ghost hidden" type="button">全部静音</button>
+            <span class="ccb-card-meta">离线可用</span>
+          </div>
+        </div>
+        <div class="ccb-noise-row" data-noise-row="rain">
+          <label><input id="ccb-snd-rain" type="checkbox"> 雨声</label>
+          <input id="ccb-vol-rain" type="range" min="0" max="100" value="45" aria-label="雨声音量">
+          <span id="ccb-vol-rain-val" class="ccb-noise-vol">45%</span>
+        </div>
+        <div class="ccb-noise-row" data-noise-row="warm">
+          <label><input id="ccb-snd-warm" type="checkbox"> 暖风</label>
+          <input id="ccb-vol-warm" type="range" min="0" max="100" value="35" aria-label="暖风音量">
+          <span id="ccb-vol-warm-val" class="ccb-noise-vol">35%</span>
+        </div>
+        <div class="ccb-noise-row" data-noise-row="lofi">
+          <label><input id="ccb-snd-lofi" type="checkbox"> 氛围</label>
+          <input id="ccb-vol-lofi" type="range" min="0" max="100" value="30" aria-label="氛围音量">
+          <span id="ccb-vol-lofi-val" class="ccb-noise-vol">30%</span>
+        </div>
+      </div>
+
+      <div class="ccb-card">
+        <div class="ccb-card-title">
+          <span>AI 定制台词风格</span>
+          <span class="ccb-card-meta">BYOK</span>
+        </div>
         <div class="ccb-row">
-          <input id="ccb-persona-input" class="ccb-input" type="text" placeholder="例：毒舌但温柔的写作搭子…">
+          <input id="ccb-persona-input" class="ccb-input" type="text" placeholder="例：克制温柔的写作搭子…">
           <button id="ccb-persona-gen" class="ccb-btn primary" type="button">生成</button>
         </div>
         <div id="ccb-persona-status" class="ccb-status-note">当前风格：安静温柔的 Chill With You 陪伴搭子</div>
       </div>
 
       <div class="ccb-row">
-        <button id="ccb-open-card" class="ccb-btn primary" style="flex:1" type="button">🪪 生成今日工位卡</button>
+        <button id="ccb-open-card" class="ccb-btn primary" style="flex:1" type="button">生成今日工位卡</button>
       </div>
     </div>
   `;
-  document.body.appendChild(drawer);
+  document.body.appendChild(panel);
 
   // 工位卡弹窗
   const cardModal = document.createElement("div");
   cardModal.id = "ccb-card-modal";
   cardModal.className = "ccb-card-modal hidden";
   cardModal.innerHTML = `
-    <div class="ccb-card-dialog">
-      <div class="ccb-desk-head" style="padding:0 0 8px 0;cursor:default">
-        <span>🪪 CCbuddy 创作工位卡</span>
-        <button id="ccb-card-close" class="ccb-desk-close" type="button">×</button>
+    <div class="ccb-card-dialog" role="dialog" aria-modal="true" aria-label="CCbuddy 创作工位卡">
+      <div class="ccb-desk-head">
+        <span class="ccb-desk-title">CCbuddy 创作工位卡</span>
+        <button id="ccb-card-close" class="ccb-desk-close" type="button" aria-label="关闭">×</button>
       </div>
       <canvas id="ccb-card-canvas" width="900" height="540" style="display:none"></canvas>
       <img id="ccb-card-preview" class="ccb-card-preview" alt="工位卡预览">
       <div class="ccb-row">
-        <button id="ccb-card-download" class="ccb-btn primary" style="flex:1" type="button">⬇ 下载 PNG 工位卡</button>
+        <button id="ccb-card-download" class="ccb-btn primary" style="flex:1" type="button">下载 PNG 工位卡</button>
         <button id="ccb-card-close-btn" class="ccb-btn" type="button">关闭</button>
       </div>
     </div>
   `;
   document.body.appendChild(cardModal);
 
-  // ── 2. 状态变量与元素引用 ──
+  // 隐藏态召回按钮
+  const fabBtn = document.createElement("button");
+  fabBtn.id = "ccb-desk-fab";
+  fabBtn.type = "button";
+  fabBtn.className = "ccb-desk-fab hidden";
+  fabBtn.setAttribute("aria-label", "显示陪伴悬浮球");
+  fabBtn.innerHTML = `
+    <img id="ccb-fab-avatar" class="ccb-desk-fab-avatar" src="sprites/chabit/working.webp" alt="">
+    <span>陪伴书桌</span>
+    <span id="ccb-fab-timer" class="ccb-desk-fab-timer hidden"></span>
+  `;
+  document.body.appendChild(fabBtn);
+
+  // ── 3. 状态变量与元素引用 ──
   const $ = (id) => document.getElementById(id);
+  const orbShell = $("ccb-orb-shell");
+  const orbRingFill = $("ccb-orb-ring-fill");
+  const orbTimerEl = $("ccb-orb-timer");
+  const toggleBtn = $("ccb-toggle-expand");
+  const toggleLabel = $("ccb-toggle-label");
   const roleSel = $("ccb-role-select");
   const sceneSel = $("ccb-scene-select");
   const petImg = $("ccb-pet-img");
@@ -200,8 +300,16 @@
   const stageBg = $("ccb-stage-bg");
   const bubbleEl = $("ccb-stage-bubble");
   const statePill = $("ccb-state-pill");
-  const expandBody = $("ccb-expand-body");
-  const expandBtn = $("ccb-toggle-expand");
+  const progressBar = $("ccb-pomo-progress");
+  const sceneStrip = $("ccb-scene-strip");
+  const familyTabsEl = $("ccb-family-tabs");
+  const roleGridEl = $("ccb-role-grid");
+  const roleLabelEl = $("ccb-current-role-label");
+  const sceneLabelEl = $("ccb-current-scene-label");
+  const familyCountEl = $("ccb-family-count");
+  const muteAllBtn = $("ccb-noise-mute");
+  const fabAvatar = $("ccb-fab-avatar");
+  const fabTimer = $("ccb-fab-timer");
 
   ROLES.forEach((r) => {
     const opt = document.createElement("option");
@@ -217,8 +325,9 @@
   });
 
   let currentRole = "chabit";
+  let currentFamily = "chabit";
   let currentScene = "afternoon";
-  let petState = "working"; // working | daydreaming | sleeping | drinking
+  let petState = "working";
   let persona = { ...DEFAULT_PERSONA };
   let focusStats = { date: todayKey(), pomos: 0, minutes: 0, totalPomos: 0, totalMinutes: 0 };
 
@@ -232,6 +341,10 @@
   let pomoRunning = false;
   let pomoInterval = 0;
 
+  let panelOpen = false;
+  let orbLeft = 0;
+  let orbTop = 0;
+
   const STATE_LABEL = {
     working: "专注陪伴",
     daydreaming: "发呆中",
@@ -239,17 +352,316 @@
     drinking: "喝口水中",
   };
 
-  function setExpanded(exp) {
-    expandBody.classList.toggle("hidden", !exp);
-    drawer.classList.toggle("expanded", exp);
-    expandBtn.textContent = exp ? "▴ 收起" : "▾ 展开";
+  // ── 4. 悬浮球坐标定位（四边碰撞约束 + 独立面板自动避让，绝不偏移球体） ──
+  function getOrbDims() {
+    const rect = orbWrap.getBoundingClientRect();
+    return {
+      width: rect.width || 112,
+      height: rect.height || 124,
+    };
   }
 
-  expandBtn.addEventListener("click", () => {
-    setExpanded(expandBody.classList.contains("hidden"));
+  function applyOrbPosition(nextLeft, nextTop, persist) {
+    const { width, height } = getOrbDims();
+    const clampFn = logic.clampFloatingRect;
+    const clamped =
+      typeof clampFn === "function"
+        ? clampFn({
+            left: nextLeft,
+            top: nextTop,
+            width,
+            height,
+            viewportW: window.innerWidth,
+            viewportH: window.innerHeight,
+            margin: 10,
+          })
+        : {
+            left: Math.max(10, Math.min(window.innerWidth - width - 10, nextLeft)),
+            top: Math.max(10, Math.min(window.innerHeight - height - 10, nextTop)),
+          };
+    orbLeft = clamped.left;
+    orbTop = clamped.top;
+    orbWrap.style.left = `${orbLeft}px`;
+    orbWrap.style.top = `${orbTop}px`;
+
+    // Keep speech bubble inside viewport
+    bubbleEl.classList.toggle("is-below", orbTop < 100);
+    bubbleEl.classList.toggle("is-left", orbLeft < 180);
+
+    if (persist) {
+      try {
+        window.localStorage.setItem(ORB_POS_KEY, JSON.stringify({ left: orbLeft, top: orbTop }));
+      } catch (_) {}
+    }
+    if (panelOpen) {
+      positionPanelRelativeToOrb();
+    }
+  }
+
+  function positionPanelRelativeToOrb() {
+    if (orbWrap.classList.contains("hidden")) return;
+    const orbRect = orbWrap.getBoundingClientRect();
+    const calcFn = logic.computeOrbPopoverRect;
+    const layout =
+      typeof calcFn === "function"
+        ? calcFn({
+            orbRect,
+            panelWidth: 336,
+            viewportW: window.innerWidth,
+            viewportH: window.innerHeight,
+            gap: 10,
+            margin: 10,
+          })
+        : {
+            placement: orbRect.top > window.innerHeight / 2 ? "above" : "below",
+            left: Math.max(10, Math.min(window.innerWidth - 346, orbRect.right - 336)),
+            anchorY: orbRect.top > window.innerHeight / 2 ? "bottom" : "top",
+            offsetY: orbRect.top > window.innerHeight / 2 ? window.innerHeight - orbRect.top + 10 : orbRect.bottom + 10,
+            maxHeight: 520,
+            width: Math.min(336, window.innerWidth - 20),
+          };
+
+    panel.style.width = `${layout.width}px`;
+    panel.style.left = `${layout.left}px`;
+    panel.style.right = "auto";
+    if (layout.anchorY === "top") {
+      panel.style.top = `${layout.offsetY}px`;
+      panel.style.bottom = "auto";
+    } else {
+      panel.style.top = "auto";
+      panel.style.bottom = `${layout.offsetY}px`;
+    }
+    panel.style.maxHeight = `${layout.maxHeight}px`;
+  }
+
+  function setPanelOpen(nextOpen) {
+    panelOpen = Boolean(nextOpen);
+    panel.classList.toggle("hidden", !panelOpen);
+    toggleBtn.classList.toggle("is-open", panelOpen);
+    toggleBtn.setAttribute("aria-expanded", String(panelOpen));
+    toggleLabel.textContent = panelOpen ? "收起" : "展开";
+    if (panelOpen) {
+      positionPanelRelativeToOrb();
+    }
+  }
+
+  function showOrb() {
+    orbWrap.classList.remove("hidden");
+    fabBtn.classList.add("hidden");
+    applyOrbPosition(orbLeft, orbTop, false);
+    lastInteractAt = Date.now();
+  }
+
+  function hideOrb() {
+    setPanelOpen(false);
+    orbWrap.classList.add("hidden");
+    fabBtn.classList.remove("hidden");
+  }
+
+  function initOrbPosition() {
+    const startHidden = window.innerWidth <= 640;
+    if (startHidden) {
+      orbWrap.classList.add("hidden");
+      fabBtn.classList.remove("hidden");
+    }
+    let saved = null;
+    try {
+      const raw = window.localStorage.getItem(ORB_POS_KEY);
+      if (raw) saved = JSON.parse(raw);
+    } catch (_) {}
+
+    const defaultLeft = window.innerWidth - 112 - 20;
+    const defaultTop = window.innerHeight - 124 - 20;
+    orbLeft = saved && Number.isFinite(saved.left) ? saved.left : defaultLeft;
+    orbTop = saved && Number.isFinite(saved.top) ? saved.top : defaultTop;
+
+    if (!startHidden) {
+      applyOrbPosition(orbLeft, orbTop, false);
+    }
+  }
+
+  toggleBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    lastInteractAt = Date.now();
+    setPanelOpen(!panelOpen);
   });
 
-  // ── 3. CCbd 风格状态与分层眨眼逻辑 ──
+  $("ccb-desk-close").addEventListener("click", () => {
+    setPanelOpen(false);
+  });
+
+  $("ccb-orb-hide").addEventListener("click", (e) => {
+    e.stopPropagation();
+    hideOrb();
+  });
+
+  window.addEventListener("resize", () => {
+    if (!orbWrap.classList.contains("hidden")) {
+      applyOrbPosition(orbLeft, orbTop, false);
+    }
+  });
+
+  // ── 5. 悬浮球拖拽 & 轻点互动（拖拽移动球，短按轻点喝水，与展开/收起完全分离） ──
+  let dragging = false;
+  let moved = false;
+  let startX = 0;
+  let startY = 0;
+  let dragOriginLeft = 0;
+  let dragOriginTop = 0;
+
+  function triggerPetInteraction() {
+    lastInteractAt = Date.now();
+    if (petState === "sleeping" || petState === "daydreaming") {
+      setPetState("working");
+      showBubble(pick(persona.wakeLines || DEFAULT_PERSONA.wakeLines));
+      return;
+    }
+    setPetState("drinking");
+    showBubble(pick(persona.clickLines || DEFAULT_PERSONA.clickLines));
+    clearTimeout(drinkTimer);
+    drinkTimer = setTimeout(() => {
+      if (petState === "drinking") setPetState("working");
+    }, 3000);
+  }
+
+  orbShell.addEventListener("pointerdown", (e) => {
+    if (e.target.closest("button")) return;
+    dragging = true;
+    moved = false;
+    startX = e.clientX;
+    startY = e.clientY;
+    const rect = orbWrap.getBoundingClientRect();
+    dragOriginLeft = rect.left;
+    dragOriginTop = rect.top;
+    try { orbShell.setPointerCapture(e.pointerId); } catch (_) {}
+  });
+
+  orbShell.addEventListener("pointermove", (e) => {
+    if (!dragging) return;
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+    if (!moved && Math.hypot(dx, dy) > 5) {
+      moved = true;
+      orbWrap.classList.add("is-dragging");
+    }
+    if (moved) {
+      applyOrbPosition(dragOriginLeft + dx, dragOriginTop + dy, false);
+    }
+  });
+
+  orbShell.addEventListener("pointerup", (e) => {
+    if (!dragging) return;
+    dragging = false;
+    orbWrap.classList.remove("is-dragging");
+    try { orbShell.releasePointerCapture(e.pointerId); } catch (_) {}
+    if (moved) {
+      applyOrbPosition(orbLeft, orbTop, true);
+    } else {
+      triggerPetInteraction();
+    }
+  });
+
+  orbShell.addEventListener("pointercancel", (e) => {
+    if (!dragging) return;
+    dragging = false;
+    orbWrap.classList.remove("is-dragging");
+    try { orbShell.releasePointerCapture(e.pointerId); } catch (_) {}
+    if (moved) applyOrbPosition(orbLeft, orbTop, true);
+  });
+
+  orbShell.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      triggerPetInteraction();
+    }
+  });
+
+  // ── 6. 可视化场景 & 角色选择器渲染 ──
+  function renderSceneStrip() {
+    sceneStrip.innerHTML = "";
+    SCENES.forEach((s) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "ccb-scene-thumb" + (s.id === currentScene ? " active" : "");
+      btn.setAttribute("role", "radio");
+      btn.setAttribute("aria-checked", String(s.id === currentScene));
+      btn.setAttribute("aria-label", s.label);
+      btn.dataset.scene = s.id;
+      btn.innerHTML = `<img src="${s.file}" alt="${s.label}" loading="lazy"><span>${s.label}</span>`;
+      btn.addEventListener("click", () => applyScene(s.id, true));
+      sceneStrip.appendChild(btn);
+    });
+  }
+
+  function renderFamilyTabs() {
+    familyTabsEl.innerHTML = "";
+    ROLE_GROUPS.forEach((group) => {
+      const tab = document.createElement("button");
+      tab.type = "button";
+      tab.className = "ccb-family-tab" + (group.key === currentFamily ? " active" : "");
+      tab.setAttribute("role", "tab");
+      tab.setAttribute("aria-selected", String(group.key === currentFamily));
+      tab.textContent = group.label;
+      tab.addEventListener("click", () => {
+        currentFamily = group.key;
+        renderFamilyTabs();
+        renderRoleGrid();
+      });
+      familyTabsEl.appendChild(tab);
+    });
+  }
+
+  function renderRoleGrid() {
+    const group = ROLE_GROUPS.find((g) => g.key === currentFamily) || ROLE_GROUPS[0];
+    if (familyCountEl) familyCountEl.textContent = `${group.roles.length} 款`;
+    roleGridEl.innerHTML = "";
+    group.roles.forEach((r) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "ccb-role-tile" + (r.id === currentRole ? " active" : "");
+      btn.setAttribute("role", "radio");
+      btn.setAttribute("aria-checked", String(r.id === currentRole));
+      btn.setAttribute("aria-label", r.label);
+      btn.title = r.label;
+      const thumbSrc = baseSpritePath(r.id, "working");
+      const shortName = r.label.replace(/^.*?·\s*/, "") || r.label;
+      btn.innerHTML = `<img src="${thumbSrc}" alt="" loading="lazy"><span>${shortName}</span>`;
+      btn.addEventListener("click", () => applyRole(r.id, true));
+      roleGridEl.appendChild(btn);
+    });
+  }
+
+  function applyRole(roleId, persist) {
+    currentRole = getRoleMeta(roleId).id;
+    currentFamily = findFamilyKeyForRole(currentRole);
+    roleSel.value = currentRole;
+    if (roleLabelEl) roleLabelEl.textContent = getRoleMeta(currentRole).label;
+    if (fabAvatar) fabAvatar.src = baseSpritePath(currentRole, "working");
+    setPetState(petState);
+    renderFamilyTabs();
+    renderRoleGrid();
+    if (persist) chrome.storage.local.set({ ccBuddyPetRole: currentRole });
+  }
+
+  function applyScene(sceneId, persist) {
+    const s = getSceneMeta(sceneId);
+    currentScene = s.id;
+    sceneSel.value = currentScene;
+    stageBg.src = s.file;
+    if (sceneLabelEl) sceneLabelEl.textContent = s.label;
+    sceneStrip.querySelectorAll(".ccb-scene-thumb").forEach((btn) => {
+      const active = btn.dataset.scene === currentScene;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-checked", String(active));
+    });
+    if (persist) chrome.storage.local.set({ ccBuddyScene: currentScene });
+  }
+
+  renderSceneStrip();
+  renderFamilyTabs();
+  renderRoleGrid();
+
+  // ── 7. 状态机与分层眨眼逻辑 ──
   function setPetState(next) {
     petState = next;
     petImg.src = baseSpritePath(currentRole, next);
@@ -275,7 +687,7 @@
     clearTimeout(blinkTimer);
     const delay = 3200 + Math.random() * 3200;
     blinkTimer = setTimeout(() => {
-      if (petState === "working" && !drawer.classList.contains("hidden")) {
+      if (petState === "working" && !orbWrap.classList.contains("hidden")) {
         if (LAYERED_EYE_ROLES.has(currentRole)) {
           eyeOverlay.src = `sprites/${currentRole}/eye_closed.webp`;
           setTimeout(() => {
@@ -297,7 +709,6 @@
   }
   scheduleBlink();
 
-  // 闲置状态机：未开番茄钟时 90s → 发呆，240s → 睡觉
   setInterval(() => {
     if (pomoRunning || petState === "drinking") return;
     const idleSec = (Date.now() - lastInteractAt) / 1000;
@@ -308,57 +719,7 @@
     }
   }, 5000);
 
-  $("ccb-pet-btn").addEventListener("click", () => {
-    lastInteractAt = Date.now();
-    if (petState === "sleeping" || petState === "daydreaming") {
-      setPetState("working");
-      showBubble(pick(persona.wakeLines || DEFAULT_PERSONA.wakeLines));
-      return;
-    }
-    setPetState("drinking");
-    showBubble(pick(persona.clickLines || DEFAULT_PERSONA.clickLines));
-    clearTimeout(drinkTimer);
-    drinkTimer = setTimeout(() => {
-      if (petState === "drinking") setPetState("working");
-    }, 3000);
-  });
-
-  // ── 4. 拖拽悬浮窗 ──
-  const dragHandle = $("ccb-drag-handle");
-  let dragging = false;
-  let startX = 0;
-  let startY = 0;
-  let startRight = 20;
-  let startBottom = 20;
-
-  dragHandle.addEventListener("pointerdown", (e) => {
-    if (e.target.closest("button")) return;
-    dragging = true;
-    startX = e.clientX;
-    startY = e.clientY;
-    const rect = drawer.getBoundingClientRect();
-    startRight = window.innerWidth - rect.right;
-    startBottom = window.innerHeight - rect.bottom;
-    dragHandle.setPointerCapture(e.pointerId);
-  });
-
-  dragHandle.addEventListener("pointermove", (e) => {
-    if (!dragging) return;
-    const dx = e.clientX - startX;
-    const dy = e.clientY - startY;
-    const nextRight = Math.max(8, Math.min(window.innerWidth - 120, startRight - dx));
-    const nextBottom = Math.max(8, Math.min(window.innerHeight - 120, startBottom - dy));
-    drawer.style.right = `${nextRight}px`;
-    drawer.style.bottom = `${nextBottom}px`;
-  });
-
-  dragHandle.addEventListener("pointerup", (e) => {
-    if (!dragging) return;
-    dragging = false;
-    try { dragHandle.releasePointerCapture(e.pointerId); } catch (_) {}
-  });
-
-  // ── 5. 白噪音混音器（优先本地 audio/*.mp3，兜底离线 Web Audio）──
+  // ── 8. 白噪音混音器 ──
   let audioCtx = null;
   const activeTracks = {};
 
@@ -425,7 +786,16 @@
     }
   }
 
+  function syncMuteAllVisibility() {
+    const anyOn = ["rain", "warm", "lofi"].some((n) => $(`ccb-snd-${n}`).checked);
+    if (muteAllBtn) muteAllBtn.classList.toggle("hidden", !anyOn);
+  }
+
   function toggleNoise(name, enabled, vol) {
+    const row = panel.querySelector(`.ccb-noise-row[data-noise-row="${name}"]`);
+    if (row) row.classList.toggle("is-active", enabled);
+    syncMuteAllVisibility();
+
     if (!enabled) {
       if (activeTracks[name]) {
         try { activeTracks[name].stop(); } catch (_) {}
@@ -453,9 +823,25 @@
   ["rain", "warm", "lofi"].forEach((name) => {
     const chk = $(`ccb-snd-${name}`);
     const vol = $(`ccb-vol-${name}`);
+    const valEl = $(`ccb-vol-${name}-val`);
     chk.addEventListener("change", () => toggleNoise(name, chk.checked, Number(vol.value)));
-    vol.addEventListener("input", () => { if (chk.checked) toggleNoise(name, true, Number(vol.value)); });
+    vol.addEventListener("input", () => {
+      if (valEl) valEl.textContent = `${vol.value}%`;
+      if (chk.checked) toggleNoise(name, true, Number(vol.value));
+    });
   });
+
+  if (muteAllBtn) {
+    muteAllBtn.addEventListener("click", () => {
+      ["rain", "warm", "lofi"].forEach((name) => {
+        const chk = $(`ccb-snd-${name}`);
+        if (chk.checked) {
+          chk.checked = false;
+          toggleNoise(name, false, 0);
+        }
+      });
+    });
+  }
 
   function playChime() {
     try {
@@ -474,11 +860,26 @@
     } catch (_) {}
   }
 
-  // ── 6. 番茄钟逻辑（开始专注自动收起为紧凑悬浮倒计时态）──
+  // ── 9. 番茄钟逻辑（进度同步到悬浮球外环 + 按钮小计时） ──
   function renderPomo() {
-    const m = Math.floor(pomoSec / 60);
-    const s = pomoSec % 60;
-    $("ccb-pomo-time").textContent = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    const text = formatPomo(pomoSec);
+    $("ccb-pomo-time").textContent = text;
+    const pct = calcProgress(pomoPresetMin, pomoSec);
+    if (progressBar) {
+      progressBar.style.width = `${pct}%`;
+    }
+    if (orbRingFill) {
+      const offset = RING_CIRCUMFERENCE * (1 - pct / 100);
+      orbRingFill.style.strokeDashoffset = String(offset);
+    }
+    if (orbTimerEl) {
+      orbTimerEl.textContent = text;
+      orbTimerEl.classList.toggle("hidden", !pomoRunning);
+    }
+    if (fabTimer) {
+      fabTimer.textContent = text;
+      fabTimer.classList.toggle("hidden", !pomoRunning);
+    }
   }
 
   function renderFocusSummary() {
@@ -504,10 +905,10 @@
     renderFocusSummary();
   }
 
-  drawer.querySelectorAll(".ccb-pill").forEach((btn) => {
+  panel.querySelectorAll(".ccb-pill").forEach((btn) => {
     btn.addEventListener("click", () => {
       if (pomoRunning) return;
-      drawer.querySelectorAll(".ccb-pill").forEach((b) => b.classList.remove("active"));
+      panel.querySelectorAll(".ccb-pill").forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
       pomoPresetMin = Number(btn.dataset.min) || 0;
       pomoSec = pomoPresetMin * 60;
@@ -521,12 +922,14 @@
       clearInterval(pomoInterval);
       pomoRunning = false;
       $("ccb-pomo-start").textContent = "继续";
+      renderPomo();
       return;
     }
     pomoRunning = true;
     $("ccb-pomo-start").textContent = "暂停";
-    setExpanded(false); // 开始专注后自动收起为紧凑悬浮倒计时态
+    setPanelOpen(false);
     setPetState("working");
+    renderPomo();
     showBubble(pick(persona.pomoStartLines || DEFAULT_PERSONA.pomoStartLines));
     pomoInterval = setInterval(async () => {
       if (pomoPresetMin === 0) {
@@ -559,19 +962,9 @@
     renderPomo();
   });
 
-  // ── 7. 形象、场景与网页纯陪伴开关 ──
-  roleSel.addEventListener("change", () => {
-    currentRole = roleSel.value;
-    setPetState(petState);
-    chrome.storage.local.set({ ccBuddyPetRole: currentRole });
-  });
-
-  sceneSel.addEventListener("change", () => {
-    currentScene = sceneSel.value;
-    const s = SCENES.find((x) => x.id === currentScene) || SCENES[1];
-    stageBg.src = s.file;
-    chrome.storage.local.set({ ccBuddyScene: currentScene });
-  });
+  // ── 10. 兼容旧 <select> 事件与外部网页开关 ──
+  roleSel.addEventListener("change", () => applyRole(roleSel.value, true));
+  sceneSel.addEventListener("change", () => applyScene(sceneSel.value, true));
 
   $("ccb-web-pet-toggle").addEventListener("change", (e) => {
     const enabled = Boolean(e.target.checked);
@@ -580,25 +973,25 @@
     chrome.storage.local.set({ ccBuddyWebPetEnabled: enabled });
   });
 
-  // ── 8. AI 定制宠物风格（复用 background.js 的 Grok / BYOK 连接）──
+  // ── 11. AI 定制宠物风格 ──
   $("ccb-persona-gen").addEventListener("click", async () => {
     const style = ($("ccb-persona-input").value || "").trim();
     if (!style) {
-      $("ccb-persona-status").textContent = "请先输入想要的宠物风格，例如：毒舌但温柔的写作搭子";
+      $("ccb-persona-status").textContent = "请先输入想要的宠物风格，例如：克制温柔的写作搭子";
       return;
     }
     const btn = $("ccb-persona-gen");
     btn.disabled = true;
     btn.textContent = "生成中…";
-    $("ccb-persona-status").textContent = "正在通过已连接的模型生成专属台词库…";
+    $("ccb-persona-status").textContent = "正在生成专属台词库…";
     try {
       const res = await chrome.runtime.sendMessage({ type: "CC_GENERATE_PET_PERSONA", style });
       if (!res || !res.ok || !res.persona) {
-        throw new Error((res && res.error) || "生成失败，请先在设置中登录 Grok 或配置 API Key");
+        throw new Error((res && res.error) || "生成失败，请先配置模型 API Key");
       }
       persona = { ...DEFAULT_PERSONA, ...res.persona, style };
       await chrome.storage.local.set({ ccBuddyPetPersona: persona });
-      $("ccb-persona-status").textContent = `已切换风格：${style}`;
+      $("ccb-persona-status").textContent = `当前风格：${style}`;
       showBubble(pick(persona.clickLines), 5000);
     } catch (err) {
       $("ccb-persona-status").textContent = `生成失败：${err.message || err}`;
@@ -608,7 +1001,7 @@
     }
   });
 
-  // ── 9. 工位卡生成（收录/整理/今日采风/今日书桌专注）──
+  // ── 12. 工位卡生成 ──
   function loadImg(src) {
     return new Promise((resolve) => {
       const img = new Image();
@@ -622,7 +1015,7 @@
     const stored = await chrome.storage.local.get(["ccLibrary", "ccBuddyFocusStats"]);
     const lib = Array.isArray(stored.ccLibrary) ? stored.ccLibrary : [];
     const totalCollected = lib.length;
-    const totalOrganized = lib.filter((x) => x && (x.read || x.analysis)).length;
+    const totalOrganized = lib.filter((x) => x && (x.status === "read" || x.analysis || x.deepAnalysis)).length;
     const fs = stored.ccBuddyFocusStats || focusStats;
     const todayPomos = fs.date === todayKey() ? (fs.pomos || 0) : 0;
 
@@ -644,70 +1037,95 @@
     const W = canvas.width;
     const H = canvas.height;
 
-    const sceneObj = SCENES.find((s) => s.id === currentScene) || SCENES[1];
+    const sceneObj = getSceneMeta(currentScene);
     const bgImg = await loadImg(sceneObj.file);
-    ctx.fillStyle = "#141722";
+    ctx.fillStyle = "#10141f";
     ctx.fillRect(0, 0, W, H);
     if (bgImg) {
       ctx.save();
-      ctx.globalAlpha = 0.45;
+      ctx.globalAlpha = 0.42;
       ctx.drawImage(bgImg, 0, 0, W, H);
       ctx.restore();
     }
 
     const grad = ctx.createLinearGradient(0, 0, W, H);
-    grad.addColorStop(0, "rgba(18, 21, 32, 0.88)");
-    grad.addColorStop(1, "rgba(18, 21, 32, 0.62)");
+    grad.addColorStop(0, "rgba(12, 16, 26, 0.90)");
+    grad.addColorStop(1, "rgba(15, 21, 34, 0.68)");
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, W, H);
 
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "bold 34px system-ui, -apple-system, sans-serif";
-    ctx.fillText("CCbuddy · 今日创作工位卡", 48, 76);
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.12)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(20, 20, W - 40, H - 40, 18);
+    ctx.stroke();
 
-    ctx.fillStyle = "rgba(255,255,255,0.68)";
-    ctx.font = "18px system-ui, -apple-system, sans-serif";
-    ctx.fillText(`${todayKey()}  ·  ${getRoleMeta(currentRole).label} 值班中`, 48, 112);
+    ctx.fillStyle = "#f8fafc";
+    ctx.font = '700 32px "Plus Jakarta Sans", system-ui, -apple-system, sans-serif';
+    ctx.fillText("CCbuddy · 今日创作工位卡", 52, 82);
+
+    ctx.fillStyle = "rgba(226, 232, 240, 0.72)";
+    ctx.font = '500 17px "Plus Jakarta Sans", system-ui, -apple-system, sans-serif';
+    ctx.fillText(`${todayKey()}  ·  ${getRoleMeta(currentRole).label} 值班中  ·  ${sceneObj.label}`, 52, 116);
 
     const metrics = [
       { label: "累计收录灵感", val: `${totalCollected} 条` },
       { label: "已整理 / 分析", val: `${totalOrganized} 条` },
       { label: "今日采风 (X/知乎)", val: `${browsingMin} 分钟` },
-      { label: "今日书桌专注", val: `${deskMin} 分钟 (${todayPomos}🍅)` },
+      { label: "今日书桌专注", val: `${deskMin} 分钟 · ${todayPomos} 番茄` },
     ];
 
     metrics.forEach((m, i) => {
       const col = i % 2;
       const row = Math.floor(i / 2);
-      const x = 48 + col * 260;
-      const y = 156 + row * 124;
-      ctx.fillStyle = "rgba(255,255,255,0.08)";
+      const x = 52 + col * 260;
+      const y = 158 + row * 120;
+
+      ctx.fillStyle = "rgba(255, 255, 255, 0.07)";
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.12)";
+      ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.roundRect(x, y, 236, 102, 16);
+      ctx.roundRect(x, y, 240, 100, 14);
       ctx.fill();
+      ctx.stroke();
 
-      ctx.fillStyle = "rgba(255,255,255,0.68)";
-      ctx.font = "16px system-ui, -apple-system, sans-serif";
-      ctx.fillText(m.label, x + 22, y + 36);
+      ctx.fillStyle = "rgba(203, 213, 225, 0.78)";
+      ctx.font = '500 15px "Plus Jakarta Sans", system-ui, sans-serif';
+      ctx.fillText(m.label, x + 20, y + 36);
 
-      ctx.fillStyle = "#a5b8ff";
-      ctx.font = "bold 28px system-ui, -apple-system, sans-serif";
-      ctx.fillText(m.val, x + 22, y + 78);
+      ctx.fillStyle = "#fbbf24";
+      ctx.font = '700 24px "Plus Jakarta Sans", system-ui, sans-serif';
+      ctx.fillText(m.val, x + 20, y + 74);
     });
 
+    const petX = 592;
+    const petY = 140;
+    const petSize = 248;
     const pet = await loadImg(baseSpritePath(currentRole, "working"));
     if (pet) {
-      ctx.drawImage(pet, 585, 130, 260, 260);
+      ctx.drawImage(pet, petX, petY, petSize, petSize);
+      if (LAYERED_EYE_ROLES.has(currentRole)) {
+        const eyes = await loadImg(`sprites/${currentRole}/eye_normal.webp`);
+        if (eyes) {
+          ctx.drawImage(
+            eyes,
+            petX + petSize * 0.3711,
+            petY + petSize * 0.2783,
+            petSize * 0.249,
+            petSize * 0.0977
+          );
+        }
+      }
     }
 
-    ctx.fillStyle = "rgba(255,255,255,0.85)";
-    ctx.font = "italic 18px system-ui, -apple-system, sans-serif";
+    ctx.fillStyle = "rgba(241, 245, 249, 0.88)";
+    ctx.font = 'italic 17px "Plus Jakarta Sans", system-ui, sans-serif';
     const quote = pick(persona.clickLines || DEFAULT_PERSONA.clickLines);
-    ctx.fillText(`“${quote}”`, 48, 466);
+    ctx.fillText(`“${quote}”`, 52, 456);
 
-    ctx.fillStyle = "rgba(255,255,255,0.45)";
-    ctx.font = "14px system-ui, -apple-system, sans-serif";
-    ctx.fillText("Local-First · Chill With You Body Doubling", 48, 502);
+    ctx.fillStyle = "rgba(148, 163, 184, 0.65)";
+    ctx.font = '500 13px "IBM Plex Mono", ui-monospace, monospace';
+    ctx.fillText("LOCAL-FIRST · CHILL WITH YOU COMPANION DESK", 52, 492);
 
     $("ccb-card-preview").src = canvas.toDataURL("image/png");
   }
@@ -718,6 +1136,9 @@
   });
   $("ccb-card-close").addEventListener("click", () => cardModal.classList.add("hidden"));
   $("ccb-card-close-btn").addEventListener("click", () => cardModal.classList.add("hidden"));
+  cardModal.addEventListener("click", (e) => {
+    if (e.target === cardModal) cardModal.classList.add("hidden");
+  });
   $("ccb-card-download").addEventListener("click", () => {
     const a = document.createElement("a");
     a.download = `CCbuddy-workstation-${todayKey()}.png`;
@@ -725,28 +1146,21 @@
     a.click();
   });
 
-  // ── 10. 开关悬浮窗与初始化 ──
-  const fabBtn = document.createElement("button");
-  fabBtn.id = "ccb-desk-fab";
-  fabBtn.type = "button";
-  fabBtn.className = "ccb-desk-fab";
-  fabBtn.textContent = "🐾 陪伴书桌";
-  document.body.appendChild(fabBtn);
-
-  function toggleDrawer() {
-    drawer.classList.toggle("hidden");
-    const isOpen = !drawer.classList.contains("hidden");
-    fabBtn.classList.toggle("hidden", isOpen);
-    lastInteractAt = Date.now();
+  // ── 13. 侧栏与快捷键 D 联动 ──
+  function toggleDesk() {
+    if (orbWrap.classList.contains("hidden")) {
+      showOrb();
+      setPanelOpen(true);
+    } else {
+      setPanelOpen(!panelOpen);
+    }
   }
+  window.__ccToggleDesk = toggleDesk;
 
   const wsNavDesk = $("ws-nav-desk");
-  if (wsNavDesk) wsNavDesk.addEventListener("click", toggleDrawer);
-  fabBtn.addEventListener("click", toggleDrawer);
-
-  $("ccb-desk-close").addEventListener("click", () => {
-    drawer.classList.add("hidden");
-    fabBtn.classList.remove("hidden");
+  if (wsNavDesk) wsNavDesk.addEventListener("click", toggleDesk);
+  fabBtn.addEventListener("click", () => {
+    showOrb();
   });
 
   const wsQuickPet = $("ws-quick-pet");
@@ -758,6 +1172,8 @@
     });
   }
 
+  initOrbPosition();
+
   chrome.storage.local.get(
     ["ccBuddyPetRole", "ccBuddyScene", "ccBuddyPetPersona", "ccBuddyFocusStats", "ccBuddyWebPetEnabled"],
     (d) => {
@@ -766,12 +1182,10 @@
       if (d.ccBuddyPetPersona) persona = { ...DEFAULT_PERSONA, ...d.ccBuddyPetPersona };
       if (d.ccBuddyFocusStats) focusStats = { ...focusStats, ...d.ccBuddyFocusStats };
 
-      roleSel.value = currentRole;
-      sceneSel.value = currentScene;
-      const s = SCENES.find((x) => x.id === currentScene) || SCENES[1];
-      stageBg.src = s.file;
-      setPetState("working");
+      applyRole(currentRole, false);
+      applyScene(currentScene, false);
       renderFocusSummary();
+      renderPomo();
       $("ccb-persona-input").value = persona.style || "";
       $("ccb-persona-status").textContent = `当前风格：${persona.style || DEFAULT_PERSONA.style}`;
       const webPetOn = Boolean(d.ccBuddyWebPetEnabled);

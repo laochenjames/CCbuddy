@@ -1,11 +1,10 @@
 /**
- * CCagentX Workbench UX Controller (Chrome Extension + Web Preview native)
- * Adds:
+ * CCbuddy Workbench UX Controller (Chrome Extension + Web Preview native)
+ * Provides:
  *   - 4-preset Theme Switcher (极简黑白 / 动漫风 / 静谧深灰 / 杂志编辑) persisted to localStorage + chrome.storage.local
- *   - Collapsible Settings Sidebar (auto-collapsed on narrow mobile viewports)
- *   - Split / Compact reading density toggle
- *   - Keyboard-first triage (J/K navigate, M mark read, / search, S sidebar, 1-4 theme, ? help)
- *   - Anime Studio visual emblem banner (only active in anime theme)
+ *   - Clean Inline Sidebar Toggle (open on desktop by default, auto-collapsed on narrow mobile viewports)
+ *   - Split / Compact reading density switcher right in the header
+ *   - Keyboard-first triage (J/K navigate, M mark read, / search, S sidebar, V view density, D companion desk, 1-4 theme, ? help)
  */
 (function () {
   "use strict";
@@ -17,7 +16,6 @@
   const CHROME_THEME_KEY = "ccUiTheme";
   const VIEW_STORAGE_KEY = "ccagentx:view";
   const SIDEBAR_STORAGE_KEY = "ccagentx:sidebar";
-  const ANIME_MASCOT_URL = "icons/anime-mascot.jpg";
 
   function readPref(key, fallback) {
     try {
@@ -86,9 +84,10 @@
   let toastTimer = 0;
 
   const savedSidebar = readPref(SIDEBAR_STORAGE_KEY, "");
-  let sidebarCollapsed = savedSidebar ? savedSidebar === "collapsed" : true;
+  // Desktop defaults open for immediate workspace discoverability; narrow mobile defaults collapsed
+  let sidebarCollapsed = savedSidebar ? savedSidebar === "collapsed" : window.innerWidth <= 860;
 
-  // Create subtle UX toast
+  // Non-colliding bottom-center UX toast
   const toastEl = document.createElement("div");
   toastEl.id = "cc-ux-toast";
   toastEl.className = "cc-ux-toast";
@@ -104,6 +103,7 @@
       toastEl.classList.remove("is-visible");
     }, 2000);
   }
+  window.__ccShowToast = showToast;
 
   function syncIframeTheme(themeId) {
     const iframe = document.querySelector("iframe.lib-settings-frame");
@@ -129,97 +129,85 @@
     }
     syncIframeTheme(currentTheme);
 
-    document.querySelectorAll(".cc-theme-btn").forEach((btn) => {
+    document.querySelectorAll(".ws-theme-chip").forEach((btn) => {
       const active = btn.dataset.themeId === currentTheme;
       btn.setAttribute("aria-checked", active ? "true" : "false");
     });
 
     if (announce) {
       const meta = LOGIC.THEMES.find((t) => t.id === currentTheme);
-      if (meta) showToast(`已切换方案：${meta.label}`);
+      if (meta) showToast(`已切换外观：${meta.label}`);
     }
   }
+  window.__ccApplyTheme = applyTheme;
 
-  function applyViewMode(mode) {
+  function applyViewMode(mode, announce) {
     currentView = LOGIC.resolveViewMode(mode);
     document.body.setAttribute("data-view", currentView);
     writePref(VIEW_STORAGE_KEY, currentView);
     document.querySelectorAll(".cc-view-btn").forEach((btn) => {
-      btn.classList.toggle("active", btn.dataset.view === currentView);
-      btn.setAttribute("aria-pressed", btn.dataset.view === currentView ? "true" : "false");
+      const active = btn.dataset.view === currentView;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
     });
+    if (announce) {
+      showToast(currentView === "compact" ? "已切换为紧凑单栏视图" : "已切换为左右分栏对照视图");
+    }
   }
 
   function applySidebarState(collapsed) {
     sidebarCollapsed = Boolean(collapsed);
     document.body.classList.toggle("sidebar-collapsed", sidebarCollapsed);
     writePref(SIDEBAR_STORAGE_KEY, sidebarCollapsed ? "collapsed" : "open");
-    const toggleBtn = document.getElementById("btn-toggle-sidebar");
-    if (toggleBtn) {
-      const i18n = globalThis.CCI18n;
-      const t = (k, v) => (i18n ? i18n.t(k, v) : k);
-      toggleBtn.textContent = sidebarCollapsed ? t("toggleExpand") : t("toggleCollapse");
-      toggleBtn.setAttribute("aria-expanded", sidebarCollapsed ? "false" : "true");
+    const openBtn = document.getElementById("btn-toggle-sidebar");
+    if (openBtn) {
+      openBtn.setAttribute("aria-expanded", sidebarCollapsed ? "false" : "true");
     }
   }
 
-  // 1. Add Sidebar Close button inside settings header & Sidebar Toggle in top header
-  const settingsHead = document.querySelector(".lib-settings-head");
-  if (settingsHead && !settingsHead.querySelector(".cc-sidebar-close-btn")) {
-    const closeBtn = document.createElement("button");
-    closeBtn.type = "button";
-    closeBtn.className = "cc-sidebar-close-btn";
-    closeBtn.textContent = "收起";
-    closeBtn.setAttribute("aria-label", "收起快捷设置侧栏");
-    closeBtn.addEventListener("click", () => applySidebarState(true));
-    settingsHead.appendChild(closeBtn);
+  // 1. Wire Sidebar Collapse & Expand Buttons (clean inline controls, zero fixed floating hacks)
+  const collapseBtn = document.getElementById("btn-collapse-sidebar");
+  if (collapseBtn) {
+    collapseBtn.addEventListener("click", () => applySidebarState(true));
+  }
+  const openBtn = document.getElementById("btn-toggle-sidebar");
+  if (openBtn) {
+    openBtn.addEventListener("click", () => applySidebarState(false));
+  }
+  const openSettingsSideBtn = document.getElementById("btn-open-sidebar-settings");
+  if (openSettingsSideBtn) {
+    openSettingsSideBtn.addEventListener("click", () => applySidebarState(false));
   }
 
-  const headerEl = document.querySelector(".lib-header");
-  if (headerEl && !document.getElementById("btn-toggle-sidebar")) {
-    const toggleBtn = document.createElement("button");
-    toggleBtn.id = "btn-toggle-sidebar";
-    toggleBtn.type = "button";
-    toggleBtn.className = "lib-btn cc-sidebar-toggle-prominent";
-    toggleBtn.addEventListener("click", () => applySidebarState(!sidebarCollapsed));
-    document.body.appendChild(toggleBtn);
+  // Responsive breakpoint sync: auto-collapse sidebar when crossing into narrow mobile viewport
+  if (typeof window.matchMedia === "function") {
+    const mobileMq = window.matchMedia("(max-width: 860px)");
+    const handleMq = (e) => {
+      if (e.matches && !sidebarCollapsed) {
+        applySidebarState(true);
+      }
+    };
+    if (typeof mobileMq.addEventListener === "function") {
+      mobileMq.addEventListener("change", handleMq);
+    }
   }
 
-  // 2. Build Theme Switcher + View Mode + Shortcut Help as collapsible box inside left settings sidebar
-  const settingsSideEl = document.querySelector(".lib-settings-side");
-  const settingsFrameEl = document.querySelector(".lib-settings-frame");
-  if (settingsSideEl && !document.getElementById("cc-ux-bar")) {
-    const uxBar = document.createElement("details");
-    uxBar.id = "cc-ux-bar";
-    uxBar.className = "cc-ux-bar cc-ux-in-sidebar";
-    uxBar.setAttribute("aria-label", "视觉风格与阅读视图设置");
-
-    const uxSummary = document.createElement("summary");
-    uxSummary.className = "cc-ux-summary";
-    uxSummary.innerHTML = '<span class="cc-ux-caret">▸</span><strong>🎨 风格方案</strong>';
-    uxBar.appendChild(uxSummary);
-
-    const uxBody = document.createElement("div");
-    uxBody.className = "cc-ux-body";
-
-    const themeGroup = document.createElement("div");
-    themeGroup.className = "cc-ux-group";
-    const themeLabel = document.createElement("span");
-    themeLabel.className = "cc-ux-label";
-    themeLabel.textContent = "风格方案";
-    const switcher = document.createElement("div");
-    switcher.className = "cc-theme-switcher";
-    switcher.setAttribute("role", "radiogroup");
-    switcher.setAttribute("aria-label", "界面风格方案");
+  // 2. Mount Compact 4-Theme Quick Switcher inside Sidebar Footer
+  const themeMount = document.getElementById("ws-theme-mount");
+  if (themeMount && !themeMount.querySelector(".ws-theme-row")) {
+    const row = document.createElement("div");
+    row.className = "ws-theme-row";
+    row.setAttribute("role", "radiogroup");
+    row.setAttribute("aria-label", "界面外观主题");
 
     LOGIC.THEMES.forEach((t) => {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "cc-theme-btn";
+      btn.className = "ws-theme-chip";
       btn.dataset.themeId = t.id;
       btn.setAttribute("role", "radio");
       btn.setAttribute("aria-checked", t.id === currentTheme ? "true" : "false");
-      btn.title = t.desc;
+      btn.title = `${t.label}：${t.desc}`;
 
       const swatch = document.createElement("span");
       swatch.className = "cc-swatch";
@@ -227,33 +215,54 @@
       swatch.style.setProperty("--sw-bg", t.swatchBg);
       swatch.style.setProperty("--sw-ac", t.swatchAccent);
 
-      const text = document.createElement("span");
-      text.textContent = t.label;
+      const label = document.createElement("span");
+      label.textContent = t.shortLabel;
 
-      btn.append(swatch, text);
+      btn.append(swatch, label);
       btn.addEventListener("click", () => applyTheme(t.id, true, true));
-      switcher.appendChild(btn);
+      row.appendChild(btn);
     });
-    themeGroup.append(themeLabel, switcher);
+    themeMount.appendChild(row);
+  }
+
+  // 3. Mount Reading Density Switcher (Split / Compact) & Shortcuts Button in Header Right
+  const headerRight = document.querySelector(".cc-header-right");
+  if (headerRight && !document.getElementById("cc-view-switcher")) {
+    const viewSwitch = document.createElement("div");
+    viewSwitch.id = "cc-view-switcher";
+    viewSwitch.className = "cc-view-switcher";
+    viewSwitch.setAttribute("role", "group");
+    viewSwitch.setAttribute("aria-label", "阅读视图密度");
+
+    const btnSplit = document.createElement("button");
+    btnSplit.type = "button";
+    btnSplit.className = "cc-view-btn";
+    btnSplit.dataset.view = "split";
+    btnSplit.textContent = "分栏";
+
+    const btnCompact = document.createElement("button");
+    btnCompact.type = "button";
+    btnCompact.className = "cc-view-btn";
+    btnCompact.dataset.view = "compact";
+    btnCompact.textContent = "紧凑";
+
+    btnSplit.addEventListener("click", () => applyViewMode("split", true));
+    btnCompact.addEventListener("click", () => applyViewMode("compact", true));
+    viewSwitch.append(btnSplit, btnCompact);
+
+    const exportBtn = document.getElementById("btn-export-md");
+    if (exportBtn) headerRight.insertBefore(viewSwitch, exportBtn);
+    else headerRight.appendChild(viewSwitch);
 
     const helpBtn = document.createElement("button");
     helpBtn.id = "btn-shortcuts-help";
     helpBtn.type = "button";
     helpBtn.className = "cc-export-md-btn";
-    helpBtn.textContent = "⌨️ 快捷键";
+    helpBtn.textContent = "快捷键";
     helpBtn.setAttribute("aria-label", "查看键盘快捷键");
-    const headerRight = document.querySelector(".cc-header-right") || document.querySelector(".lib-header");
-    if (headerRight) headerRight.appendChild(helpBtn);
+    headerRight.appendChild(helpBtn);
 
-    uxBody.append(themeGroup);
-    uxBar.appendChild(uxBody);
-    if (settingsFrameEl && settingsFrameEl.parentNode === settingsSideEl) {
-      settingsSideEl.insertBefore(uxBar, settingsFrameEl);
-    } else {
-      settingsSideEl.appendChild(uxBar);
-    }
-
-    // 3. Native <dialog> for Keyboard Shortcuts
+    // Native <dialog> for Keyboard Shortcuts
     const dialog = document.createElement("dialog");
     dialog.id = "cc-shortcuts-dialog";
     dialog.className = "cc-shortcuts-dialog";
@@ -263,11 +272,13 @@
         <button id="btn-close-shortcuts" class="lib-btn" type="button" aria-label="关闭快捷键说明">关闭</button>
       </div>
       <div class="cc-dialog-body">
-        <div class="cc-shortcut-row"><span>下一条 / 上一条推文</span><span><kbd class="cc-kbd">J</kbd> / <kbd class="cc-kbd">K</kbd></span></div>
-        <div class="cc-shortcut-row"><span>切换当前推文已看状态</span><kbd class="cc-kbd">M</kbd></div>
+        <div class="cc-shortcut-row"><span>下一条 / 上一条灵感</span><span><kbd class="cc-kbd">J</kbd> / <kbd class="cc-kbd">K</kbd></span></div>
+        <div class="cc-shortcut-row"><span>切换当前条目已看状态</span><kbd class="cc-kbd">M</kbd></div>
         <div class="cc-shortcut-row"><span>聚焦搜索框</span><kbd class="cc-kbd">/</kbd></div>
-        <div class="cc-shortcut-row"><span>收起 / 展开设置侧栏</span><kbd class="cc-kbd">S</kbd></div>
-        <div class="cc-shortcut-row"><span>快速切换 4 套视觉方案</span><span><kbd class="cc-kbd">1</kbd> <kbd class="cc-kbd">2</kbd> <kbd class="cc-kbd">3</kbd> <kbd class="cc-kbd">4</kbd></span></div>
+        <div class="cc-shortcut-row"><span>展开 / 收起侧栏</span><kbd class="cc-kbd">S</kbd></div>
+        <div class="cc-shortcut-row"><span>切换分栏 / 紧凑视图</span><kbd class="cc-kbd">V</kbd></div>
+        <div class="cc-shortcut-row"><span>打开 / 隐藏陪伴书桌</span><kbd class="cc-kbd">D</kbd></div>
+        <div class="cc-shortcut-row"><span>切换 4 套外观主题</span><span><kbd class="cc-kbd">1</kbd> <kbd class="cc-kbd">2</kbd> <kbd class="cc-kbd">3</kbd> <kbd class="cc-kbd">4</kbd></span></div>
         <div class="cc-shortcut-row"><span>打开 / 关闭此帮助窗口</span><kbd class="cc-kbd">?</kbd></div>
       </div>
     `;
@@ -283,32 +294,7 @@
     });
   }
 
-  // 4. Anime Studio Emblem Banner removed per user preference
-  if (false && mainEl && !document.getElementById("cc-anime-hero")) {
-    const hero = document.createElement("aside");
-    hero.id = "cc-anime-hero";
-    hero.className = "cc-anime-hero";
-    hero.setAttribute("aria-label", "动漫风工作台主题横幅");
-    hero.innerHTML = `
-      <div class="cc-anime-art-wrap">
-        <img class="cc-anime-art" src="${ANIME_MASCOT_URL}" alt="CCagentX 动漫风信息拆解助手插画" referrerpolicy="no-referrer">
-      </div>
-      <div class="cc-anime-copy">
-        <div class="cc-anime-kicker">动漫阅读室 · Studio Edition</div>
-        <h2 class="cc-anime-title">今天也把有价值的推文全部装进收录库！</h2>
-        <p class="cc-anime-sub">按 J / K 快速翻阅卡片，按 M 标记已看，或点击「详细分析 / 深挖」展开多视角解读。</p>
-      </div>
-    `;
-    const img = hero.querySelector("img");
-    if (img) {
-      img.addEventListener("error", () => {
-        img.style.display = "none";
-      });
-    }
-    mainEl.parentNode.insertBefore(hero, mainEl);
-  }
-
-  // 5. Keyboard Triage Engine
+  // 4. Keyboard Triage Engine
   function updateCardFocus(newIndex) {
     const cards = Array.from(document.querySelectorAll("#lib-main .lib-card"));
     cards.forEach((c) => c.classList.remove("is-kb-focused"));
@@ -333,10 +319,21 @@
         dialog.close();
         return;
       }
+      // Close any open custom modal backdrop (Studio / Theme / Workstation Card)
+      const openBackdrop = document.querySelector(".cc-modal-backdrop:not(.hidden), .ccb-card-modal:not(.hidden)");
+      if (openBackdrop) {
+        openBackdrop.classList.add("hidden");
+        return;
+      }
       if (document.activeElement && document.activeElement.id === "lib-search") {
         document.activeElement.blur();
       }
       updateCardFocus(-1);
+      return;
+    }
+
+    // Do not intercept single-key shortcuts while any modal is open
+    if ((dialog && dialog.open) || document.querySelector(".cc-modal-backdrop:not(.hidden), .ccb-card-modal:not(.hidden)")) {
       return;
     }
 
@@ -349,8 +346,6 @@
       return;
     }
 
-    if (dialog && dialog.open) return;
-
     if (action === "focus-search") {
       evt.preventDefault();
       const input = document.getElementById("lib-search");
@@ -361,6 +356,20 @@
     if (action === "toggle-sidebar") {
       evt.preventDefault();
       applySidebarState(!sidebarCollapsed);
+      return;
+    }
+
+    if (action === "toggle-view") {
+      evt.preventDefault();
+      applyViewMode(currentView === "split" ? "compact" : "split", true);
+      return;
+    }
+
+    if (action === "toggle-desk") {
+      evt.preventDefault();
+      if (typeof window.__ccToggleDesk === "function") {
+        window.__ccToggleDesk();
+      }
       return;
     }
 
@@ -406,18 +415,23 @@
     }
   });
 
-  // Apply initial states immediately
-  applyTheme(currentTheme, false, false);
   const i18n = globalThis.CCI18n;
   if (i18n) {
-    i18n.onChange(() => {
-      applySidebarState(sidebarCollapsed);
+    const syncUxI18n = () => {
       const helpEl = document.getElementById("btn-shortcuts-help");
       if (helpEl) helpEl.textContent = i18n.t("shortcutsBtn");
-      const uxSum = document.querySelector("#cc-ux-bar > summary strong");
-      if (uxSum) uxSum.textContent = i18n.t("themeBoxTitle");
-    });
+      const splitBtn = document.querySelector('.cc-view-btn[data-view="split"]');
+      const compactBtn = document.querySelector('.cc-view-btn[data-view="compact"]');
+      if (splitBtn) splitBtn.textContent = i18n.t("viewSplit");
+      if (compactBtn) compactBtn.textContent = i18n.t("viewCompact");
+      const toggleLabel = document.getElementById("btn-toggle-sidebar-label");
+      if (toggleLabel) toggleLabel.textContent = i18n.t("toggleExpand");
+    };
+    i18n.onChange(syncUxI18n);
+    syncUxI18n();
   }
-  applyViewMode(currentView);
+
+  applyTheme(currentTheme, false, false);
+  applyViewMode(currentView, false);
   applySidebarState(sidebarCollapsed);
 })();
