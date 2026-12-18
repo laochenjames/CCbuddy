@@ -586,8 +586,8 @@
 
   function triggerPetInteraction() {
     lastInteractAt = Date.now();
-    if (petState === "sleeping" || petState === "daydreaming") {
-      setPetState("working");
+    if (petState === "sleeping") {
+      setPetState(pomoRunning ? "working" : "daydreaming");
       showBubble(pick(persona.wakeLines || DEFAULT_PERSONA.wakeLines));
       return;
     }
