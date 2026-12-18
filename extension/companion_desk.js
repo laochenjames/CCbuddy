@@ -196,7 +196,11 @@
   `;
   document.body.appendChild(orbWrap);
 
-  // ── 2. 构建独立锚定的浮动设置面板（宽度与悬浮球解耦，自动在球上方或下方展开） ──
+  const audioCatalog = window.CCAudioCatalog || null;
+  const PANEL_TAB_KEY = "ccbuddy:panel_tab_v1";
+  const AUDIO_VOL_KEY = "ccbuddy:audio_vol_v1";
+
+  // ── 2. 构建独立锚定的浮动设置面板（顶部固定番茄钟 + 3 个标签页：专注与声音 / 场景与换装 / AI 定制） ──
   const panel = document.createElement("aside");
   panel.id = "ccb-desk-drawer";
   panel.className = "ccb-desk-panel hidden";
@@ -208,7 +212,7 @@
         <span class="ccb-desk-sep" aria-hidden="true">·</span>
         <span id="ccb-state-pill" class="ccb-desk-state">专注陪伴</span>
       </div>
-      <span class="ccb-card-meta" style="font-size:11px;opacity:0.7;">Alt+P 老板键隐藏/显示</span>
+      <span class="ccb-card-meta" style="font-size:11px;opacity:0.72;">Alt+P 老板键</span>
       <button id="ccb-desk-close" class="ccb-desk-close" type="button" title="收起面板" aria-label="收起面板">×</button>
     </div>
 
@@ -221,102 +225,133 @@
       <div class="ccb-mini-actions">
         <button id="ccb-pomo-start" class="ccb-btn primary" type="button">开始</button>
         <button id="ccb-pomo-reset" class="ccb-btn" type="button">重置</button>
+        <button id="ccb-open-card" class="ccb-btn" type="button" title="生成赛博老铁工位卡">生成老铁卡</button>
       </div>
     </div>
 
+    <div class="ccb-panel-tabs" role="tablist" aria-label="设置面板分区">
+      <button class="ccb-panel-tab active" data-panel-tab="focus" role="tab" aria-selected="true" aria-controls="ccb-tab-focus" type="button">专注与声音</button>
+      <button class="ccb-panel-tab" data-panel-tab="dress" role="tab" aria-selected="false" aria-controls="ccb-tab-dress" type="button">场景与换装</button>
+      <button class="ccb-panel-tab" data-panel-tab="ai" role="tab" aria-selected="false" aria-controls="ccb-tab-ai" type="button">AI 定制</button>
+    </div>
+
     <div id="ccb-expand-body" class="ccb-expand-body">
-      <div class="ccb-row" style="margin-bottom:2px;">
-        <button id="ccb-open-card" class="ccb-btn primary" style="flex:1" type="button">生成老铁卡</button>
-      </div>
-
-      <div class="ccb-card">
-        <div class="ccb-card-title">
-          <span>番茄计时</span>
-          <span id="ccb-focus-summary" class="ccb-card-meta">今日 0 番茄 · 0 分钟</span>
-        </div>
-        <div class="ccb-pomo-presets">
-          <button class="ccb-pill" data-min="15" type="button">15m</button>
-          <button class="ccb-pill active" data-min="25" type="button">25m</button>
-          <button class="ccb-pill" data-min="45" type="button">45m</button>
-          <button class="ccb-pill" data-min="0" type="button">正计时</button>
-        </div>
-        <div class="ccb-row" style="margin-top:6px;">
-          <input id="ccb-pomo-custom-min" class="ccb-input" type="number" min="1" max="180" placeholder="自定义分钟 (1-180)" style="width:120px;">
-          <button id="ccb-pomo-custom-apply" class="ccb-btn" type="button">设为专注时长</button>
-        </div>
-      </div>
-
-      <div class="ccb-card">
-        <div class="ccb-card-title">
-          <span>形象与场景</span>
-          <span id="ccb-current-role-label" class="ccb-card-meta">小狗 CICI</span>
-        </div>
-        <select id="ccb-role-select" class="ccb-sr-only" aria-label="选择宠物形象"></select>
-        <select id="ccb-scene-select" class="ccb-sr-only" aria-label="选择老铁场景"></select>
-
-        <div class="ccb-picker-label">
-          <span>天气与场景</span>
-          <span id="ccb-current-scene-label">午后阳光</span>
-        </div>
-        <label class="ccb-toggle-line" style="margin-bottom:6px;">
-          <span>天气按本地时间自动切换</span>
-          <input id="ccb-scene-auto-sw" type="checkbox">
-        </label>
-        <div id="ccb-scene-strip" class="ccb-scene-strip" role="radiogroup" aria-label="选择老铁场景"></div>
-
-        <div class="ccb-picker-label">
-          <span>陪伴老铁与换装</span>
-          <span id="ccb-family-count"></span>
-        </div>
-        <label class="ccb-toggle-line" style="margin-bottom:6px;">
-          <span>固定角色随机换装</span>
-          <input id="ccb-outfit-auto-sw" type="checkbox">
-        </label>
-        <div id="ccb-family-tabs" class="ccb-family-tabs" role="tablist" aria-label="角色系列"></div>
-        <div id="ccb-role-grid" class="ccb-role-grid" role="radiogroup" aria-label="选择老铁形象"></div>
-
-        <label class="ccb-toggle-line">
-          <span>外部网页同步显示老铁</span>
-          <input id="ccb-web-pet-toggle" type="checkbox">
-        </label>
-      </div>
-
-      <div class="ccb-card">
-        <div class="ccb-card-title">
-          <span>老铁白噪音</span>
-          <div style="display:flex;align-items:center;gap:6px;">
-            <button id="ccb-noise-mute" class="ccb-btn ghost hidden" type="button">全部静音</button>
-            <span class="ccb-card-meta">离线可用</span>
+      <section id="ccb-tab-focus" class="ccb-tab-pane active" role="tabpanel" data-tab-pane="focus">
+        <div class="ccb-card">
+          <div class="ccb-card-title">
+            <span>番茄计时</span>
+            <span id="ccb-focus-summary" class="ccb-card-meta">今日 0 番茄 · 0 分钟</span>
+          </div>
+          <div id="ccb-pomo-presets" class="ccb-pomo-presets">
+            <button class="ccb-pill" data-min="15" type="button">15m</button>
+            <button class="ccb-pill active" data-min="25" type="button">25m</button>
+            <button class="ccb-pill" data-min="45" type="button">45m</button>
+            <button class="ccb-pill" data-min="0" type="button">正计时</button>
+          </div>
+          <div class="ccb-row" style="margin-top:4px;">
+            <input id="ccb-pomo-custom-min" class="ccb-input" type="number" min="1" max="180" placeholder="自定义分钟 (1-180)" aria-label="自定义专注分钟数">
+            <button id="ccb-pomo-custom-apply" class="ccb-btn" type="button">设为专注时长</button>
           </div>
         </div>
-        <div class="ccb-noise-row" data-noise-row="rain">
-          <label><input id="ccb-snd-rain" type="checkbox"> 雨声</label>
-          <input id="ccb-vol-rain" type="range" min="0" max="100" value="45" aria-label="雨声音量">
-          <span id="ccb-vol-rain-val" class="ccb-noise-vol">45%</span>
-        </div>
-        <div class="ccb-noise-row" data-noise-row="warm">
-          <label><input id="ccb-snd-warm" type="checkbox"> 暖风</label>
-          <input id="ccb-vol-warm" type="range" min="0" max="100" value="35" aria-label="暖风音量">
-          <span id="ccb-vol-warm-val" class="ccb-noise-vol">35%</span>
-        </div>
-        <div class="ccb-noise-row" data-noise-row="lofi">
-          <label><input id="ccb-snd-lofi" type="checkbox"> 氛围</label>
-          <input id="ccb-vol-lofi" type="range" min="0" max="100" value="30" aria-label="氛围音量">
-          <span id="ccb-vol-lofi-val" class="ccb-noise-vol">30%</span>
-        </div>
-      </div>
 
-      <div class="ccb-card">
-        <div class="ccb-card-title">
-          <span>AI 定制台词风格</span>
-          <span class="ccb-card-meta">BYOK</span>
+        <div class="ccb-card">
+          <div class="ccb-card-title">
+            <span>Lo-Fi 音乐</span>
+            <div class="ccb-title-right">
+              <span id="ccb-music-now" class="ccb-card-meta">10 首无版权 · 点击即播</span>
+              <button id="ccb-noise-mute" class="ccb-btn ghost hidden" type="button">全部静音</button>
+            </div>
+          </div>
+          <div class="ccb-vol-bar">
+            <span class="ccb-vol-label">音乐音量</span>
+            <input id="ccb-music-vol" type="range" min="0" max="100" value="55" aria-label="Lo-Fi 音乐音量">
+            <span id="ccb-music-vol-val" class="ccb-noise-vol">55%</span>
+          </div>
+          <div id="ccb-lofi-grid" class="ccb-disc-grid" role="radiogroup" aria-label="选择 Lo-Fi 音乐碟片"></div>
         </div>
-        <div class="ccb-row">
-          <input id="ccb-persona-input" class="ccb-input" type="text" placeholder="例：克制温柔的写作搭子…">
-          <button id="ccb-persona-gen" class="ccb-btn primary" type="button">生成</button>
+
+        <div class="ccb-card">
+          <div class="ccb-card-title">
+            <span>环境白噪音</span>
+            <span id="ccb-ambient-now" class="ccb-card-meta">10 种音效 · 单选播放</span>
+          </div>
+          <div class="ccb-vol-bar">
+            <span class="ccb-vol-label">音效音量</span>
+            <input id="ccb-ambient-vol" type="range" min="0" max="100" value="45" aria-label="环境白噪音音量">
+            <span id="ccb-ambient-vol-val" class="ccb-noise-vol">45%</span>
+          </div>
+          <div id="ccb-ambient-grid" class="ccb-disc-grid" role="radiogroup" aria-label="选择环境白噪音"></div>
         </div>
-        <div id="ccb-persona-status" class="ccb-status-note">当前风格：安静温柔的 Chill With You 陪伴搭子</div>
-      </div>
+      </section>
+
+      <section id="ccb-tab-dress" class="ccb-tab-pane" role="tabpanel" data-tab-pane="dress">
+        <div class="ccb-card ccb-card-dress">
+          <div class="ccb-card-title">
+            <span>形象与场景</span>
+            <span id="ccb-current-role-label" class="ccb-card-meta">小狗 CICI</span>
+          </div>
+          <select id="ccb-role-select" class="ccb-sr-only" aria-label="选择宠物形象"></select>
+          <select id="ccb-scene-select" class="ccb-sr-only" aria-label="选择老铁场景"></select>
+
+          <div class="ccb-picker-label">
+            <span>天气与场景</span>
+            <span id="ccb-current-scene-label">午后阳光</span>
+          </div>
+          <label class="ccb-toggle-line ccb-toggle-compact">
+            <span>天气按本地时间自动切换</span>
+            <input id="ccb-scene-auto-sw" type="checkbox">
+          </label>
+          <div id="ccb-scene-strip" class="ccb-scene-strip" role="radiogroup" aria-label="选择老铁场景"></div>
+
+          <div class="ccb-picker-label" style="margin-top:2px;">
+            <span>陪伴老铁与换装</span>
+            <span id="ccb-family-count"></span>
+          </div>
+          <label class="ccb-toggle-line ccb-toggle-compact">
+            <span>固定角色随机换装</span>
+            <input id="ccb-outfit-auto-sw" type="checkbox">
+          </label>
+          <div id="ccb-family-tabs" class="ccb-family-tabs" role="tablist" aria-label="角色系列"></div>
+          <div id="ccb-role-grid" class="ccb-role-grid" role="radiogroup" aria-label="选择老铁形象"></div>
+
+          <label class="ccb-toggle-line">
+            <span>外部网页同步显示老铁</span>
+            <input id="ccb-web-pet-toggle" type="checkbox">
+          </label>
+        </div>
+      </section>
+
+      <section id="ccb-tab-ai" class="ccb-tab-pane" role="tabpanel" data-tab-pane="ai">
+        <div class="ccb-card">
+          <div class="ccb-card-title">
+            <span>AI 定制台词风格</span>
+            <span class="ccb-card-meta">BYOK / Grok</span>
+          </div>
+          <div class="ccb-row">
+            <input id="ccb-persona-input" class="ccb-input" type="text" placeholder="例：克制温柔的写作搭子…" aria-label="输入定制宠物台词风格">
+            <button id="ccb-persona-gen" class="ccb-btn primary" type="button">生成</button>
+          </div>
+          <div class="ccb-style-presets" id="ccb-style-presets" aria-label="快捷风格预设">
+            <button type="button" class="ccb-style-chip" data-style="安静温柔的 Chill With You 写作搭子">温柔写作</button>
+            <button type="button" class="ccb-style-chip" data-style="嘴硬心软的毒舌代码督促官">毒舌督促</button>
+            <button type="button" class="ccb-style-chip" data-style="深夜电台风治愈系陪读主播">深夜电台</button>
+            <button type="button" class="ccb-style-chip" data-style="元气满满的二次元赛博老铁">元气老铁</button>
+          </div>
+          <div id="ccb-persona-status" class="ccb-status-note">当前风格：安静温柔的 Chill With You 陪伴搭子</div>
+        </div>
+
+        <div class="ccb-card">
+          <div class="ccb-card-title">
+            <span>今日工位记录与导出</span>
+            <span class="ccb-card-meta">PNG 卡片</span>
+          </div>
+          <div class="ccb-status-note">一键生成包含今日灵感收录、产出统计与当前老铁场景的分享卡片。</div>
+          <div class="ccb-row">
+            <button id="ccb-open-card-tab" class="ccb-btn primary" style="flex:1" type="button">生成老铁卡</button>
+            <button id="ccb-open-analytics-tab" class="ccb-btn" type="button">专注统计</button>
+          </div>
+        </div>
+      </section>
     </div>
   `;
   document.body.appendChild(panel);
@@ -477,11 +512,12 @@
     if (orbWrap.classList.contains("hidden")) return;
     const orbRect = orbWrap.getBoundingClientRect();
     const calcFn = logic.computeOrbPopoverRect;
+    const targetW = 416;
     const layout =
       typeof calcFn === "function"
         ? calcFn({
             orbRect,
-            panelWidth: 336,
+            panelWidth: targetW,
             viewportW: window.innerWidth,
             viewportH: window.innerHeight,
             gap: 10,
@@ -489,11 +525,11 @@
           })
         : {
             placement: orbRect.top > window.innerHeight / 2 ? "above" : "below",
-            left: Math.max(10, Math.min(window.innerWidth - 346, orbRect.right - 336)),
+            left: Math.max(10, Math.min(window.innerWidth - targetW - 10, orbRect.right - targetW)),
             anchorY: orbRect.top > window.innerHeight / 2 ? "bottom" : "top",
             offsetY: orbRect.top > window.innerHeight / 2 ? window.innerHeight - orbRect.top + 10 : orbRect.bottom + 10,
-            maxHeight: 520,
-            width: Math.min(336, window.innerWidth - 20),
+            maxHeight: Math.min(710, window.innerHeight - 150),
+            width: Math.min(targetW, window.innerWidth - 20),
           };
 
     panel.style.width = `${layout.width}px`;
@@ -506,7 +542,7 @@
       panel.style.top = "auto";
       panel.style.bottom = `${layout.offsetY}px`;
     }
-    panel.style.maxHeight = `${layout.maxHeight}px`;
+    panel.style.maxHeight = `${Math.min(710, layout.maxHeight)}px`;
   }
 
   function setPanelOpen(nextOpen) {
@@ -821,144 +857,179 @@
     }
   }, 5000);
 
-  // ── 8. 白噪音混音器 ──
-  let audioCtx = null;
-  const activeTracks = {};
+  // ── 8. 面板 3 标签切换 + Chill With You 风格 CD 碟片音频引擎（10 首无版权 Lo-Fi + 10 种柔和环境音效） ──
+  let activePanelTab = "focus";
+  try {
+    const savedTab = window.localStorage.getItem(PANEL_TAB_KEY);
+    activePanelTab = audioCatalog ? audioCatalog.resolvePanelTab(savedTab) : (savedTab || "focus");
+  } catch (_) {}
 
-  function ensureAudioCtx() {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state === "suspended") audioCtx.resume();
-    return audioCtx;
-  }
-
-  function createNoiseBuffer(ctx, type) {
-    const len = ctx.sampleRate * 3;
-    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-    const data = buf.getChannelData(0);
-    let last = 0;
-    for (let i = 0; i < len; i++) {
-      const white = Math.random() * 2 - 1;
-      if (type === "warm") {
-        last = (last + 0.02 * white) / 1.02;
-        data[i] = last * 3.2;
-      } else {
-        data[i] = white * 0.25;
-      }
-    }
-    return buf;
-  }
-
-  function startWebAudioTrack(name, vol) {
-    const ctx = ensureAudioCtx();
-    const gain = ctx.createGain();
-    gain.gain.value = (vol / 100) * 0.35;
-    gain.connect(ctx.destination);
-
-    if (name === "lofi") {
-      const freqs = [220, 277.18, 329.63];
-      const oscs = freqs.map((f) => {
-        const o = ctx.createOscillator();
-        o.type = "sine";
-        o.frequency.value = f;
-        const g = ctx.createGain();
-        g.gain.value = 0.06;
-        o.connect(g);
-        g.connect(gain);
-        o.start();
-        return o;
-      });
-      activeTracks[name] = {
-        setVol: (v) => { gain.gain.value = (v / 100) * 0.35; },
-        stop: () => { oscs.forEach((o) => o.stop()); gain.disconnect(); },
-      };
-    } else {
-      const src = ctx.createBufferSource();
-      src.buffer = createNoiseBuffer(ctx, name);
-      src.loop = true;
-      const filter = ctx.createBiquadFilter();
-      filter.type = name === "rain" ? "bandpass" : "lowpass";
-      filter.frequency.value = name === "rain" ? 1100 : 420;
-      src.connect(filter);
-      filter.connect(gain);
-      src.start();
-      activeTracks[name] = {
-        setVol: (v) => { gain.gain.value = (v / 100) * 0.35; },
-        stop: () => { src.stop(); gain.disconnect(); },
-      };
-    }
-  }
-
-  function syncMuteAllVisibility() {
-    const anyOn = ["rain", "warm", "lofi"].some((n) => $(`ccb-snd-${n}`).checked);
-    if (muteAllBtn) muteAllBtn.classList.toggle("hidden", !anyOn);
-  }
-
-  function toggleNoise(name, enabled, vol) {
-    const row = panel.querySelector(`.ccb-noise-row[data-noise-row="${name}"]`);
-    if (row) row.classList.toggle("is-active", enabled);
-    syncMuteAllVisibility();
-
-    if (!enabled) {
-      if (activeTracks[name]) {
-        try { activeTracks[name].stop(); } catch (_) {}
-        delete activeTracks[name];
-      }
-      return;
-    }
-    if (activeTracks[name]) {
-      activeTracks[name].setVol(vol);
-      return;
-    }
-    const audio = new Audio(assetUrl(`audio/${name}.mp3`));
-    audio.loop = true;
-    audio.volume = Math.max(0, Math.min(1, vol / 100));
-    audio.play().then(() => {
-      activeTracks[name] = {
-        setVol: (v) => { audio.volume = Math.max(0, Math.min(1, v / 100)); },
-        stop: () => { audio.pause(); audio.currentTime = 0; },
-      };
-    }).catch(() => {
-      startWebAudioTrack(name, vol);
+  function setPanelTab(tabId, persist) {
+    activePanelTab = audioCatalog ? audioCatalog.resolvePanelTab(tabId) : tabId;
+    panel.querySelectorAll(".ccb-panel-tab").forEach((btn) => {
+      const isAct = btn.dataset.panelTab === activePanelTab;
+      btn.classList.toggle("active", isAct);
+      btn.setAttribute("aria-selected", String(isAct));
     });
+    panel.querySelectorAll(".ccb-tab-pane").forEach((pane) => {
+      pane.classList.toggle("active", pane.dataset.tabPane === activePanelTab);
+    });
+    const scrollBody = $("ccb-expand-body");
+    if (scrollBody) scrollBody.scrollTop = 0;
+    if (persist) {
+      try { window.localStorage.setItem(PANEL_TAB_KEY, activePanelTab); } catch (_) {}
+    }
   }
 
-  ["rain", "warm", "lofi"].forEach((name) => {
-    const chk = $(`ccb-snd-${name}`);
-    const vol = $(`ccb-vol-${name}`);
-    const valEl = $(`ccb-vol-${name}-val`);
-    chk.addEventListener("change", () => toggleNoise(name, chk.checked, Number(vol.value)));
-    vol.addEventListener("input", () => {
-      if (valEl) valEl.textContent = `${vol.value}%`;
-      if (chk.checked) toggleNoise(name, true, Number(vol.value));
-    });
+  panel.querySelectorAll(".ccb-panel-tab").forEach((btn) => {
+    btn.addEventListener("click", () => setPanelTab(btn.dataset.panelTab, true));
   });
+  setPanelTab(activePanelTab, false);
 
-  if (muteAllBtn) {
-    muteAllBtn.addEventListener("click", () => {
-      ["rain", "warm", "lofi"].forEach((name) => {
-        const chk = $(`ccb-snd-${name}`);
-        if (chk.checked) {
-          chk.checked = false;
-          toggleNoise(name, false, 0);
-        }
+  let savedVols = { music: 55, ambient: 45 };
+  try {
+    const rawVol = window.localStorage.getItem(AUDIO_VOL_KEY);
+    if (rawVol) {
+      const parsed = JSON.parse(rawVol);
+      if (parsed && Number.isFinite(parsed.music)) savedVols.music = parsed.music;
+      if (parsed && Number.isFinite(parsed.ambient)) savedVols.ambient = parsed.ambient;
+    }
+  } catch (_) {}
+
+  const audioCtrl = audioCatalog
+    ? audioCatalog.createAudioController({
+        assetUrl,
+        musicVolume: savedVols.music,
+        ambientVolume: savedVols.ambient,
+      })
+    : null;
+
+  const lofiGridEl = $("ccb-lofi-grid");
+  const ambientGridEl = $("ccb-ambient-grid");
+  const musicVolInput = $("ccb-music-vol");
+  const musicVolVal = $("ccb-music-vol-val");
+  const ambientVolInput = $("ccb-ambient-vol");
+  const ambientVolVal = $("ccb-ambient-vol-val");
+  const musicNowEl = $("ccb-music-now");
+  const ambientNowEl = $("ccb-ambient-now");
+
+  if (musicVolInput) musicVolInput.value = String(savedVols.music);
+  if (musicVolVal) musicVolVal.textContent = `${savedVols.music}%`;
+  if (ambientVolInput) ambientVolInput.value = String(savedVols.ambient);
+  if (ambientVolVal) ambientVolVal.textContent = `${savedVols.ambient}%`;
+
+  function saveAudioVolumes() {
+    if (!audioCtrl) return;
+    const st = audioCtrl.getState();
+    try {
+      window.localStorage.setItem(AUDIO_VOL_KEY, JSON.stringify({ music: st.musicVolume, ambient: st.ambientVolume }));
+    } catch (_) {}
+  }
+
+  function createDiscTile(item, isPlaying, onClick) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "ccb-disc-tile" + (isPlaying ? " is-playing" : "");
+    btn.setAttribute("role", "radio");
+    btn.setAttribute("aria-checked", String(isPlaying));
+    btn.setAttribute("aria-label", `${item.title} ${item.sub}`);
+    btn.title = `${item.title} · ${item.sub}`;
+    const [c1, c2, c3] = item.colors || ["#1e293b", "#334155", "#f59e0b"];
+    btn.innerHTML = `
+      <span class="ccb-disc-art" style="--disc-c1:${c1};--disc-c2:${c2};--disc-c3:${c3};" aria-hidden="true">
+        <span class="ccb-disc-vinyl">
+          <span class="ccb-disc-label"></span>
+        </span>
+      </span>
+      <span class="ccb-disc-title">${item.title}</span>
+      <span class="ccb-disc-sub">${item.sub}</span>
+    `;
+    btn.addEventListener("click", onClick);
+    return btn;
+  }
+
+  function renderAudioGrids() {
+    if (!audioCatalog || !audioCtrl) return;
+    const st = audioCtrl.getState();
+
+    if (lofiGridEl) {
+      lofiGridEl.innerHTML = "";
+      audioCatalog.LOFI_TRACKS.forEach((track) => {
+        const playing = st.musicId === track.id;
+        lofiGridEl.appendChild(
+          createDiscTile(track, playing, () => {
+            audioCtrl.selectMusic(track.id);
+            renderAudioGrids();
+          })
+        );
       });
+    }
+
+    if (ambientGridEl) {
+      ambientGridEl.innerHTML = "";
+      audioCatalog.AMBIENT_SOUNDS.forEach((snd) => {
+        const playing = st.ambientId === snd.id;
+        ambientGridEl.appendChild(
+          createDiscTile(snd, playing, () => {
+            audioCtrl.selectAmbient(snd.id);
+            renderAudioGrids();
+          })
+        );
+      });
+    }
+
+    if (musicNowEl) {
+      const curTrack = audioCatalog.getTrackById(audioCatalog.LOFI_TRACKS, st.musicId);
+      musicNowEl.textContent = curTrack ? `播放中：${curTrack.title}` : "10 首无版权 · 点击即播";
+    }
+    if (ambientNowEl) {
+      const curAmb = audioCatalog.getTrackById(audioCatalog.AMBIENT_SOUNDS, st.ambientId);
+      ambientNowEl.textContent = curAmb ? `播放中：${curAmb.title}` : "10 种音效 · 单选播放";
+    }
+    if (muteAllBtn) {
+      muteAllBtn.classList.toggle("hidden", !st.anyPlaying);
+    }
+  }
+
+  if (musicVolInput && audioCtrl) {
+    musicVolInput.addEventListener("input", () => {
+      const v = audioCtrl.setMusicVolume(Number(musicVolInput.value));
+      if (musicVolVal) musicVolVal.textContent = `${v}%`;
+      saveAudioVolumes();
     });
   }
+  if (ambientVolInput && audioCtrl) {
+    ambientVolInput.addEventListener("input", () => {
+      const v = audioCtrl.setAmbientVolume(Number(ambientVolInput.value));
+      if (ambientVolVal) ambientVolVal.textContent = `${v}%`;
+      saveAudioVolumes();
+    });
+  }
+  if (muteAllBtn && audioCtrl) {
+    muteAllBtn.addEventListener("click", () => {
+      audioCtrl.stopAll();
+      renderAudioGrids();
+    });
+  }
+  renderAudioGrids();
 
   function playChime() {
     try {
-      const ctx = ensureAudioCtx();
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      const ctx = new Ctx();
       const o = ctx.createOscillator();
       const g = ctx.createGain();
       o.type = "sine";
       o.frequency.setValueAtTime(528, ctx.currentTime);
       o.frequency.exponentialRampToValueAtTime(660, ctx.currentTime + 0.35);
-      g.gain.setValueAtTime(0.16, ctx.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.0);
+      g.gain.setValueAtTime(0.14, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.95);
       o.connect(g);
       g.connect(ctx.destination);
       o.start();
-      o.stop(ctx.currentTime + 1.05);
+      o.stop(ctx.currentTime + 1.0);
+      setTimeout(() => { try { ctx.close(); } catch (_) {} }, 1200);
     } catch (_) {}
   }
 
@@ -1007,10 +1078,10 @@
     renderFocusSummary();
   }
 
-  panel.querySelectorAll(".ccb-pill").forEach((btn) => {
+  panel.querySelectorAll("#ccb-pomo-presets .ccb-pill").forEach((btn) => {
     btn.addEventListener("click", () => {
       if (pomoRunning) return;
-      panel.querySelectorAll(".ccb-pill").forEach((b) => b.classList.remove("active"));
+      panel.querySelectorAll("#ccb-pomo-presets .ccb-pill").forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
       pomoPresetMin = Number(btn.dataset.min) || 0;
       pomoSec = pomoPresetMin * 60;
@@ -1077,7 +1148,17 @@
     chrome.storage.local.set({ ccBuddyWebPetEnabled: enabled });
   });
 
-  // ── 11. AI 定制宠物风格 ──
+  // ── 11. AI 定制宠物风格（支持快捷预设一键填入） ──
+  $("ccb-style-presets")?.addEventListener("click", (e) => {
+    const chip = e.target.closest(".ccb-style-chip");
+    if (!chip) return;
+    const input = $("ccb-persona-input");
+    if (input) {
+      input.value = chip.dataset.style || "";
+      input.focus();
+    }
+  });
+
   $("ccb-persona-gen").addEventListener("click", async () => {
     const style = ($("ccb-persona-input").value || "").trim();
     if (!style) {
@@ -1116,35 +1197,39 @@
   }
 
   let cardTheme = "dark";
+  const CARD_FONT_STACK = '"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif';
   const CARD_STYLES = {
     dark: {
-      bg: ["#0f172a", "#1e293b"], bgAlpha: 0.42, frame: "rgba(255,255,255,0.14)",
-      title: "#f8fafc", sub: "rgba(226,232,240,0.75)",
-      boxBg: "rgba(255,255,255,0.08)", boxBorder: "rgba(255,255,255,0.12)",
-      label: "rgba(226,232,240,0.72)", val: "#fbbf24", quote: "#e2e8f0", footer: "rgba(148,163,184,0.75)",
+      bg: ["#0f172a", "#1e293b"], bgAlpha: 0.88, frame: "rgba(255,255,255,0.22)",
+      title: "#ffffff", sub: "#e2e8f0",
+      boxBg: "rgba(15,23,42,0.78)", boxBorder: "rgba(226,232,240,0.24)",
+      label: "#f1f5f9", val: "#fbbf24", quote: "#f8fafc", footer: "#cbd5e1",
     },
     mono: {
-      bg: ["#ffffff", "#f4f4f5"], bgAlpha: 0.12, frame: "#111111",
-      title: "#09090b", sub: "#52525b",
-      boxBg: "#fafafa", boxBorder: "#18181b",
-      label: "#52525b", val: "#09090b", quote: "#27272a", footer: "#71717a",
+      bg: ["#ffffff", "#f4f4f5"], bgAlpha: 0.92, frame: "#111111",
+      title: "#09090b", sub: "#27272a",
+      boxBg: "#ffffff", boxBorder: "#18181b",
+      label: "#27272a", val: "#09090b", quote: "#18181b", footer: "#3f3f46",
     },
     anime: {
-      bg: ["#fffdf7", "#ffedf4"], bgAlpha: 0.2, frame: "#1e182e",
-      title: "#1e182e", sub: "#6b5b7b",
-      boxBg: "rgba(255,255,255,0.88)", boxBorder: "#1e182e",
-      label: "#6b5b7b", val: "#e11d48", quote: "#3b2c4e", footer: "#7c6b8e",
+      bg: ["#fffdf7", "#ffedf4"], bgAlpha: 0.90, frame: "#1e182e",
+      title: "#1e182e", sub: "#433457",
+      boxBg: "rgba(255,255,255,0.95)", boxBorder: "#1e182e",
+      label: "#3b2c4e", val: "#e11d48", quote: "#2e1f40", footer: "#524168",
     },
     warm: {
-      bg: ["#fdf8f1", "#f3e8d8"], bgAlpha: 0.18, frame: "#8c6d46",
-      title: "#3e2f1c", sub: "#7a6348",
-      boxBg: "rgba(255,252,245,0.86)", boxBorder: "rgba(140,109,70,0.35)",
-      label: "#7a6348", val: "#9a5b13", quote: "#4a3822", footer: "#8c7456",
+      bg: ["#fdf8f1", "#f3e8d8"], bgAlpha: 0.91, frame: "#785a36",
+      title: "#2e2112", sub: "#594329",
+      boxBg: "rgba(255,253,248,0.94)", boxBorder: "rgba(120,90,54,0.45)",
+      label: "#4d3921", val: "#9a5b13", quote: "#3b2c1a", footer: "#664f33",
     },
   };
 
   async function renderWorkstationCard() {
-    const stored = await chrome.storage.local.get(["ccLibrary", "ccBuddyFocusStats", "ccPetGrowth"]);
+    let stored = {};
+    try {
+      stored = await chrome.storage.local.get(["ccLibrary", "ccBuddyFocusStats", "ccPetGrowth"]);
+    } catch (_) {}
     const lib = Array.isArray(stored.ccLibrary) ? stored.ccLibrary : [];
     const totalCollected = lib.length;
     const totalOrganized = lib.filter((x) => x && (x.status === "read" || x.analysis || x.deepAnalysis)).length;
@@ -1170,16 +1255,17 @@
     const ctx = canvas.getContext("2d");
     const W = canvas.width;
     const H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
 
     const sceneObj = getSceneMeta(currentScene);
-    const bgImg = await loadImg(assetUrl(sceneObj.file));
+    const bgImg = await loadImg(sceneObj.file);
     if (bgImg) {
       ctx.drawImage(bgImg, 0, 0, W, H);
     }
 
     // 高对比度遮罩层盖在背景图上方，确保所有文字清晰锐利
     ctx.save();
-    ctx.globalAlpha = cardTheme === "dark" ? 0.84 : 0.90;
+    ctx.globalAlpha = pal.bgAlpha;
     const grad = ctx.createLinearGradient(0, 0, W, H);
     grad.addColorStop(0, pal.bg[0]);
     grad.addColorStop(1, pal.bg[1]);
@@ -1194,12 +1280,12 @@
     ctx.stroke();
 
     ctx.fillStyle = pal.title;
-    ctx.font = '700 40px "Plus Jakarta Sans", system-ui, -apple-system, sans-serif';
+    ctx.font = `700 42px ${CARD_FONT_STACK}`;
     ctx.fillText("CCbuddy · 赛博老铁卡", 64, 98);
 
     ctx.fillStyle = pal.sub;
-    ctx.font = '500 20px "Plus Jakarta Sans", system-ui, -apple-system, sans-serif';
-    ctx.fillText(`${todayKey()}  ·  ${getRoleMeta(currentRole).label} 值班中  ·  ${sceneObj.label}`, 64, 138);
+    ctx.font = `600 22px ${CARD_FONT_STACK}`;
+    ctx.fillText(`${todayKey()}  ·  ${getRoleMeta(currentRole).label} 值班中  ·  ${sceneObj.label}`, 64, 140);
 
     const metrics = [
       { label: "灵感收录", val: `${totalCollected} 条` },
@@ -1212,23 +1298,23 @@
       const col = i % 2;
       const row = Math.floor(i / 2);
       const x = 64 + col * 336;
-      const y = 186 + row * 146;
+      const y = 186 + row * 150;
 
       ctx.fillStyle = pal.boxBg;
       ctx.strokeStyle = pal.boxBorder;
-      ctx.lineWidth = cardTheme === "anime" ? 3 : 1.5;
+      ctx.lineWidth = cardTheme === "anime" ? 3 : 2;
       ctx.beginPath();
-      ctx.roundRect(x, y, 310, 122, 16);
+      ctx.roundRect(x, y, 312, 128, 16);
       ctx.fill();
       ctx.stroke();
 
       ctx.fillStyle = pal.label;
-      ctx.font = '500 18px "Plus Jakarta Sans", system-ui, -apple-system, sans-serif';
-      ctx.fillText(m.label, x + 24, y + 44);
+      ctx.font = `600 22px ${CARD_FONT_STACK}`;
+      ctx.fillText(m.label, x + 24, y + 46);
 
       ctx.fillStyle = pal.val;
-      ctx.font = '700 32px "Plus Jakarta Sans", system-ui, -apple-system, sans-serif';
-      ctx.fillText(m.val, x + 24, y + 92);
+      ctx.font = `700 34px ${CARD_FONT_STACK}`;
+      ctx.fillText(m.val, x + 24, y + 98);
     });
 
     const petX = 790;
@@ -1252,8 +1338,8 @@
     }
 
     ctx.fillStyle = pal.footer;
-    ctx.font = '500 17px "Plus Jakarta Sans", system-ui, -apple-system, sans-serif';
-    ctx.fillText("CCbuddy 赛博老铁 · Local-First Companion Desk", 64, 598);
+    ctx.font = `600 19px ${CARD_FONT_STACK}`;
+    ctx.fillText("CCbuddy 赛博老铁 · Local-First Companion Desk", 64, 602);
 
     $("ccb-card-preview").src = canvas.toDataURL("image/png");
   }
@@ -1272,17 +1358,24 @@
       const canvas = $("ccb-card-canvas");
       const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
       await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
-      btn.textContent = "✅ 已复制图片";
-      setTimeout(() => { btn.textContent = "📋 复制图片"; }, 1800);
+      btn.textContent = "已复制图片";
+      setTimeout(() => { btn.textContent = "复制图片"; }, 1800);
     } catch (_) {
       btn.textContent = "复制失败，请点下载";
-      setTimeout(() => { btn.textContent = "📋 复制图片"; }, 2000);
+      setTimeout(() => { btn.textContent = "复制图片"; }, 2000);
     }
   });
 
-  $("ccb-open-card").addEventListener("click", async () => {
+  async function openCardModal() {
     await renderWorkstationCard();
     cardModal.classList.remove("hidden");
+  }
+  $("ccb-open-card").addEventListener("click", openCardModal);
+  $("ccb-open-card-tab")?.addEventListener("click", openCardModal);
+  $("ccb-open-analytics-tab")?.addEventListener("click", () => {
+    if (typeof window.__CCBuddyOpenAnalytics === "function") {
+      window.__CCBuddyOpenAnalytics();
+    }
   });
   $("ccb-card-close").addEventListener("click", () => cardModal.classList.add("hidden"));
   $("ccb-card-close-btn").addEventListener("click", () => cardModal.classList.add("hidden"));
@@ -1315,7 +1408,7 @@
       if (pomoRunning) return;
       const v = Math.max(1, Math.min(180, Math.round(Number(customMinInput.value) || 0)));
       if (!v) return;
-      panel.querySelectorAll(".ccb-pill").forEach((b) => b.classList.remove("active"));
+      panel.querySelectorAll("#ccb-pomo-presets .ccb-pill").forEach((b) => b.classList.remove("active"));
       pomoPresetMin = v;
       pomoSec = v * 60;
       renderPomo();

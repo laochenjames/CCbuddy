@@ -330,7 +330,7 @@ html[data-theme="anime"] .ccb-orb-toggle-btn.is-open {
 .ccb-desk-panel {
   position: fixed;
   z-index: 905;
-  width: 336px;
+  width: 416px;
   max-width: calc(100vw - 20px);
   background: var(--surface, #ffffff);
   color: var(--ink, #18181b);
@@ -453,6 +453,51 @@ html[data-theme="anime"] .ccb-orb-toggle-btn.is-open {
   gap: 6px;
 }
 
+/* 3-Tab Panel Navigation Bar */
+.ccb-panel-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 6px 10px;
+  background: var(--surface-subtle, #f4f4f5);
+  border-bottom: 1px solid var(--divider, #ececef);
+  flex-shrink: 0;
+}
+
+.ccb-panel-tab {
+  padding: 6px 4px;
+  border-radius: var(--radius-ctrl, 7px);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-muted, #71717a);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  text-align: center;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.ccb-panel-tab:hover {
+  color: var(--ink, #18181b);
+  background: var(--surface-hover, rgba(255, 255, 255, 0.6));
+}
+
+.ccb-panel-tab.active {
+  background: var(--surface, #ffffff);
+  color: var(--ink, #18181b);
+  border-color: var(--border, #e4e4e7);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+}
+
+html[data-theme="anime"] .ccb-panel-tab.active {
+  background: #fef08a;
+  color: #18181b;
+  border-color: #18181b;
+  box-shadow: 1.5px 1.5px 0 #18181b;
+}
+
 /* Scrollable Controls Body */
 .ccb-expand-body {
   flex: 1;
@@ -463,6 +508,23 @@ html[data-theme="anime"] .ccb-orb-toggle-btn.is-open {
   gap: 10px;
   background: var(--surface-subtle, #f4f4f5);
   scrollbar-width: thin;
+}
+
+.ccb-tab-pane {
+  display: none;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ccb-tab-pane.active {
+  display: flex;
+}
+
+.ccb-title-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
 }
 
 .ccb-card {
@@ -642,9 +704,9 @@ html[data-theme="anime"] .ccb-pill.active {
 
 .ccb-scene-thumb {
   position: relative;
-  flex: 0 0 74px;
-  height: 46px;
-  border-radius: 7px;
+  flex: 0 0 76px;
+  height: 76px;
+  border-radius: 9px;
   overflow: hidden;
   border: 2px solid transparent;
   padding: 0;
@@ -673,8 +735,8 @@ html[data-theme="anime"] .ccb-pill.active {
   left: 0;
   right: 0;
   bottom: 0;
-  padding: 2px 4px;
-  font-size: 10px;
+  padding: 4px 4px 3px;
+  font-size: 10.5px;
   font-weight: 600;
   color: #ffffff;
   background: linear-gradient(180deg, transparent, rgba(12, 15, 21, 0.82));
@@ -698,7 +760,7 @@ html[data-theme="anime"] .ccb-pill.active {
 }
 
 .ccb-family-tab {
-  padding: 4px 8px;
+  padding: 4px 7px;
   border-radius: var(--radius-ctrl, 7px);
   border: 1px solid transparent;
   background: var(--surface-subtle, #f4f4f5);
@@ -723,10 +785,14 @@ html[data-theme="anime"] .ccb-pill.active {
 .ccb-role-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 6px;
-  max-height: 132px;
+  grid-auto-rows: max-content;
+  align-content: start;
+  align-items: start;
+  gap: 7px;
+  min-height: 220px;
+  max-height: 316px;
   overflow-y: auto;
-  padding: 2px 1px;
+  padding: 3px 2px;
   scrollbar-width: thin;
 }
 
@@ -734,8 +800,8 @@ html[data-theme="anime"] .ccb-pill.active {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
-  padding: 5px 4px 4px;
+  gap: 3px;
+  padding: 6px 4px 5px;
   border-radius: 8px;
   border: 1.5px solid var(--border, #e4e4e7);
   background: var(--surface-subtle, #f4f4f5);
@@ -756,14 +822,14 @@ html[data-theme="anime"] .ccb-pill.active {
 }
 
 .ccb-role-tile img {
-  width: 42px;
-  height: 42px;
+  width: 48px;
+  height: 48px;
   object-fit: contain;
   display: block;
 }
 
 .ccb-role-tile span {
-  font-size: 10px;
+  font-size: 10.5px;
   font-weight: 600;
   max-width: 100%;
   white-space: nowrap;
@@ -772,66 +838,28 @@ html[data-theme="anime"] .ccb-pill.active {
   font-variant-numeric: tabular-nums;
 }
 
-/* White Noise Mixer */
-.ccb-noise-row {
+/* Chill With You Style CD / Vinyl Disc Audio Selector */
+@keyframes ccb-disc-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.ccb-vol-bar {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 4px 6px;
-  border-radius: 7px;
-  font-size: 12px;
-  color: var(--ink-secondary, #3f3f46);
-  transition: background-color 140ms ease;
+  padding: 2px 2px 4px;
 }
 
-.ccb-noise-row.is-active {
-  background: var(--surface-subtle, #f4f4f5);
-  color: var(--ink, #18181b);
-}
-
-.ccb-noise-row label {
-  width: 58px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  cursor: pointer;
+.ccb-vol-label {
+  font-size: 11px;
   font-weight: 600;
+  color: var(--ink-muted, #71717a);
   white-space: nowrap;
   flex-shrink: 0;
 }
 
-.ccb-noise-row input[type="checkbox"] {
-  appearance: none;
-  -webkit-appearance: none;
-  width: 15px;
-  height: 15px;
-  border-radius: 4px;
-  border: 1.5px solid var(--border-strong, #a1a1aa);
-  background: var(--surface, #ffffff);
-  cursor: pointer;
-  position: relative;
-  flex-shrink: 0;
-  transition: background-color 140ms ease, border-color 140ms ease;
-}
-
-.ccb-noise-row input[type="checkbox"]:checked {
-  background: var(--accent, #18181b);
-  border-color: var(--accent, #18181b);
-}
-
-.ccb-noise-row input[type="checkbox"]:checked::after {
-  content: "";
-  position: absolute;
-  left: 4px;
-  top: 1px;
-  width: 4px;
-  height: 8px;
-  border: solid var(--accent-ink, #ffffff);
-  border-width: 0 1.8px 1.8px 0;
-  transform: rotate(42deg);
-}
-
-.ccb-noise-row input[type="range"] {
+.ccb-vol-bar input[type="range"] {
   flex: 1;
   min-width: 0;
   accent-color: var(--accent, #18181b);
@@ -839,13 +867,168 @@ html[data-theme="anime"] .ccb-pill.active {
 }
 
 .ccb-noise-vol {
-  width: 32px;
+  width: 34px;
   text-align: right;
   font-size: 11px;
   font-family: var(--font-mono, monospace);
   font-variant-numeric: tabular-nums;
   color: var(--ink-muted, #71717a);
   flex-shrink: 0;
+}
+
+.ccb-disc-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.ccb-disc-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 2px 5px;
+  border-radius: 9px;
+  border: 1.5px solid var(--border, #e4e4e7);
+  background: var(--surface-subtle, #f4f4f5);
+  color: var(--ink-secondary, #3f3f46);
+  cursor: pointer;
+  text-align: center;
+  transition: border-color 140ms ease, background-color 140ms ease, transform 140ms ease;
+}
+
+.ccb-disc-tile:hover {
+  border-color: var(--border-strong, #a1a1aa);
+  background: var(--surface-hover, #f8f8f9);
+  transform: translateY(-1px);
+}
+
+.ccb-disc-tile.is-playing {
+  border-color: var(--accent, #18181b);
+  background: var(--accent-soft, #ededf0);
+  color: var(--ink, #18181b);
+}
+
+html[data-theme="anime"] .ccb-disc-tile.is-playing {
+  background: #fef08a;
+  border-color: #18181b;
+  color: #18181b;
+  box-shadow: 1.5px 1.5px 0 #18181b;
+}
+
+.ccb-disc-art {
+  width: 38px;
+  height: 38px;
+  border-radius: 7px;
+  background: linear-gradient(135deg, var(--disc-c1, #1e293b), var(--disc-c2, #334155));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+  flex-shrink: 0;
+}
+
+.ccb-disc-vinyl {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background:
+    conic-gradient(
+      from 25deg,
+      rgba(255, 255, 255, 0.24) 0deg 28deg,
+      transparent 52deg 180deg,
+      rgba(255, 255, 255, 0.18) 196deg 222deg,
+      transparent 248deg 360deg
+    ),
+    repeating-radial-gradient(
+      circle at center,
+      rgba(255, 255, 255, 0.12) 0px,
+      rgba(255, 255, 255, 0.12) 1px,
+      rgba(10, 12, 18, 0.92) 2px,
+      rgba(10, 12, 18, 0.92) 4px
+    );
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35);
+}
+
+.ccb-disc-tile.is-playing .ccb-disc-vinyl {
+  animation: ccb-disc-spin 5s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ccb-disc-tile.is-playing .ccb-disc-vinyl {
+    animation: none;
+  }
+}
+
+.ccb-disc-label {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--disc-c3, #f59e0b);
+  box-shadow: inset 0 0 0 3px var(--disc-c3, #f59e0b), inset 0 0 0 4.5px rgba(10, 12, 18, 0.85);
+}
+
+.ccb-disc-title {
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ccb-disc-sub {
+  font-size: 9.5px;
+  font-weight: 500;
+  color: var(--ink-muted, #71717a);
+  line-height: 1.1;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ccb-disc-tile.is-playing .ccb-disc-sub {
+  color: var(--ink-secondary, #3f3f46);
+}
+
+/* AI Style Quick Presets */
+.ccb-style-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.ccb-style-chip {
+  padding: 4px 8px;
+  border-radius: var(--radius-ctrl, 7px);
+  border: 1px solid var(--border, #e4e4e7);
+  background: var(--surface-subtle, #f4f4f5);
+  color: var(--ink-secondary, #3f3f46);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
+}
+
+.ccb-style-chip:hover {
+  border-color: var(--accent, #18181b);
+  color: var(--ink, #18181b);
+  background: var(--surface-hover, #f8f8f9);
+}
+
+.ccb-toggle-compact {
+  padding-top: 0;
+  border-top: none;
+  margin-bottom: 2px;
 }
 
 .ccb-status-note {
@@ -1030,15 +1213,13 @@ html[data-theme="obsidian"] .ccb-desk-fab-timer {
 }
 
 
-/* 老铁卡预览弹窗加宽 + 锐化渲染，避免缩略预览文字发虚 */
+/* 老铁卡预览弹窗加宽 + 平滑抗锯齿缩放（移除 -webkit-optimize-contrast 防止中文细笔画发虚发淡） */
 .ccb-card-dialog {
-  max-width: 740px !important;
-  width: min(92vw, 740px) !important;
+  max-width: 780px !important;
+  width: min(92vw, 780px) !important;
 }
 .ccb-card-preview {
   width: 100% !important;
   height: auto !important;
-  image-rendering: -webkit-optimize-contrast !important;
-  transform: translateZ(0);
+  image-rendering: auto !important;
 }
-

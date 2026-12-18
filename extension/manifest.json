@@ -57,6 +57,7 @@
         "shared.js",
         "i18n.js",
         "theme-logic.js",
+        "audio_catalog.js",
         "companion_desk.js",
         "content.js"
       ],
@@ -72,6 +73,7 @@
       ],
       "js": [
         "theme-logic.js",
+        "audio_catalog.js",
         "companion_desk.js",
         "content_zhihu.js"
       ],
@@ -82,7 +84,8 @@
     {
       "resources": [
         "sprites/*",
-        "scenes/*"
+        "scenes/*",
+        "audio/*"
       ],
       "matches": [
         "https://x.com/*",
