@@ -12,15 +12,50 @@
     { id: "chabit", label: "小狗 CICI" },
     { id: "chabit2", label: "小狗 CICI · 2" },
     { id: "grok", label: "Grok 搭子" },
-    ...Array.from({ length: 11 }, (_, i) => ({ id: `grok${i + 2}`, label: `Grok · ${i + 2}` })),
+    ...Array.from({ length: 12 }, (_, i) => ({ id: `grok${i + 2}`, label: `Grok · 时装 ${i + 1}` })),
     { id: "deepseek", label: "DeepSeek 搭子" },
-    ...Array.from({ length: 10 }, (_, i) => ({ id: `deepseek${i + 2}`, label: `DeepSeek · ${i + 2}` })),
-    ...Array.from({ length: 13 }, (_, i) => ({ id: `xiaoc${i + 1}`, label: `小C · ${i + 1}` })),
-    ...Array.from({ length: 11 }, (_, i) => ({ id: `maomao${i + 1}`, label: `猫猫 · ${i + 1}` })),
-    ...Array.from({ length: 13 }, (_, i) => ({ id: `longniang${i + 1}`, label: `龙娘 · ${i + 1}` })),
+    ...Array.from({ length: 18 }, (_, i) => ({ id: `deepseek${i + 2}`, label: `DeepSeek · 时装 ${i + 1}` })),
+    ...Array.from({ length: 21 }, (_, i) => ({ id: `xiaoc${i + 1}`, label: i === 0 ? "小C · 初始" : `小C · 时装 ${i}` })),
+    ...Array.from({ length: 16 }, (_, i) => ({ id: `maomao${i + 1}`, label: i === 0 ? "猫猫 · 初始" : `猫猫 · 时装 ${i}` })),
+    ...Array.from({ length: 27 }, (_, i) => ({ id: `longniang${i + 1}`, label: i === 0 ? "龙娘 · 初始" : `龙娘 · 时装 ${i}` })),
     { id: "baozou1", label: "暴走 · 1" },
     { id: "baozou2", label: "暴走 · 2" },
   ];
+
+  // ── 每日轮流解锁表：每个角色初始套第 0 天可用，之后每天解锁 1 套，5 个角色轮流解锁 ──
+  const UNLOCK_DAY_MAP = (() => {
+    const map = {
+      chabit: 0, chabit2: 0, baozou1: 0, baozou2: 0,
+      grok: 0, deepseek: 0, xiaoc1: 0, maomao1: 0, longniang1: 0,
+    };
+    const pools = [
+      Array.from({ length: 12 }, (_, i) => `grok${i + 2}`),
+      Array.from({ length: 18 }, (_, i) => `deepseek${i + 2}`),
+      Array.from({ length: 20 }, (_, i) => `xiaoc${i + 2}`),
+      Array.from({ length: 15 }, (_, i) => `maomao${i + 2}`),
+      Array.from({ length: 26 }, (_, i) => `longniang${i + 2}`),
+    ];
+    let day = 1;
+    let remaining = true;
+    while (remaining) {
+      remaining = false;
+      for (const pool of pools) {
+        if (pool.length) {
+          map[pool.shift()] = day++;
+          remaining = true;
+        }
+      }
+    }
+    return map;
+  })();
+
+  let installedDays = 0;
+  function getUnlockDay(roleId) {
+    return UNLOCK_DAY_MAP[roleId] ?? 0;
+  }
+  function isRoleUnlocked(roleId) {
+    return installedDays >= getUnlockDay(roleId);
+  }
 
   function assetUrl(rel) {
     try {
@@ -652,20 +687,32 @@
 
   function renderRoleGrid() {
     const group = ROLE_GROUPS.find((g) => g.key === currentFamily) || ROLE_GROUPS[0];
-    if (familyCountEl) familyCountEl.textContent = `${group.roles.length} 款`;
+    const unlockedInGroup = group.roles.filter((r) => isRoleUnlocked(r.id)).length;
+    if (familyCountEl) {
+      familyCountEl.textContent = `已安装 ${installedDays} 天 · 解锁 ${unlockedInGroup}/${group.roles.length}`;
+    }
     roleGridEl.innerHTML = "";
     group.roles.forEach((r) => {
+      const unlocked = isRoleUnlocked(r.id);
+      const needDay = getUnlockDay(r.id);
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "ccb-role-tile" + (r.id === currentRole ? " active" : "");
+      btn.className = "ccb-role-tile" + (r.id === currentRole ? " active" : "") + (unlocked ? "" : " locked");
+      if (!unlocked) btn.style.opacity = "0.45";
       btn.setAttribute("role", "radio");
       btn.setAttribute("aria-checked", String(r.id === currentRole));
-      btn.setAttribute("aria-label", r.label);
-      btn.title = r.label;
+      btn.setAttribute("aria-label", unlocked ? r.label : `${r.label}（安装第 ${needDay} 天解锁）`);
+      btn.title = unlocked ? r.label : `${r.label} · 安装满 ${needDay} 天解锁（还差 ${Math.max(1, needDay - installedDays)} 天）`;
       const thumbSrc = baseSpritePath(r.id, "working");
-      const shortName = r.label.replace(/^.*?·\s*/, "") || r.label;
+      const shortName = unlocked ? (r.label.replace(/^.*?·\s*/, "") || r.label) : `🔒 第${needDay}天`;
       btn.innerHTML = `<img src="${thumbSrc}" alt="" loading="lazy"><span>${shortName}</span>`;
-      btn.addEventListener("click", () => applyRole(r.id, true));
+      btn.addEventListener("click", () => {
+        if (!unlocked) {
+          showBubble(`这套服装将在安装第 ${needDay} 天解锁（还差 ${Math.max(1, needDay - installedDays)} 天）`, 3200);
+          return;
+        }
+        applyRole(r.id, true);
+      });
       roleGridEl.appendChild(btn);
     });
   }
@@ -1274,7 +1321,9 @@
   function pickRandomOutfitInFamily() {
     const famKey = findFamilyKeyForRole(currentRole);
     const group = ROLE_GROUPS.find((g) => g.key === famKey);
-    const list = (group && group.roles && group.roles.length > 1) ? group.roles : ROLES;
+    const allInGroup = (group && group.roles && group.roles.length > 1) ? group.roles : ROLES;
+    const list = allInGroup.filter((r) => isRoleUnlocked(r.id));
+    if (!list.length) return getRoleMeta(currentRole);
     const pool = list.filter((r) => r.id !== currentRole);
     const next = pick(pool) || list[0];
     applyRole(next.id, true);
@@ -1527,9 +1576,15 @@
     [
       "ccBuddyPetRole", "ccBuddyScene", "ccBuddyPetPersona", "ccBuddyFocusStats",
       "ccBuddyWebPetEnabled", "ccBuddyDeskVisible", "ccBuddyDeskWidth",
-      "ccBuddyAutoScene", "ccBuddyAutoOutfit", "ccTheme",
+      "ccBuddyAutoScene", "ccBuddyAutoOutfit", "ccTheme", "ccBuddyInstalledAt",
     ],
     (d) => {
+      let instAt = Number(d.ccBuddyInstalledAt) || 0;
+      if (!instAt) {
+        instAt = Date.now();
+        chrome.storage.local.set({ ccBuddyInstalledAt: instAt });
+      }
+      installedDays = Math.max(0, Math.floor((Date.now() - instAt) / 86400000));
       if (d.ccTheme) syncExternalTheme(d.ccTheme);
       if (d.ccBuddyPetRole) currentRole = d.ccBuddyPetRole;
       if (d.ccBuddyScene) currentScene = d.ccBuddyScene;
