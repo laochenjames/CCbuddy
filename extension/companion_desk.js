@@ -180,6 +180,10 @@
           <button class="ccb-pill" data-min="45" type="button">45m</button>
           <button class="ccb-pill" data-min="0" type="button">正计时</button>
         </div>
+        <div class="ccb-row" style="margin-top:6px;">
+          <input id="ccb-pomo-custom-min" class="ccb-input" type="number" min="1" max="180" placeholder="自定义分钟 (1-180)" style="width:120px;">
+          <button id="ccb-pomo-custom-apply" class="ccb-btn" type="button">设为专注时长</button>
+        </div>
       </div>
 
       <div class="ccb-card">
@@ -191,20 +195,27 @@
         <select id="ccb-scene-select" class="ccb-sr-only" aria-label="选择书桌场景"></select>
 
         <div class="ccb-picker-label">
-          <span>书桌场景</span>
-          <span id="ccb-current-scene-label">午后阳光</span>
+          <span>天气与场景</span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span id="ccb-current-scene-label">午后阳光</span>
+            <button id="ccb-scene-auto" class="ccb-btn ghost" type="button" style="padding:2px 6px;font-size:11px;">🕐 按时间</button>
+            <button id="ccb-scene-rand" class="ccb-btn ghost" type="button" style="padding:2px 6px;font-size:11px;">🎲 随机</button>
+          </div>
         </div>
         <div id="ccb-scene-strip" class="ccb-scene-strip" role="radiogroup" aria-label="选择书桌场景"></div>
 
         <div class="ccb-picker-label">
-          <span>陪伴角色</span>
-          <span id="ccb-family-count"></span>
+          <span>陪伴老铁与换装</span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span id="ccb-family-count"></span>
+            <button id="ccb-outfit-rand" class="ccb-btn ghost" type="button" style="padding:2px 6px;font-size:11px;">🎲 随机换装</button>
+          </div>
         </div>
         <div id="ccb-family-tabs" class="ccb-family-tabs" role="tablist" aria-label="角色系列"></div>
-        <div id="ccb-role-grid" class="ccb-role-grid" role="radiogroup" aria-label="选择角色形象"></div>
+        <div id="ccb-role-grid" class="ccb-role-grid" role="radiogroup" aria-label="选择老铁形象"></div>
 
         <label class="ccb-toggle-line">
-          <span>外部网页显示纯陪伴桌宠</span>
+          <span>外部网页同步显示老铁</span>
           <input id="ccb-web-pet-toggle" type="checkbox">
         </label>
       </div>
@@ -247,20 +258,20 @@
       </div>
 
       <div class="ccb-row">
-        <button id="ccb-open-card" class="ccb-btn primary" style="flex:1" type="button">生成今日工位卡</button>
+        <button id="ccb-open-card" class="ccb-btn primary" style="flex:1" type="button">🪪 生成老铁卡</button>
       </div>
     </div>
   `;
   document.body.appendChild(panel);
 
-  // 工位卡弹窗
+  // 老铁卡弹窗
   const cardModal = document.createElement("div");
   cardModal.id = "ccb-card-modal";
   cardModal.className = "ccb-card-modal hidden";
   cardModal.innerHTML = `
-    <div class="ccb-card-dialog" role="dialog" aria-modal="true" aria-label="CCbuddy 创作工位卡">
+    <div class="ccb-card-dialog" role="dialog" aria-modal="true" aria-label="CCbuddy 赛博老铁卡">
       <div class="ccb-desk-head">
-        <span class="ccb-desk-title">CCbuddy 创作工位卡</span>
+        <span class="ccb-desk-title">🪪 CCbuddy 赛博老铁卡</span>
         <button id="ccb-card-close" class="ccb-desk-close" type="button" aria-label="关闭">×</button>
       </div>
       <canvas id="ccb-card-canvas" width="900" height="540" style="display:none"></canvas>
@@ -1012,10 +1023,11 @@
   }
 
   async function renderWorkstationCard() {
-    const stored = await chrome.storage.local.get(["ccLibrary", "ccBuddyFocusStats"]);
+    const stored = await chrome.storage.local.get(["ccLibrary", "ccBuddyFocusStats", "ccPetGrowth"]);
     const lib = Array.isArray(stored.ccLibrary) ? stored.ccLibrary : [];
     const totalCollected = lib.length;
     const totalOrganized = lib.filter((x) => x && (x.status === "read" || x.analysis || x.deepAnalysis)).length;
+    const totalOut = Number((stored.ccPetGrowth && stored.ccPetGrowth.outCount) || 0);
     const fs = stored.ccBuddyFocusStats || focusStats;
     const todayPomos = fs.date === todayKey() ? (fs.pomos || 0) : 0;
 
@@ -1062,15 +1074,15 @@
 
     ctx.fillStyle = "#f8fafc";
     ctx.font = '700 32px "Plus Jakarta Sans", system-ui, -apple-system, sans-serif';
-    ctx.fillText("CCbuddy · 今日创作工位卡", 52, 82);
+    ctx.fillText("CCbuddy · 赛博老铁卡", 52, 82);
 
     ctx.fillStyle = "rgba(226, 232, 240, 0.72)";
     ctx.font = '500 17px "Plus Jakarta Sans", system-ui, -apple-system, sans-serif';
     ctx.fillText(`${todayKey()}  ·  ${getRoleMeta(currentRole).label} 值班中  ·  ${sceneObj.label}`, 52, 116);
 
     const metrics = [
-      { label: "累计收录灵感", val: `${totalCollected} 条` },
-      { label: "已整理 / 分析", val: `${totalOrganized} 条` },
+      { label: "灵感收录", val: `${totalCollected} 条` },
+      { label: "合成产出", val: `${totalOut} 篇 · 整理 ${totalOrganized}` },
       { label: "今日采风 (X/知乎)", val: `${browsingMin} 分钟` },
       { label: "今日书桌专注", val: `${deskMin} 分钟 · ${todayPomos} 番茄` },
     ];
@@ -1145,6 +1157,64 @@
     a.href = $("ccb-card-canvas").toDataURL("image/png");
     a.click();
   });
+
+  // ── 13. 自定义番茄时长 + 按时间/随机天气 + 固定角色随机换装 ──
+  function resolveSceneByLocalTime() {
+    const now = new Date();
+    const h = now.getHours();
+    const m = now.getMonth() + 1;
+    const isWinter = m === 11 || m === 12 || m === 1 || m === 2;
+    if (h >= 5 && h < 11) return isWinter ? "wintermorning" : "morning";
+    if (h >= 11 && h < 17) return isWinter ? "winterafternoon" : "afternoon";
+    if (h >= 17 && h < 20) return isWinter ? "winterdusk" : "dusk";
+    return isWinter ? "winternight" : "night";
+  }
+
+  const customMinInput = $("ccb-pomo-custom-min");
+  const customMinBtn = $("ccb-pomo-custom-apply");
+  if (customMinBtn && customMinInput) {
+    customMinBtn.addEventListener("click", () => {
+      if (pomoRunning) return;
+      const v = Math.max(1, Math.min(180, Math.round(Number(customMinInput.value) || 0)));
+      if (!v) return;
+      panel.querySelectorAll(".ccb-pill").forEach((b) => b.classList.remove("active"));
+      pomoPresetMin = v;
+      pomoSec = v * 60;
+      renderPomo();
+      showBubble(`番茄钟已设为 ${v} 分钟，随时开干！`, 2600);
+    });
+  }
+
+  const sceneAutoBtn = $("ccb-scene-auto");
+  if (sceneAutoBtn) {
+    sceneAutoBtn.addEventListener("click", () => {
+      const autoId = resolveSceneByLocalTime();
+      applyScene(autoId, true);
+      showBubble("已按本地时间同步窗外天气与光线。", 2600);
+    });
+  }
+
+  const sceneRandBtn = $("ccb-scene-rand");
+  if (sceneRandBtn) {
+    sceneRandBtn.addEventListener("click", () => {
+      const pool = SCENES.filter((s) => s.id !== currentScene);
+      const next = pick(pool) || SCENES[0];
+      applyScene(next.id, true);
+    });
+  }
+
+  const outfitRandBtn = $("ccb-outfit-rand");
+  if (outfitRandBtn) {
+    outfitRandBtn.addEventListener("click", () => {
+      const famKey = findFamilyKeyForRole(currentRole);
+      const group = ROLE_GROUPS.find((g) => g.key === famKey);
+      const list = (group && group.roles && group.roles.length > 1) ? group.roles : ROLES;
+      const pool = list.filter((r) => r.id !== currentRole);
+      const next = pick(pool) || list[0];
+      applyRole(next.id, true);
+      showBubble(`老铁换上了新装扮：${next.label}`, 2600);
+    });
+  }
 
   // ── 13. 陪伴书桌总开关 + 大小滑块（移除右上角打叉与右下角常驻小条）+ 数据分析弹窗 ──
   const deskCloseBtn = $("ccb-desk-close");
