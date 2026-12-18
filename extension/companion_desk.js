@@ -199,7 +199,7 @@
 
   const audioCatalog = window.CCAudioCatalog || null;
   const PANEL_TAB_KEY = "ccbuddy:panel_tab_v1";
-  const AUDIO_VOL_KEY = "ccbuddy:audio_vol_v1";
+  const AUDIO_VOL_KEY = "ccbuddy:audio_vol_v2";
 
   // ── 2. 构建独立锚定的浮动设置面板（顶部固定番茄钟 + 3 个标签页：专注与声音 / 场景与换装 / AI 定制） ──
   const panel = document.createElement("aside");
@@ -265,8 +265,14 @@
           </div>
           <div class="ccb-vol-bar">
             <span class="ccb-vol-label">音乐音量</span>
-            <input id="ccb-music-vol" type="range" min="0" max="100" value="55" aria-label="Lo-Fi 音乐音量">
-            <span id="ccb-music-vol-val" class="ccb-noise-vol">55%</span>
+            <input id="ccb-music-vol" type="range" min="0" max="100" value="75" aria-label="Lo-Fi 音乐音量">
+            <span id="ccb-music-vol-val" class="ccb-noise-vol">75%</span>
+          </div>
+          <div id="ccb-music-player" class="ccb-seek-bar is-idle" aria-label="音乐进度控制">
+            <button id="ccb-music-toggle-play" class="ccb-seek-play-btn" type="button" disabled aria-label="暂停或继续播放" title="暂停 / 继续">▶</button>
+            <span id="ccb-music-cur" class="ccb-seek-time">0:00</span>
+            <input id="ccb-music-seek" type="range" min="0" max="100" step="0.1" value="0" disabled aria-label="调整音乐播放进度">
+            <span id="ccb-music-dur" class="ccb-seek-time">0:00</span>
           </div>
           <div id="ccb-lofi-grid" class="ccb-disc-grid" role="radiogroup" aria-label="选择 Lo-Fi 音乐碟片"></div>
         </div>
@@ -278,8 +284,8 @@
           </div>
           <div class="ccb-vol-bar">
             <span class="ccb-vol-label">音效音量</span>
-            <input id="ccb-ambient-vol" type="range" min="0" max="100" value="45" aria-label="环境白噪音音量">
-            <span id="ccb-ambient-vol-val" class="ccb-noise-vol">45%</span>
+            <input id="ccb-ambient-vol" type="range" min="0" max="100" value="70" aria-label="环境白噪音音量">
+            <span id="ccb-ambient-vol-val" class="ccb-noise-vol">70%</span>
           </div>
           <div id="ccb-ambient-grid" class="ccb-disc-grid" role="radiogroup" aria-label="选择环境白噪音"></div>
         </div>
@@ -887,7 +893,7 @@
   });
   setPanelTab(activePanelTab, false);
 
-  let savedVols = { music: 55, ambient: 45 };
+  let savedVols = { music: 75, ambient: 70 };
   try {
     const rawVol = window.localStorage.getItem(AUDIO_VOL_KEY);
     if (rawVol) {
@@ -897,14 +903,6 @@
     }
   } catch (_) {}
 
-  const audioCtrl = audioCatalog
-    ? audioCatalog.createAudioController({
-        assetUrl,
-        musicVolume: savedVols.music,
-        ambientVolume: savedVols.ambient,
-      })
-    : null;
-
   const lofiGridEl = $("ccb-lofi-grid");
   const ambientGridEl = $("ccb-ambient-grid");
   const musicVolInput = $("ccb-music-vol");
@@ -913,6 +911,47 @@
   const ambientVolVal = $("ccb-ambient-vol-val");
   const musicNowEl = $("ccb-music-now");
   const ambientNowEl = $("ccb-ambient-now");
+  const musicPlayerEl = $("ccb-music-player");
+  const musicTogglePlayBtn = $("ccb-music-toggle-play");
+  const musicSeekInput = $("ccb-music-seek");
+  const musicCurEl = $("ccb-music-cur");
+  const musicDurEl = $("ccb-music-dur");
+  let isSeekingMusic = false;
+
+  const fmtTime = (sec) => (audioCatalog && typeof audioCatalog.formatDuration === "function" ? audioCatalog.formatDuration(sec) : "0:00");
+
+  function syncMusicProgressUI(prog) {
+    if (!musicPlayerEl || !musicSeekInput || !musicTogglePlayBtn || !musicCurEl || !musicDurEl) return;
+    const active = Boolean(prog && prog.trackId);
+    musicPlayerEl.classList.toggle("is-idle", !active);
+    musicTogglePlayBtn.disabled = !active;
+    musicTogglePlayBtn.textContent = active && !prog.paused ? "⏸" : "▶";
+    musicTogglePlayBtn.setAttribute("aria-label", active && !prog.paused ? "暂停音乐" : "继续播放音乐");
+
+    const dur = active && Number.isFinite(prog.duration) && prog.duration > 0 ? prog.duration : 0;
+    const cur = active && Number.isFinite(prog.currentTime) ? prog.currentTime : 0;
+    musicSeekInput.disabled = !active || dur <= 0;
+    if (!isSeekingMusic) {
+      musicSeekInput.max = dur > 0 ? String(dur) : "100";
+      musicSeekInput.value = dur > 0 ? String(Math.min(dur, cur)) : "0";
+      musicCurEl.textContent = fmtTime(cur);
+    }
+    musicDurEl.textContent = fmtTime(dur);
+
+    if (lofiGridEl) {
+      const playingTile = lofiGridEl.querySelector(".ccb-disc-tile.is-playing");
+      if (playingTile) playingTile.classList.toggle("is-paused", Boolean(prog && prog.paused));
+    }
+  }
+
+  const audioCtrl = audioCatalog
+    ? audioCatalog.createAudioController({
+        assetUrl,
+        musicVolume: savedVols.music,
+        ambientVolume: savedVols.ambient,
+        onMusicProgress: syncMusicProgressUI,
+      })
+    : null;
 
   if (musicVolInput) musicVolInput.value = String(savedVols.music);
   if (musicVolVal) musicVolVal.textContent = `${savedVols.music}%`;
@@ -990,8 +1029,28 @@
     if (muteAllBtn) {
       muteAllBtn.classList.toggle("hidden", !st.anyPlaying);
     }
+    syncMusicProgressUI(audioCtrl.getMusicProgress());
   }
 
+  if (musicTogglePlayBtn && audioCtrl) {
+    musicTogglePlayBtn.addEventListener("click", () => {
+      audioCtrl.toggleMusicPause();
+    });
+  }
+  if (musicSeekInput && audioCtrl) {
+    musicSeekInput.addEventListener("pointerdown", () => { isSeekingMusic = true; });
+    musicSeekInput.addEventListener("pointerup", () => { isSeekingMusic = false; });
+    musicSeekInput.addEventListener("blur", () => { isSeekingMusic = false; });
+    musicSeekInput.addEventListener("input", () => {
+      const target = Number(musicSeekInput.value);
+      if (musicCurEl) musicCurEl.textContent = fmtTime(target);
+      audioCtrl.seekMusic(target);
+    });
+    musicSeekInput.addEventListener("change", () => {
+      isSeekingMusic = false;
+      audioCtrl.seekMusic(Number(musicSeekInput.value));
+    });
+  }
   if (musicVolInput && audioCtrl) {
     musicVolInput.addEventListener("input", () => {
       const v = audioCtrl.setMusicVolume(Number(musicVolInput.value));
@@ -1754,6 +1813,7 @@
       }
     });
   } catch (_) {}
+
   // ── 16. 云端热更新清单（https://ccbuddy.mycici.top/catalog.json：音乐 / 音效 / 天气场景）──
   const REMOTE_CATALOG_URL = "https://ccbuddy.mycici.top/catalog.json";
   const REMOTE_CATALOG_BASE = "https://ccbuddy.mycici.top/";
