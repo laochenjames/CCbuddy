@@ -196,6 +196,24 @@
     $("cfg-show-buttons").checked = Boolean(d.ccGenOpts && d.ccGenOpts.show_buttons);
   });
 
+  // 侧边栏快捷开关（推文分析 / 灵感收录）修改后，实时带动本设置页的对应开关与「推文分析」分区显隐
+  try {
+    chrome.storage.onChanged.addListener((changes, area) => {
+      if (area !== "local" || !changes.ccGenOpts) return;
+      const next = changes.ccGenOpts.newValue || {};
+      const showEl = $("cfg-show-buttons");
+      if (showEl && showEl.checked !== Boolean(next.show_buttons)) {
+        showEl.checked = Boolean(next.show_buttons);
+        const sec = $("sec-tweet-analysis");
+        if (sec) sec.hidden = !showEl.checked;
+      }
+      const autoEl = $("cfg-auto-filter");
+      if (autoEl && autoEl.checked !== Boolean(next.auto_filter)) {
+        autoEl.checked = Boolean(next.auto_filter);
+      }
+    });
+  } catch (_) {}
+
   const showBlockCount = () => chrome.storage.local.get("ccBlockIds").then((d) => { $("block-id-count").textContent = String((d.ccBlockIds || []).length); });
   showBlockCount();
   $("btn-clear-block-ids").addEventListener("click", async () => {

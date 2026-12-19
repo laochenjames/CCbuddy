@@ -1291,3 +1291,24 @@ html[data-theme="obsidian"] .ccb-desk-fab-timer {
   height: auto !important;
   image-rendering: auto !important;
 }
+
+
+/* 吸边缩进：贴近屏幕左右边缘后缩进只留一小条，悬停弹出 */
+.ccb-orb-wrap {
+  transition: left 0.28s cubic-bezier(0.3, 0.8, 0.3, 1);
+}
+.ccb-orb-wrap.is-dragging {
+  transition: none !important;
+}
+.ccb-orb-wrap.is-docked {
+  opacity: 0.88;
+}
+.ccb-orb-wrap.is-docked .ccb-stage-bubble {
+  display: none;
+}
+.ccb-orb-wrap.is-docked[data-dock="left"] .ccb-orb-shell {
+  box-shadow: 0 0 0 1.5px var(--border-strong, #a1a1aa), 6px 0 14px rgba(15, 23, 42, 0.18);
+}
+.ccb-orb-wrap.is-docked[data-dock="right"] .ccb-orb-shell {
+  box-shadow: 0 0 0 1.5px var(--border-strong, #a1a1aa), -6px 0 14px rgba(15, 23, 42, 0.18);
+}

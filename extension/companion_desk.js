@@ -462,6 +462,13 @@
   let orbLeft = 0;
   let orbTop = 0;
 
+  // ── 吸边缩进：拖到屏幕左/右边缘后自动缩进，只露一小条；鼠标移入弹出，移开后自动缩回 ──
+  const DOCK_PEEK = 30;
+  const DOCK_SNAP = 28;
+  let dockSide = ""; // "" | "left" | "right"
+  let dockTimer = 0;
+  let orbHovering = false;
+
   const STATE_LABEL = {
     working: "专注陪伴",
     daydreaming: "发呆中",
@@ -500,6 +507,7 @@
     orbTop = clamped.top;
     orbWrap.style.left = `${orbLeft}px`;
     orbWrap.style.top = `${orbTop}px`;
+    if (orbWrap.classList.contains("is-docked")) applyDockVisual(true);
 
     // Keep speech bubble inside viewport
     bubbleEl.classList.toggle("is-below", orbTop < 100);
@@ -507,12 +515,46 @@
 
     if (persist) {
       try {
-        window.localStorage.setItem(ORB_POS_KEY, JSON.stringify({ left: orbLeft, top: orbTop }));
+        window.localStorage.setItem(ORB_POS_KEY, JSON.stringify({ left: orbLeft, top: orbTop, dock: dockSide }));
       } catch (_) {}
     }
     if (panelOpen) {
       positionPanelRelativeToOrb();
     }
+  }
+
+  function computeDockLeft() {
+    const { width } = getOrbDims();
+    return dockSide === "left" ? -(width - DOCK_PEEK) : window.innerWidth - DOCK_PEEK;
+  }
+
+  function applyDockVisual(docked) {
+    const on = Boolean(docked && dockSide);
+    orbWrap.classList.toggle("is-docked", on);
+    orbWrap.dataset.dock = on ? dockSide : "";
+    orbWrap.style.left = on ? `${computeDockLeft()}px` : `${orbLeft}px`;
+  }
+
+  function updateDockSideFromPosition() {
+    const { width } = getOrbDims();
+    if (orbLeft <= DOCK_SNAP) dockSide = "left";
+    else if (orbLeft + width >= window.innerWidth - DOCK_SNAP) dockSide = "right";
+    else dockSide = "";
+  }
+
+  function undockOrb() {
+    clearTimeout(dockTimer);
+    applyDockVisual(false);
+  }
+
+  function scheduleDock(delay) {
+    clearTimeout(dockTimer);
+    if (!dockSide) return;
+    dockTimer = setTimeout(() => {
+      if (!orbHovering && !panelOpen && !dragging && !orbWrap.classList.contains("hidden")) {
+        applyDockVisual(true);
+      }
+    }, delay == null ? 1200 : delay);
   }
 
   function positionPanelRelativeToOrb() {
@@ -559,7 +601,10 @@
     toggleBtn.setAttribute("aria-expanded", String(panelOpen));
     toggleLabel.textContent = panelOpen ? "收起" : "展开";
     if (panelOpen) {
+      undockOrb();
       positionPanelRelativeToOrb();
+    } else {
+      scheduleDock(1500);
     }
   }
 
@@ -592,11 +637,22 @@
     const defaultTop = window.innerHeight - 124 - 20;
     orbLeft = saved && Number.isFinite(saved.left) ? saved.left : defaultLeft;
     orbTop = saved && Number.isFinite(saved.top) ? saved.top : defaultTop;
+    dockSide = saved && (saved.dock === "left" || saved.dock === "right") ? saved.dock : "";
 
     if (!startHidden) {
       applyOrbPosition(orbLeft, orbTop, false);
+      if (dockSide) scheduleDock(1800);
     }
   }
+
+  orbWrap.addEventListener("mouseenter", () => {
+    orbHovering = true;
+    if (dockSide) undockOrb();
+  });
+  orbWrap.addEventListener("mouseleave", () => {
+    orbHovering = false;
+    scheduleDock(900);
+  });
 
   toggleBtn.addEventListener("click", (e) => {
     e.stopPropagation();
@@ -648,9 +704,9 @@
     moved = false;
     startX = e.clientX;
     startY = e.clientY;
-    const rect = orbWrap.getBoundingClientRect();
-    dragOriginLeft = rect.left;
-    dragOriginTop = rect.top;
+    clearTimeout(dockTimer);
+    dragOriginLeft = orbLeft;
+    dragOriginTop = orbTop;
     try { orbShell.setPointerCapture(e.pointerId); } catch (_) {}
   });
 
@@ -661,6 +717,7 @@
     if (!moved && Math.hypot(dx, dy) > 5) {
       moved = true;
       orbWrap.classList.add("is-dragging");
+      orbWrap.classList.remove("is-docked");
     }
     if (moved) {
       applyOrbPosition(dragOriginLeft + dx, dragOriginTop + dy, false);
@@ -673,9 +730,12 @@
     orbWrap.classList.remove("is-dragging");
     try { orbShell.releasePointerCapture(e.pointerId); } catch (_) {}
     if (moved) {
+      updateDockSideFromPosition();
       applyOrbPosition(orbLeft, orbTop, true);
+      scheduleDock(1000);
     } else {
       triggerPetInteraction();
+      scheduleDock(2500);
     }
   });
 
@@ -684,7 +744,11 @@
     dragging = false;
     orbWrap.classList.remove("is-dragging");
     try { orbShell.releasePointerCapture(e.pointerId); } catch (_) {}
-    if (moved) applyOrbPosition(orbLeft, orbTop, true);
+    if (moved) {
+      updateDockSideFromPosition();
+      applyOrbPosition(orbLeft, orbTop, true);
+      scheduleDock(1000);
+    }
   });
 
   orbShell.addEventListener("keydown", (e) => {
@@ -807,6 +871,10 @@
 
   function showBubble(text, ms = 4200) {
     if (!text) return;
+    if (orbWrap.classList.contains("is-docked")) {
+      undockOrb();
+      scheduleDock(ms + 600);
+    }
     bubbleEl.textContent = text;
     bubbleEl.classList.add("show");
     clearTimeout(bubbleTimer);

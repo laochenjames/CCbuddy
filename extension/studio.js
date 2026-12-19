@@ -556,29 +556,15 @@
     });
   }
 
-  // ── 3. 成长伴侣卡片（本周输入/输出比 + 3 档桌宠模式） ──
-  function calcGrowthInfo(exp) {
-    const levels = [
-      { lv: 1, title: "见习觅食犬", need: 0, next: 80 },
-      { lv: 2, title: "灵感嗅探员", need: 80, next: 220 },
-      { lv: 3, title: "灵感消化师", need: 220, next: 450 },
-      { lv: 4, title: "爆款炼金师", need: 450, next: 800 },
-      { lv: 5, title: "顶级内容搭档", need: 800, next: 1500 },
-    ];
-    let cur = levels[0];
-    for (const it of levels) if (exp >= it.need) cur = it;
-    const pct = cur.lv >= 5 ? 100 : Math.min(100, Math.round(((exp - cur.need) / Math.max(1, cur.next - cur.need)) * 100));
-    return { lv: cur.lv, title: cur.title, pct };
-  }
-
+  // ── 3. 近 7 天概览卡片（灵感收录 / 合成产出 + 网页老铁开关；已移除经验值与等级体系） ──
   async function recordSynthGrowth() {
     const { ccPetGrowth = {} } = await chrome.storage.local.get("ccPetGrowth");
     const list = Array.isArray(ccPetGrowth.synthTs) ? ccPetGrowth.synthTs : [];
     const nextList = [...list.slice(-199), Date.now()];
     await chrome.storage.local.set({
       ccPetGrowth: {
-        exp: (Number(ccPetGrowth.exp) || 0) + 40,
         synthTs: nextList,
+        outCount: (Number(ccPetGrowth.outCount) || 0) + 1,
       },
     });
   }
@@ -597,17 +583,11 @@
       const weekIn = lib.filter((x) => Number(x.firstSeenAt || x.ts || 0) >= weekAgo).length;
       const synthTs = Array.isArray(ccPetGrowth.synthTs) ? ccPetGrowth.synthTs : [];
       const weekOut = synthTs.filter((ts) => Number(ts) >= weekAgo).length;
-      const exp = (Number(ccPetGrowth.exp) || 0) + lib.length * 10;
-      const info = calcGrowthInfo(exp);
-      const lvEl = card.querySelector("#cc-g-lv");
       const inEl = card.querySelector("#cc-g-in");
       const outEl = card.querySelector("#cc-g-out");
-      const fillEl = card.querySelector("#cc-g-fill");
       const modeSel = card.querySelector("#cc-pet-mode-select");
-      if (lvEl) lvEl.textContent = `Lv.${info.lv} ${info.title}`;
       if (inEl) inEl.textContent = String(weekIn);
       if (outEl) outEl.textContent = String(weekOut);
-      if (fillEl) fillEl.style.width = `${info.pct}%`;
       if (modeSel) {
         const curMode = ccGenOpts.pet_mode || (ccGenOpts.pet_enabled === false ? "hidden" : "peek");
         modeSel.value = curMode;
@@ -623,14 +603,13 @@
       gCard.id = "cc-growth-side-card";
       gCard.innerHTML = `
         <div class="cc-growth-top">
-          <span id="cc-g-lv">Lv.1 见习觅食犬</span>
-          <button type="button" id="cc-open-analytics" class="cc-growth-week" style="cursor:pointer;border:none;background:rgba(91,124,250,0.14);color:inherit;padding:2px 8px;border-radius:999px;">📊 近 7 天 · 分析</button>
+          <span>近 7 天</span>
+          <button type="button" id="cc-open-analytics" class="cc-growth-week" style="cursor:pointer;border:none;background:rgba(91,124,250,0.14);color:inherit;padding:2px 8px;border-radius:999px;">📊 数据分析</button>
         </div>
         <div class="cc-growth-stats">
           <div class="cc-growth-stat"><strong id="cc-g-in">0</strong><span>灵感收录</span></div>
           <div class="cc-growth-stat"><strong id="cc-g-out">0</strong><span>合成产出</span></div>
         </div>
-        <div class="cc-growth-bar"><div class="cc-growth-bar-fill" id="cc-g-fill" style="width:0%"></div></div>
         <label class="cc-growth-mode-row" style="margin-top:6px;">
           <span>网页显示桌宠</span>
           <input type="checkbox" id="cc-web-pet-master" class="ws-switch">

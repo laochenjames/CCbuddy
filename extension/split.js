@@ -581,6 +581,56 @@
     card.appendChild(split);
   };
 
+  // AI 分析列滚到尽头后，继续滚轮会带动外层页面滚动（不再被内层列“吸住”）
+  const findScrollableAncestor = (el) => {
+    let cur = el.parentElement;
+    while (cur && cur !== document.body && cur !== document.documentElement) {
+      const oy = getComputedStyle(cur).overflowY;
+      if ((oy === "auto" || oy === "scroll") && cur.scrollHeight > cur.clientHeight + 1) return cur;
+      cur = cur.parentElement;
+    }
+    return document.scrollingElement || document.documentElement;
+  };
+  const innerScrollState = new WeakMap();
+  main.addEventListener(
+    "wheel",
+    (e) => {
+      if (e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+      const inner = e.target && e.target.closest ? e.target.closest(".lib-card-right-inner") : null;
+      if (!inner) return;
+      const now = Date.now();
+      const canScroll = inner.scrollHeight > inner.clientHeight + 1;
+      if (!canScroll) {
+        // 内容不足以滚动：直接交给外层
+        const outer = findScrollableAncestor(inner);
+        outer.scrollBy({ top: e.deltaY, behavior: "auto" });
+        e.preventDefault();
+        return;
+      }
+      const atTop = inner.scrollTop <= 0;
+      const atBottom = inner.scrollTop + inner.clientHeight >= inner.scrollHeight - 1;
+      const goingDown = e.deltaY > 0;
+      const hitEdge = (goingDown && atBottom) || (!goingDown && atTop);
+      const st = innerScrollState.get(inner) || { lastMove: 0 };
+      if (!hitEdge) {
+        st.lastMove = now;
+        innerScrollState.set(inner, st);
+        return;
+      }
+      // 刚滚到尽头的连续滚动先停一小会儿，避免误带动页面
+      if (now - st.lastMove < 160) {
+        st.lastMove = now;
+        innerScrollState.set(inner, st);
+        e.preventDefault();
+        return;
+      }
+      const outer = findScrollableAncestor(inner);
+      outer.scrollBy({ top: e.deltaY, behavior: "auto" });
+      e.preventDefault();
+    },
+    { passive: false }
+  );
+
   let blockedSet = new Set();
   const refreshBlockedSet = async () => {
     try {
