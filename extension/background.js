@@ -495,7 +495,146 @@ function isAuthError(err) {
   return /\b401\b|unauthorized|invalid.*token|expired/i.test(msg);
 }
 
-async function runLensAnalysis(msg, { onDelta, signal } = {}) {
+// ── 作者档案：由 Grok 结合推文样本与联网资料生成，按周期（07/14 天）刷新，分析同一作者推文时注入提示词 ──
+const AUTHOR_PROFILE_MAX = 300;
+const AUTHOR_SAMPLE_MAX = 8;
+const AUTHOR_RETRY_GAP_MS = 60 * 60 * 1000;
+const _authorRefreshing = new Set();
+
+function extractHandleFromUrl(url) {
+  const m = /(?:x|twitter)\.com\/([A-Za-z0-9_]{1,30})\/status\//i.exec(String(url || ""));
+  if (!m || !m[1] || m[1].toLowerCase() === "i") return "";
+  return m[1].toLowerCase();
+}
+
+function extractProfileSummary(md) {
+  const m = /\*\*一句话画像\*\*[：:]\s*([^\n]+)/.exec(String(md || ""));
+  return m ? m[1].trim().slice(0, 80) : "";
+}
+
+async function refreshAuthorProfileIfDue(handle, text, url, { force = false } = {}) {
+  const key = String(handle || "").toLowerCase();
+  if (!key) return { ok: false, error: "缺少作者账号" };
+  const data = await chrome.storage.local.get(["ccAuthorProfiles", "ccGenOpts", "ccByok", "ccGrokOAuth"]);
+  const genOpts = data.ccGenOpts || {};
+  if (genOpts.author_profile_enabled === false && !force) return { ok: false, skipped: true };
+  const cycleDays = [7, 14].includes(Number(genOpts.author_profile_days)) ? Number(genOpts.author_profile_days) : 14;
+  const now = Date.now();
+
+  // 1) 先把这条推文记为样本（即使还没到更新周期）
+  const idMatch = /\/status\/(\d+)/.exec(String(url || ""));
+  const tweetId = idMatch ? idMatch[1] : "";
+  const sampleText = String(text || "").replace(/\s+/g, " ").trim().slice(0, 400);
+  await withStorageLock(async () => {
+    const fresh = await chrome.storage.local.get("ccAuthorProfiles");
+    const all = fresh.ccAuthorProfiles && typeof fresh.ccAuthorProfiles === "object" ? fresh.ccAuthorProfiles : {};
+    const cur = all[key] || { handle: key, text: "", summary: "", updatedAt: 0, firstSeenAt: now, samples: [] };
+    cur.lastSeenAt = now;
+    if (sampleText && !cur.samples.some((s) => (tweetId && s.id === tweetId) || s.text === sampleText)) {
+      cur.samples.push({ id: tweetId, text: sampleText, ts: now });
+      if (cur.samples.length > AUTHOR_SAMPLE_MAX) cur.samples = cur.samples.slice(-AUTHOR_SAMPLE_MAX);
+    }
+    all[key] = cur;
+    const keys = Object.keys(all);
+    if (keys.length > AUTHOR_PROFILE_MAX) {
+      keys
+        .sort((a, b) => (all[a].lastSeenAt || 0) - (all[b].lastSeenAt || 0))
+        .slice(0, keys.length - AUTHOR_PROFILE_MAX)
+        .forEach((k) => delete all[k]);
+    }
+    await chrome.storage.local.set({ ccAuthorProfiles: all });
+  });
+
+  // 2) 判断是否到了更新周期
+  const latest = (await chrome.storage.local.get("ccAuthorProfiles")).ccAuthorProfiles || {};
+  const prof = latest[key];
+  const due = force || !prof || !prof.text || now - (prof.updatedAt || 0) >= cycleDays * 24 * 60 * 60 * 1000;
+  if (!due) return { ok: true, fresh: true };
+  if (!force && prof && now - (prof.lastTryAt || 0) < AUTHOR_RETRY_GAP_MS) return { ok: true, skipped: true };
+  if (_authorRefreshing.has(key)) return { ok: true, busy: true };
+
+  let { apiKey, provider, usingGrokOAuth } = resolveCredentials(data.ccByok || {}, data.ccGrokOAuth || null);
+  if (!apiKey) return { ok: false, error: "尚未配置模型" };
+
+  _authorRefreshing.add(key);
+  try {
+    await withStorageLock(async () => {
+      const fresh = await chrome.storage.local.get("ccAuthorProfiles");
+      const all = fresh.ccAuthorProfiles || {};
+      if (all[key]) all[key].lastTryAt = now;
+      await chrome.storage.local.set({ ccAuthorProfiles: all });
+    });
+
+    let grokOAuth = data.ccGrokOAuth || null;
+    if (usingGrokOAuth && Date.now() >= (Number(grokOAuth.expiresAt) || 0) - 5 * 60 * 1000) {
+      grokOAuth = await refreshGrokOAuthToken(grokOAuth);
+      apiKey = grokOAuth.accessToken;
+    }
+    const { systemPrompt, userPrompt } = buildAuthorProfilePrompt(
+      key,
+      (prof && prof.samples) || [],
+      (prof && prof.text) || "",
+      provider === "xai"
+    );
+    const callArgs = {
+      provider,
+      model: String((data.ccByok || {}).model || "").trim(),
+      apiKey,
+      baseUrl: String((data.ccByok || {}).base_url || "").trim(),
+      systemPrompt,
+      userPrompt,
+      webSearch: provider === "xai",
+      noThinking: true,
+      xVideo: false,
+      maxTokens: 1600,
+    };
+    let res;
+    try {
+      res = await callProviderDirect(callArgs);
+    } catch (err) {
+      if (usingGrokOAuth && isAuthError(err)) {
+        grokOAuth = await refreshGrokOAuthToken(grokOAuth);
+        callArgs.apiKey = grokOAuth.accessToken;
+        res = await callProviderDirect(callArgs);
+      } else {
+        throw err;
+      }
+    }
+    const md = String((res && res.markdown) || "").trim();
+    if (!md) return { ok: false, error: "模型返回空内容" };
+    await withStorageLock(async () => {
+      const fresh = await chrome.storage.local.get("ccAuthorProfiles");
+      const all = fresh.ccAuthorProfiles || {};
+      const cur = all[key] || { handle: key, samples: [], firstSeenAt: now };
+      cur.text = md.slice(0, 2400);
+      cur.summary = extractProfileSummary(md);
+      cur.updatedAt = Date.now();
+      cur.cycleDays = cycleDays;
+      cur.version = (Number(cur.version) || 0) + 1;
+      all[key] = cur;
+      await chrome.storage.local.set({ ccAuthorProfiles: all });
+    });
+    return { ok: true, updated: true };
+  } catch (err) {
+    return { ok: false, error: (err && err.message) || "生成作者档案失败" };
+  } finally {
+    _authorRefreshing.delete(key);
+  }
+}
+
+// 对外入口：先完成本次推文分析，再在后台按周期更新作者档案（不阻塞、不影响分析结果）
+async function runLensAnalysis(msg, opts) {
+  const result = await runLensAnalysisCore(msg, opts);
+  try {
+    const handle = extractHandleFromUrl(msg && msg.url);
+    if (result && result.ok && handle && !(msg && msg.bg_auto)) {
+      refreshAuthorProfileIfDue(handle, msg.text, msg.url).catch(() => {});
+    }
+  } catch (_) {}
+  return result;
+}
+
+async function runLensAnalysisCore(msg, { onDelta, signal } = {}) {
   const data = await chrome.storage.local.get([
     "ccByok",
     "ccGrokOAuth",
@@ -505,6 +644,7 @@ async function runLensAnalysis(msg, { onDelta, signal } = {}) {
     "ccLensCache",
     "ccLensQualifiers",
     "ccCollectQualifiers",
+    "ccAuthorProfiles",
   ]);
   const byok = data.ccByok || {};
   let grokOAuth = data.ccGrokOAuth || null;
@@ -600,6 +740,12 @@ async function runLensAnalysis(msg, { onDelta, signal } = {}) {
     }
   }
 
+  const authorHandle = extractHandleFromUrl(tweetUrl);
+  const authorProfileText =
+    authorHandle && genOpts.author_profile_enabled !== false && data.ccAuthorProfiles && data.ccAuthorProfiles[authorHandle]
+      ? String(data.ccAuthorProfiles[authorHandle].text || "")
+      : "";
+
   const { systemPrompt, userPrompt } = buildLensPrompts(
     personaId,
     rawText,
@@ -610,7 +756,8 @@ async function runLensAnalysis(msg, { onDelta, signal } = {}) {
     qualifier,
     msg.pre_reason,
     priorAnalysis,
-    priorStale
+    priorStale,
+    authorProfileText
   );
   const callArgs = {
     provider,
@@ -1632,6 +1779,13 @@ chrome.runtime.onConnect.addListener((port) => {
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (!msg || typeof msg !== "object") return;
+  if (msg.type === "CCAGENT_AUTHOR_PROFILE_REFRESH") {
+    const handle = String(msg.handle || "").replace(/^@/, "").toLowerCase();
+    refreshAuthorProfileIfDue(handle, "", "", { force: true })
+      .then((res) => sendResponse(res))
+      .catch((err) => sendResponse({ ok: false, error: (err && err.message) || "刷新失败" }));
+    return true;
+  }
   if (msg.type === "CCAGENT_GROK_OAUTH_START") {
     startGrokOAuthFlow()
       .then((res) => sendResponse(res))

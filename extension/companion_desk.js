@@ -462,10 +462,9 @@
   let orbLeft = 0;
   let orbTop = 0;
 
-  // ── 吸边缩进：拖到屏幕左/右边缘后自动缩进，只露一小条；鼠标移入弹出，移开后自动缩回 ──
-  const DOCK_PEEK = 30;
-  const DOCK_SNAP = 28;
-  let dockSide = ""; // "" | "left" | "right"
+  // ── 四边吸边缩进（上/下/左/右均可）：移开立刻缩进成统一小条，与悬浮球大小无关 ──
+  const DOCK_SNAP = 32;
+  let dockSide = ""; // "" | "left" | "right" | "top" | "bottom"
   let dockTimer = 0;
   let orbHovering = false;
 
@@ -523,23 +522,49 @@
     }
   }
 
-  function computeDockLeft() {
-    const { width } = getOrbDims();
-    return dockSide === "left" ? -(width - DOCK_PEEK) : window.innerWidth - DOCK_PEEK;
-  }
-
   function applyDockVisual(docked) {
     const on = Boolean(docked && dockSide);
     orbWrap.classList.toggle("is-docked", on);
     orbWrap.dataset.dock = on ? dockSide : "";
-    orbWrap.style.left = on ? `${computeDockLeft()}px` : `${orbLeft}px`;
+    if (!on) {
+      orbWrap.style.left = `${orbLeft}px`;
+      orbWrap.style.top = `${orbTop}px`;
+      return;
+    }
+    const { width, height } = getOrbDims();
+    if (dockSide === "left") {
+      orbWrap.style.left = "0px";
+      orbWrap.style.top = `${Math.max(12, Math.min(window.innerHeight - 60, orbTop + height / 2 - 24))}px`;
+    } else if (dockSide === "right") {
+      orbWrap.style.left = `${window.innerWidth - 16}px`;
+      orbWrap.style.top = `${Math.max(12, Math.min(window.innerHeight - 60, orbTop + height / 2 - 24))}px`;
+    } else if (dockSide === "top") {
+      orbWrap.style.left = `${Math.max(12, Math.min(window.innerWidth - 60, orbLeft + width / 2 - 24))}px`;
+      orbWrap.style.top = "0px";
+    } else if (dockSide === "bottom") {
+      orbWrap.style.left = `${Math.max(12, Math.min(window.innerWidth - 60, orbLeft + width / 2 - 24))}px`;
+      orbWrap.style.top = `${window.innerHeight - 16}px`;
+    }
   }
 
   function updateDockSideFromPosition() {
-    const { width } = getOrbDims();
-    if (orbLeft <= DOCK_SNAP) dockSide = "left";
-    else if (orbLeft + width >= window.innerWidth - DOCK_SNAP) dockSide = "right";
-    else dockSide = "";
+    const { width, height } = getOrbDims();
+    const dLeft = orbLeft;
+    const dRight = window.innerWidth - (orbLeft + width);
+    const dTop = orbTop;
+    const dBottom = window.innerHeight - (orbTop + height);
+    const min = Math.min(dLeft, dRight, dTop, dBottom);
+    if (min > DOCK_SNAP) {
+      dockSide = "";
+    } else if (min === dLeft) {
+      dockSide = "left";
+    } else if (min === dRight) {
+      dockSide = "right";
+    } else if (min === dTop) {
+      dockSide = "top";
+    } else {
+      dockSide = "bottom";
+    }
   }
 
   function undockOrb() {
@@ -550,11 +575,18 @@
   function scheduleDock(delay) {
     clearTimeout(dockTimer);
     if (!dockSide) return;
+    const ms = delay == null ? 0 : delay;
+    if (ms <= 0) {
+      if (!orbHovering && !panelOpen && !dragging && !orbWrap.classList.contains("hidden")) {
+        applyDockVisual(true);
+      }
+      return;
+    }
     dockTimer = setTimeout(() => {
       if (!orbHovering && !panelOpen && !dragging && !orbWrap.classList.contains("hidden")) {
         applyDockVisual(true);
       }
-    }, delay == null ? 1200 : delay);
+    }, ms);
   }
 
   function positionPanelRelativeToOrb() {
@@ -637,11 +669,11 @@
     const defaultTop = window.innerHeight - 124 - 20;
     orbLeft = saved && Number.isFinite(saved.left) ? saved.left : defaultLeft;
     orbTop = saved && Number.isFinite(saved.top) ? saved.top : defaultTop;
-    dockSide = saved && (saved.dock === "left" || saved.dock === "right") ? saved.dock : "";
+    dockSide = saved && ["left", "right", "top", "bottom"].includes(saved.dock) ? saved.dock : "";
 
     if (!startHidden) {
       applyOrbPosition(orbLeft, orbTop, false);
-      if (dockSide) scheduleDock(1800);
+      if (dockSide) scheduleDock(0);
     }
   }
 
@@ -651,7 +683,7 @@
   });
   orbWrap.addEventListener("mouseleave", () => {
     orbHovering = false;
-    scheduleDock(900);
+    scheduleDock(0);
   });
 
   toggleBtn.addEventListener("click", (e) => {

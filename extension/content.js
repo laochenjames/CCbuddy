@@ -5,6 +5,7 @@
     { id: "invest", label: "📈 交易" },
     { id: "learn", label: "🤖 AI" },
     { id: "reply", label: "💬 互动" },
+    { id: "quote", label: "🔥 引用" },
     { id: "custom", label: "✏️ 自定义" },
   ];
   const PERSONA_MAP = {
@@ -12,6 +13,7 @@
     invest: "📈 投资/交易",
     learn: "🤖 AI 灵感",
     reply: "💬 互动/接话",
+    quote: "🔥 引用评论",
     custom: "✏️ 自定义",
   };
   const PERSONA_SHORT = {
@@ -19,9 +21,10 @@
     invest: "📈交易",
     learn: "🤖AI",
     reply: "💬互动",
+    quote: "🔥引用",
     custom: "✏️自定义",
   };
-  const PERSONA_ORDER = ["money", "invest", "learn", "reply", "custom"];
+  const PERSONA_ORDER = ["money", "invest", "learn", "reply", "quote", "custom"];
   let globalPersona = "money";
   let switchPersonas = [...PERSONA_ORDER];
 
@@ -1181,6 +1184,33 @@
       const attachReplyCopyButtons = (container) => {
         const body = container.querySelector(".cc-lens-body");
         if (!body) return;
+        const addCopyBtn = (el, text) => {
+          const clean = extractDraftText(text.replace(/^💬\s*/, ""));
+          if (!clean) return;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "cc-draft-copy-btn";
+          btn.textContent = "复制";
+          btn.title = `复制：${clean}`;
+          btn.addEventListener("click", async (ev) => {
+            ev.stopPropagation();
+            try {
+              await navigator.clipboard.writeText(clean);
+              btn.textContent = "已复制";
+              setTimeout(() => { btn.textContent = "复制"; }, 1400);
+            } catch (_) {}
+          });
+          el.appendChild(btn);
+        };
+        let attached = false;
+        body.querySelectorAll("p, li").forEach((el) => {
+          const txt = (el.textContent || "").trim();
+          if (txt.startsWith("💬 ")) {
+            addCopyBtn(el, txt);
+            attached = true;
+          }
+        });
+        if (attached) return;
         const nodes = [...body.children];
         let inDraftSection = false;
         for (const el of nodes) {
@@ -1236,7 +1266,8 @@
           lastMarkdown = res.markdown || streamText || "";
           const noticeHtml = res.notice ? `<div class="cc-lens-notice">${escapeHtml(res.notice)}</div>` : "";
           contentEl.innerHTML = `${noticeHtml}<div class="cc-lens-body">${renderSimpleMarkdown(lastMarkdown)}</div>`;
-          if ((res.persona_id || currentPersona) === "reply") {
+          const resPid = res.persona_id || currentPersona;
+          if (resPid === "reply" || resPid === "quote") {
             attachReplyCopyButtons(contentEl);
           }
           notifyXRelayout(true);

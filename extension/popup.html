@@ -87,6 +87,7 @@
           <div class="pp-q-row"><span class="pp-q-label">交易</span><input id="cfg-q-invest" class="pp-input cfg-q" data-lens="invest" type="text" maxlength="60" placeholder="如：只做加密和美股短线，不碰期权"></div>
           <div class="pp-q-row"><span class="pp-q-label">AI</span><input id="cfg-q-learn" class="pp-input cfg-q" data-lens="learn" type="text" maxlength="60" placeholder="填你关注的细分赛道，如 Agent 工作流 / AI 编程"></div>
           <div class="pp-q-row"><span class="pp-q-label">互动</span><input id="cfg-q-reply" class="pp-input cfg-q" data-lens="reply" type="text" maxlength="60" placeholder="如：我做 AI 产品，想和一线开发者平等交流"></div>
+          <div class="pp-q-row"><span class="pp-q-label">引用</span><input id="cfg-q-quote" class="pp-input cfg-q" data-lens="quote" type="text" maxlength="60" placeholder="如：独立开发者视角，犀利拆解产品与商业逻辑"></div>
           <div class="pp-q-row"><span class="pp-q-label">自定义</span><input id="cfg-custom-persona" class="pp-input" type="text" maxlength="80" placeholder="我是谁 / 我想要什么（如：独立开发者找副业）"></div>
           <div class="pp-check-group">
             <label class="pp-check">
@@ -101,6 +102,20 @@
               <input id="cfg-x-video" type="checkbox">
               <span>看视频（仅 Grok 联网时生效，较耗额度）</span>
             </label>
+            <label class="pp-check">
+              <input id="cfg-author-profile" type="checkbox" checked>
+              <span>启用作者档案（分析推文后由 Grok 沉淀背景，供后续同作者分析参考）</span>
+            </label>
+          </div>
+          <div class="pp-muted pp-inline-row" style="margin-top:6px;">
+            <span>作者档案更新周期：
+              <select id="cfg-author-days" class="pp-input" style="width:auto;display:inline-block;padding:2px 6px;">
+                <option value="7">每 7 天</option>
+                <option value="14" selected>每 14 天</option>
+              </select>
+              · 已存档 <strong id="author-profile-count">0</strong> 位
+            </span>
+            <button id="btn-clear-author-profiles" class="pp-btn" type="button">清空档案</button>
           </div>
         </div>
       </details>

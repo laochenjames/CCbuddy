@@ -607,14 +607,17 @@
         e.preventDefault();
         return;
       }
-      const atTop = inner.scrollTop <= 0;
-      const atBottom = inner.scrollTop + inner.clientHeight >= inner.scrollHeight - 1;
+      const atTop = inner.scrollTop <= 1;
+      const atBottom = inner.scrollTop + inner.clientHeight >= inner.scrollHeight - 2;
       const goingDown = e.deltaY > 0;
       const hitEdge = (goingDown && atBottom) || (!goingDown && atTop);
       const st = innerScrollState.get(inner) || { lastMove: 0 };
       if (!hitEdge) {
+        // 未滚到底/顶时，强制只滚内部列，绝不让外层大框提前跟着滚
+        inner.scrollTop += e.deltaY;
         st.lastMove = now;
         innerScrollState.set(inner, st);
+        e.preventDefault();
         return;
       }
       // 刚滚到尽头的连续滚动先停一小会儿，避免误带动页面

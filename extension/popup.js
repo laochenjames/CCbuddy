@@ -6,6 +6,7 @@
     invest: "📈 投资/交易",
     learn: "🤖 AI 灵感",
     reply: "💬 互动/接话",
+    quote: "🔥 引用评论",
     custom: "✏️ 自定义",
   };
 
@@ -221,6 +222,24 @@
     showBlockCount();
   });
 
+  const showAuthorCount = () =>
+    chrome.storage.local.get(["ccAuthorProfiles", "ccGenOpts"]).then((d) => {
+      const cntEl = $("author-profile-count");
+      if (cntEl) cntEl.textContent = String(Object.keys((d && d.ccAuthorProfiles) || {}).length);
+      const opts = (d && d.ccGenOpts) || {};
+      if ($("cfg-author-profile")) $("cfg-author-profile").checked = opts.author_profile_enabled !== false;
+      if ($("cfg-author-days")) $("cfg-author-days").value = String(Number(opts.author_profile_days) === 7 ? 7 : 14);
+    });
+  showAuthorCount();
+  if ($("cfg-author-profile")) $("cfg-author-profile").addEventListener("change", () => saveSettingsNow("已保存作者档案设置"));
+  if ($("cfg-author-days")) $("cfg-author-days").addEventListener("change", () => saveSettingsNow("已保存更新周期"));
+  if ($("btn-clear-author-profiles")) {
+    $("btn-clear-author-profiles").addEventListener("click", async () => {
+      await chrome.storage.local.remove("ccAuthorProfiles");
+      showAuthorCount();
+    });
+  }
+
   $("btn-copy-feedback").addEventListener("click", async () => {
     const { ccFilterFeedback } = await chrome.storage.local.get("ccFilterFeedback");
     const arr = Array.isArray(ccFilterFeedback) ? ccFilterFeedback : [];
@@ -266,6 +285,8 @@
       filter_model: ($("cfg-filter-model").value || "").trim(),
       filter_daily_cap: capVal,
       analysis_daily_cap: analysisCapVal,
+      author_profile_enabled: $("cfg-author-profile") ? Boolean($("cfg-author-profile").checked) : true,
+      author_profile_days: $("cfg-author-days") ? (Number($("cfg-author-days").value) === 7 ? 7 : 14) : 14,
     };
     state.byok = { provider, model, api_key };
     await chrome.storage.local.set({
