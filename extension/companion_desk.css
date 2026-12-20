@@ -1317,22 +1317,22 @@ html[data-theme="obsidian"] .ccb-desk-fab-timer {
   box-shadow: 0 4px 14px rgba(15, 23, 42, 0.28) !important;
 }
 .ccb-orb-wrap.is-docked[data-dock="left"] .ccb-orb-shell {
-  width: 16px !important;
-  height: 48px !important;
-  border-radius: 0 10px 10px 0 !important;
+  width: 24px !important;
+  height: 64px !important;
+  border-radius: 0 12px 12px 0 !important;
 }
 .ccb-orb-wrap.is-docked[data-dock="right"] .ccb-orb-shell {
-  width: 16px !important;
-  height: 48px !important;
-  border-radius: 10px 0 0 10px !important;
+  width: 24px !important;
+  height: 64px !important;
+  border-radius: 12px 0 0 12px !important;
 }
 .ccb-orb-wrap.is-docked[data-dock="top"] .ccb-orb-shell {
-  width: 48px !important;
-  height: 16px !important;
-  border-radius: 0 0 10px 10px !important;
+  width: 64px !important;
+  height: 24px !important;
+  border-radius: 0 0 12px 12px !important;
 }
 .ccb-orb-wrap.is-docked[data-dock="bottom"] .ccb-orb-shell {
-  width: 48px !important;
-  height: 16px !important;
-  border-radius: 10px 10px 0 0 !important;
+  width: 64px !important;
+  height: 24px !important;
+  border-radius: 12px 12px 0 0 !important;
 }

@@ -535,16 +535,16 @@
     const { width, height } = getOrbDims();
     if (dockSide === "left") {
       orbWrap.style.left = "0px";
-      orbWrap.style.top = `${Math.max(12, Math.min(window.innerHeight - 60, orbTop + height / 2 - 24))}px`;
+      orbWrap.style.top = `${Math.max(12, Math.min(window.innerHeight - 76, orbTop + height / 2 - 32))}px`;
     } else if (dockSide === "right") {
-      orbWrap.style.left = `${window.innerWidth - 16}px`;
-      orbWrap.style.top = `${Math.max(12, Math.min(window.innerHeight - 60, orbTop + height / 2 - 24))}px`;
+      orbWrap.style.left = `${window.innerWidth - 24}px`;
+      orbWrap.style.top = `${Math.max(12, Math.min(window.innerHeight - 76, orbTop + height / 2 - 32))}px`;
     } else if (dockSide === "top") {
-      orbWrap.style.left = `${Math.max(12, Math.min(window.innerWidth - 60, orbLeft + width / 2 - 24))}px`;
+      orbWrap.style.left = `${Math.max(12, Math.min(window.innerWidth - 76, orbLeft + width / 2 - 32))}px`;
       orbWrap.style.top = "0px";
     } else if (dockSide === "bottom") {
-      orbWrap.style.left = `${Math.max(12, Math.min(window.innerWidth - 60, orbLeft + width / 2 - 24))}px`;
-      orbWrap.style.top = `${window.innerHeight - 16}px`;
+      orbWrap.style.left = `${Math.max(12, Math.min(window.innerWidth - 76, orbLeft + width / 2 - 32))}px`;
+      orbWrap.style.top = `${window.innerHeight - 24}px`;
     }
   }
 
