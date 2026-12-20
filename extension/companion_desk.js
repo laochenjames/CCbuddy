@@ -530,11 +530,29 @@
     }
   }
 
+  function syncDockedOrbCoords() {
+    if (!dockSide) return;
+    const { width, height } = getOrbDims();
+    if (dockSide === "left") {
+      orbLeft = 8;
+    } else if (dockSide === "right") {
+      orbLeft = Math.max(8, window.innerWidth - width - 8);
+    } else if (dockSide === "top") {
+      orbTop = 8;
+    } else if (dockSide === "bottom") {
+      orbTop = Math.max(8, window.innerHeight - height - 8);
+    }
+    const clamped = clampOrbPosition(orbLeft, orbTop);
+    orbLeft = clamped.left;
+    orbTop = clamped.top;
+  }
+
   function applyDockVisual(docked) {
     const on = Boolean(docked && dockSide);
     orbWrap.classList.toggle("is-docked", on);
     orbWrap.dataset.dock = on ? dockSide : "";
     if (!on) {
+      syncDockedOrbCoords();
       orbWrap.style.left = `${orbLeft}px`;
       orbWrap.style.top = `${orbTop}px`;
       return;
@@ -709,6 +727,7 @@
 
   window.addEventListener("resize", () => {
     if (!orbWrap.classList.contains("hidden")) {
+      syncDockedOrbCoords();
       applyOrbPosition(orbLeft, orbTop, false);
     }
   });
@@ -769,6 +788,7 @@
     try { orbShell.releasePointerCapture(e.pointerId); } catch (_) {}
     if (moved) {
       updateDockSideFromPosition();
+      if (dockSide && panelOpen) setPanelOpen(false);
       applyOrbPosition(orbLeft, orbTop, true);
       scheduleDock(1000);
     } else {
@@ -784,6 +804,7 @@
     try { orbShell.releasePointerCapture(e.pointerId); } catch (_) {}
     if (moved) {
       updateDockSideFromPosition();
+      if (dockSide && panelOpen) setPanelOpen(false);
       applyOrbPosition(orbLeft, orbTop, true);
       scheduleDock(1000);
     }

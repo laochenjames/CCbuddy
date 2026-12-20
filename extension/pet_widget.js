@@ -108,13 +108,56 @@
       pointer-events: none;
       display: none;
     }
+    .ccax-pet-root.is-dragging {
+      transition: none !important;
+    }
+    .ccax-pet-root.is-docked {
+      width: auto !important;
+      height: auto !important;
+      opacity: 0.92;
+      transform: none !important;
+    }
+    .ccax-pet-root.is-docked .ccax-pet-bubble,
+    .ccax-pet-root.is-docked .ccax-pet-menu,
+    .ccax-pet-root.is-docked .ccax-orb-bg,
+    .ccax-pet-root.is-docked .ccax-pet-sprite-box {
+      display: none !important;
+    }
+    .ccax-pet-root.is-docked .ccax-orb-shell {
+      padding: 0 !important;
+      border: none !important;
+      background: #5b7cfa !important;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.28) !important;
+    }
+    .ccax-pet-root.is-docked[data-dock="left"] .ccax-orb-shell {
+      width: 24px !important;
+      height: 64px !important;
+      border-radius: 0 12px 12px 0 !important;
+    }
+    .ccax-pet-root.is-docked[data-dock="right"] .ccax-orb-shell {
+      width: 24px !important;
+      height: 64px !important;
+      border-radius: 12px 0 0 12px !important;
+    }
+    .ccax-pet-root.is-docked[data-dock="top"] .ccax-orb-shell {
+      width: 64px !important;
+      height: 24px !important;
+      border-radius: 0 0 12px 12px !important;
+    }
+    .ccax-pet-root.is-docked[data-dock="bottom"] .ccax-orb-shell {
+      width: 64px !important;
+      height: 24px !important;
+      border-radius: 12px 12px 0 0 !important;
+    }
   `;
   (document.head || document.documentElement).appendChild(styleEl);
 
   const root = document.createElement("div");
   root.className = "ccax-pet-root";
   root.hidden = true;
-  root.style.transformOrigin = "bottom right";
+  root.style.transformOrigin = "top left";
+  root.style.right = "auto";
+  root.style.bottom = "auto";
   root.innerHTML = `
     <div class="ccax-pet-bubble" role="status" aria-live="polite"></div>
     <div class="ccax-pet-menu" hidden>
@@ -158,11 +201,170 @@
     if (u && bgEl.src !== u) bgEl.src = u;
   }
 
+  const ORB_POS_KEY = "ccbuddy_web_orb_pos_v1";
+  const DOCK_SNAP = 32;
+  let orbLeft = 0;
+  let orbTop = 0;
+  let dockSide = ""; // "" | "left" | "right" | "top" | "bottom"
+  let dockTimer = 0;
+  let orbHovering = false;
+  let lastUndockAt = 0;
+
+  function getScale() {
+    return Math.max(0.82, Math.min(1.35, (Number(deskWidth) || 320) / 320));
+  }
+
+  function getOrbDims() {
+    const s = getScale();
+    return { width: 108 * s, height: 108 * s };
+  }
+
+  function clampOrbPosition(left, top) {
+    const { width, height } = getOrbDims();
+    const maxL = Math.max(8, window.innerWidth - width - 8);
+    const maxT = Math.max(8, window.innerHeight - height - 8);
+    return {
+      left: Math.max(8, Math.min(maxL, Math.round(left))),
+      top: Math.max(8, Math.min(maxT, Math.round(top))),
+    };
+  }
+
+  function syncDockedOrbCoords() {
+    if (!dockSide) return;
+    const { width, height } = getOrbDims();
+    if (dockSide === "left") {
+      orbLeft = 8;
+    } else if (dockSide === "right") {
+      orbLeft = Math.max(8, window.innerWidth - width - 8);
+    } else if (dockSide === "top") {
+      orbTop = 8;
+    } else if (dockSide === "bottom") {
+      orbTop = Math.max(8, window.innerHeight - height - 8);
+    }
+    const clamped = clampOrbPosition(orbLeft, orbTop);
+    orbLeft = clamped.left;
+    orbTop = clamped.top;
+  }
+
+  function applyDockVisual(docked) {
+    const on = Boolean(docked && dockSide);
+    root.classList.toggle("is-docked", on);
+    root.dataset.dock = on ? dockSide : "";
+    if (!on) {
+      syncDockedOrbCoords();
+      root.style.left = `${orbLeft}px`;
+      root.style.top = `${orbTop}px`;
+      root.style.transform = `scale(${getScale()})`;
+      return;
+    }
+    const { width, height } = getOrbDims();
+    if (dockSide === "left") {
+      root.style.left = "0px";
+      root.style.top = `${Math.max(12, Math.min(window.innerHeight - 76, orbTop + height / 2 - 32))}px`;
+    } else if (dockSide === "right") {
+      root.style.left = `${window.innerWidth - 24}px`;
+      root.style.top = `${Math.max(12, Math.min(window.innerHeight - 76, orbTop + height / 2 - 32))}px`;
+    } else if (dockSide === "top") {
+      root.style.left = `${Math.max(12, Math.min(window.innerWidth - 76, orbLeft + width / 2 - 32))}px`;
+      root.style.top = "0px";
+    } else if (dockSide === "bottom") {
+      root.style.left = `${Math.max(12, Math.min(window.innerWidth - 76, orbLeft + width / 2 - 32))}px`;
+      root.style.top = `${window.innerHeight - 24}px`;
+    }
+  }
+
+  function applyOrbPosition(left, top, persist) {
+    const pos = clampOrbPosition(left, top);
+    orbLeft = pos.left;
+    orbTop = pos.top;
+    root.style.left = `${orbLeft}px`;
+    root.style.top = `${orbTop}px`;
+    if (root.classList.contains("is-docked")) applyDockVisual(true);
+    if (persist) {
+      try {
+        window.localStorage.setItem(ORB_POS_KEY, JSON.stringify({ left: orbLeft, top: orbTop, dock: dockSide }));
+      } catch (_) {}
+    }
+  }
+
+  function updateDockSideFromPosition() {
+    const { width, height } = getOrbDims();
+    const dLeft = orbLeft;
+    const dRight = window.innerWidth - (orbLeft + width);
+    const dTop = orbTop;
+    const dBottom = window.innerHeight - (orbTop + height);
+    const min = Math.min(dLeft, dRight, dTop, dBottom);
+    if (min > DOCK_SNAP) {
+      dockSide = "";
+    } else if (min === dLeft) {
+      dockSide = "left";
+    } else if (min === dRight) {
+      dockSide = "right";
+    } else if (min === dTop) {
+      dockSide = "top";
+    } else {
+      dockSide = "bottom";
+    }
+  }
+
+  function undockOrb() {
+    clearTimeout(dockTimer);
+    lastUndockAt = Date.now();
+    applyDockVisual(false);
+  }
+
+  function scheduleDock(delay) {
+    clearTimeout(dockTimer);
+    if (!dockSide) return;
+    const sinceUndock = Date.now() - lastUndockAt;
+    const minCooldown = sinceUndock < 320 ? 320 - sinceUndock : 0;
+    const ms = Math.max(delay == null ? 240 : delay, minCooldown);
+    dockTimer = setTimeout(() => {
+      if (!orbHovering && menuEl.hidden && !dragging && !root.hidden) {
+        applyDockVisual(true);
+      }
+    }, ms);
+  }
+
+  function initOrbPosition() {
+    let saved = null;
+    try {
+      const raw = window.localStorage.getItem(ORB_POS_KEY);
+      if (raw) saved = JSON.parse(raw);
+    } catch (_) {}
+    const { width, height } = getOrbDims();
+    const defaultLeft = window.innerWidth - width - 22;
+    const defaultTop = window.innerHeight - height - 24;
+    orbLeft = saved && Number.isFinite(saved.left) ? saved.left : defaultLeft;
+    orbTop = saved && Number.isFinite(saved.top) ? saved.top : defaultTop;
+    dockSide = saved && ["left", "right", "top", "bottom"].includes(saved.dock) ? saved.dock : "";
+    applyOrbPosition(orbLeft, orbTop, false);
+    if (dockSide && !root.hidden) scheduleDock(0);
+  }
+
   function applyScale(w) {
     deskWidth = Number(w) || 320;
-    const scale = Math.max(0.82, Math.min(1.35, deskWidth / 320));
-    root.style.transform = `scale(${scale})`;
+    if (!root.classList.contains("is-docked")) {
+      root.style.transform = `scale(${getScale()})`;
+    }
+    applyOrbPosition(orbLeft, orbTop, false);
   }
+
+  root.addEventListener("mouseenter", () => {
+    orbHovering = true;
+    clearTimeout(dockTimer);
+    if (dockSide && root.classList.contains("is-docked")) undockOrb();
+  });
+  root.addEventListener("mouseleave", () => {
+    orbHovering = false;
+    scheduleDock(240);
+  });
+  window.addEventListener("resize", () => {
+    if (!root.hidden) {
+      syncDockedOrbCoords();
+      applyOrbPosition(orbLeft, orbTop, false);
+    }
+  });
 
   function showBubble(text, ms = 3600) {
     if (!text) return;
@@ -211,8 +413,8 @@
   let moved = false;
   let startX = 0;
   let startY = 0;
-  let startRight = 24;
-  let startBottom = 24;
+  let dragOriginLeft = 0;
+  let dragOriginTop = 0;
 
   orbShell.addEventListener("pointerdown", (e) => {
     if (e.button !== 0) return;
@@ -220,27 +422,38 @@
     moved = false;
     startX = e.clientX;
     startY = e.clientY;
-    const rect = root.getBoundingClientRect();
-    startRight = window.innerWidth - rect.right;
-    startBottom = window.innerHeight - rect.bottom;
-    orbShell.setPointerCapture(e.pointerId);
+    clearTimeout(dockTimer);
+    dragOriginLeft = orbLeft;
+    dragOriginTop = orbTop;
+    try { orbShell.setPointerCapture(e.pointerId); } catch (_) {}
   });
 
   orbShell.addEventListener("pointermove", (e) => {
     if (!dragging) return;
     const dx = e.clientX - startX;
     const dy = e.clientY - startY;
-    if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
+    if (!moved && Math.hypot(dx, dy) > 5) {
+      moved = true;
+      root.classList.add("is-dragging");
+      root.classList.remove("is-docked");
+      root.style.transform = `scale(${getScale()})`;
+    }
     if (!moved) return;
-    root.style.right = `${Math.max(8, Math.min(window.innerWidth - 108, startRight - dx))}px`;
-    root.style.bottom = `${Math.max(8, Math.min(window.innerHeight - 108, startBottom - dy))}px`;
+    applyOrbPosition(dragOriginLeft + dx, dragOriginTop + dy, false);
   });
 
   orbShell.addEventListener("pointerup", (e) => {
     if (!dragging) return;
     dragging = false;
+    root.classList.remove("is-dragging");
     try { orbShell.releasePointerCapture(e.pointerId); } catch (_) {}
-    if (moved) return;
+    if (moved) {
+      updateDockSideFromPosition();
+      if (dockSide && !menuEl.hidden) menuEl.hidden = true;
+      applyOrbPosition(orbLeft, orbTop, true);
+      scheduleDock(1000);
+      return;
+    }
     menuEl.hidden = true;
     lastClickAt = Date.now();
     if (state === "sleeping" || state === "daydreaming") {
@@ -254,11 +467,30 @@
         if (state === "drinking") setState("working");
       }, 3000);
     }
+    scheduleDock(2500);
+  });
+
+  orbShell.addEventListener("pointercancel", (e) => {
+    if (!dragging) return;
+    dragging = false;
+    root.classList.remove("is-dragging");
+    try { orbShell.releasePointerCapture(e.pointerId); } catch (_) {}
+    if (moved) {
+      updateDockSideFromPosition();
+      if (dockSide && !menuEl.hidden) menuEl.hidden = true;
+      applyOrbPosition(orbLeft, orbTop, true);
+      scheduleDock(1000);
+    }
   });
 
   orbShell.addEventListener("contextmenu", (e) => {
     e.preventDefault();
     menuEl.hidden = !menuEl.hidden;
+    if (!menuEl.hidden) {
+      undockOrb();
+    } else {
+      scheduleDock(1500);
+    }
   });
 
   menuEl.addEventListener("click", (e) => {
@@ -302,6 +534,7 @@
     if (enabled) {
       applyScene(scene);
       setState(state);
+      initOrbPosition();
     }
   }
 
