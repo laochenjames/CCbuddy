@@ -467,6 +467,7 @@
   let dockSide = ""; // "" | "left" | "right" | "top" | "bottom"
   let dockTimer = 0;
   let orbHovering = false;
+  let lastUndockAt = 0;
 
   const STATE_LABEL = {
     working: "专注陪伴",
@@ -569,19 +570,16 @@
 
   function undockOrb() {
     clearTimeout(dockTimer);
+    lastUndockAt = Date.now();
     applyDockVisual(false);
   }
 
   function scheduleDock(delay) {
     clearTimeout(dockTimer);
     if (!dockSide) return;
-    const ms = delay == null ? 0 : delay;
-    if (ms <= 0) {
-      if (!orbHovering && !panelOpen && !dragging && !orbWrap.classList.contains("hidden")) {
-        applyDockVisual(true);
-      }
-      return;
-    }
+    const sinceUndock = Date.now() - lastUndockAt;
+    const minCooldown = sinceUndock < 320 ? 320 - sinceUndock : 0;
+    const ms = Math.max(delay == null ? 240 : delay, minCooldown);
     dockTimer = setTimeout(() => {
       if (!orbHovering && !panelOpen && !dragging && !orbWrap.classList.contains("hidden")) {
         applyDockVisual(true);
@@ -679,11 +677,12 @@
 
   orbWrap.addEventListener("mouseenter", () => {
     orbHovering = true;
-    if (dockSide) undockOrb();
+    clearTimeout(dockTimer);
+    if (dockSide && orbWrap.classList.contains("is-docked")) undockOrb();
   });
   orbWrap.addEventListener("mouseleave", () => {
     orbHovering = false;
-    scheduleDock(0);
+    scheduleDock(240);
   });
 
   toggleBtn.addEventListener("click", (e) => {
