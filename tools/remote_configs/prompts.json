@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-20",
+  "models": {
+    "gemini": "gemini-4-hydrogen",
+    "xai": "grok-4.3",
+    "deepseek": "deepseek-chat",
+    "custom": "free-chat"
+  },
+  "lenses": [],
+  "templates": {},
+  "deepReqs": {},
+  "filterLensDefs": {},
+  "selectors": {}
+}

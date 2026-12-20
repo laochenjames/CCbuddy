@@ -131,6 +131,22 @@ async function resolveActiveLang() {
   }
 }
 
+const REMOTE_MODELS = {
+  gemini: "gemini-4-hydrogen",
+  xai: "grok-4.3",
+  deepseek: "deepseek-chat",
+  custom: "free-chat",
+};
+
+function applyRemoteModelsConfig(models) {
+  if (!models || typeof models !== "object") return;
+  for (const k of ["gemini", "xai", "deepseek", "custom"]) {
+    if (typeof models[k] === "string" && models[k].trim()) {
+      REMOTE_MODELS[k] = models[k].trim();
+    }
+  }
+}
+
 async function callProviderDirect({ provider, model, apiKey, baseUrl, extraHeaders, skipLangOverride, systemPrompt, userPrompt, images, webSearch, noThinking, xVideo, maxTokens, temperature, onDelta, signal }) {
   const activeLang = await resolveActiveLang();
   if (!skipLangOverride && activeLang === "en" && typeof systemPrompt === "string") {
@@ -146,7 +162,7 @@ async function callProviderDirect({ provider, model, apiKey, baseUrl, extraHeade
   const temp = typeof temperature === "number" ? temperature : 0.5;
 
   if (provider === "gemini") {
-    const mdl = model || "gemini-4-hydrogen";
+    const mdl = model || REMOTE_MODELS.gemini;
     const action = useStream ? "streamGenerateContent?alt=sse" : "generateContent";
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mdl)}:${action}`;
     const parts = [{ text: userPrompt }];
@@ -199,7 +215,7 @@ async function callProviderDirect({ provider, model, apiKey, baseUrl, extraHeade
   }
 
   if (provider === "xai") {
-    const mdl = model || "grok-4.3";
+    const mdl = model || REMOTE_MODELS.xai;
     const inputVal = cleanImages.length
       ? [
           {
@@ -290,7 +306,7 @@ async function callProviderDirect({ provider, model, apiKey, baseUrl, extraHeade
   // OpenAI-compatible Chat Completions (xAI without web_search, DeepSeek, or Custom Base URL)
   const isDeepSeek = provider === "deepseek";
   const isCustom = provider === "custom";
-  const mdl = model || (isDeepSeek ? "deepseek-chat" : isCustom ? "free-chat" : "grok-4.3");
+  const mdl = model || (isDeepSeek ? REMOTE_MODELS.deepseek : isCustom ? REMOTE_MODELS.custom : REMOTE_MODELS.xai);
   let endpoint = isDeepSeek ? "https://api.deepseek.com/chat/completions" : "https://api.x.ai/v1/chat/completions";
   if (isCustom) {
     const rawBase = String(baseUrl || "").trim().replace(/\/+$/, "");
@@ -1969,46 +1985,85 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   }
 });
 
-// ── 远程纯 JSON 选择器兜底（每 12 小时静默刷新一次，无任何远程代码执行）──
-const REMOTE_SELECTORS_URL = "https://raw.githubusercontent.com/laochenjames/CCagentX/main/selectors.json";
-const REMOTE_SELECTORS_TTL_MS = 12 * 60 * 60 * 1000;
+// ── 远程纯 JSON 提示词 / 视角 / 模型 / 选择器热更新（每 30 分钟静默刷新，无任何远程代码执行）──
+const REMOTE_PROMPTS_URL = "https://ccbuddy.mycici.top/prompts.json";
+const REMOTE_PROMPTS_TTL_MS = 30 * 60 * 1000;
 
-async function refreshRemoteSelectorsIfNeeded() {
+async function hydrateRemoteConfigFromCache() {
   try {
-    const stored = await chrome.storage.local.get(["ccRemoteSelectorsAt"]);
-    const lastAt = Number(stored.ccRemoteSelectorsAt) || 0;
-    if (Date.now() - lastAt < REMOTE_SELECTORS_TTL_MS) return;
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 5000);
-    const resp = await fetch(REMOTE_SELECTORS_URL, { cache: "no-store", signal: ctrl.signal });
-    clearTimeout(timer);
-    if (!resp.ok) return;
-    const json = await resp.json();
-    if (!json || typeof json !== "object") return;
-    const keys = ["article", "actionBar", "actionItem", "tweetText", "author", "quoteBoundary"];
-    const clean = {};
-    for (const k of keys) {
-      if (Array.isArray(json[k])) {
-        const list = json[k].filter((s) => typeof s === "string" && s.trim().length > 0 && s.length < 160);
-        if (list.length) clean[k] = list.slice(0, 10);
-      }
+    const stored = await chrome.storage.local.get(["ccRemotePrompts", "ccRemoteModels"]);
+    if (stored.ccRemotePrompts && typeof applyRemotePromptsConfig === "function") {
+      applyRemotePromptsConfig(stored.ccRemotePrompts);
     }
-    if (Object.keys(clean).length) {
-      await chrome.storage.local.set({ ccRemoteSelectors: clean, ccRemoteSelectorsAt: Date.now() });
+    if (stored.ccRemoteModels) {
+      applyRemoteModelsConfig(stored.ccRemoteModels);
     }
   } catch (_) {}
 }
 
-chrome.runtime.onStartup?.addListener(() => { refreshRemoteSelectorsIfNeeded(); });
+async function refreshRemoteConfigIfNeeded(force) {
+  try {
+    await hydrateRemoteConfigFromCache();
+    const stored = await chrome.storage.local.get(["ccRemotePromptsAt"]);
+    const lastAt = Number(stored.ccRemotePromptsAt) || 0;
+    if (!force && Date.now() - lastAt < REMOTE_PROMPTS_TTL_MS) return;
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 5000);
+    const resp = await fetch(REMOTE_PROMPTS_URL, { cache: "no-store", signal: ctrl.signal });
+    clearTimeout(timer);
+    if (!resp.ok) return;
+    const json = await resp.json();
+    if (!json || typeof json !== "object") return;
+
+    const toSave = { ccRemotePrompts: json, ccRemotePromptsAt: Date.now() };
+    if (typeof applyRemotePromptsConfig === "function") {
+      applyRemotePromptsConfig(json);
+    }
+    if (json.models && typeof json.models === "object") {
+      applyRemoteModelsConfig(json.models);
+      toSave.ccRemoteModels = json.models;
+    }
+    if (Array.isArray(json.lenses)) {
+      const cleanLenses = json.lenses
+        .filter((l) => l && typeof l.id === "string" && l.id.trim())
+        .map((l) => ({
+          id: l.id.trim().toLowerCase(),
+          label: typeof l.label === "string" ? l.label.trim() : l.id.trim(),
+          fullLabel: typeof l.fullLabel === "string" ? l.fullLabel.trim() : (typeof l.label === "string" ? l.label.trim() : l.id.trim()),
+          shortLabel: typeof l.shortLabel === "string" ? l.shortLabel.trim() : (typeof l.label === "string" ? l.label.trim() : l.id.trim()),
+          letter: typeof l.letter === "string" ? l.letter.trim().toUpperCase() : "",
+          icon: typeof l.icon === "string" ? l.icon.trim() : "",
+        }));
+      toSave.ccRemoteLenses = cleanLenses;
+    }
+    if (json.selectors && typeof json.selectors === "object") {
+      const keys = ["article", "actionBar", "actionItem", "tweetText", "author", "quoteBoundary"];
+      const clean = {};
+      for (const k of keys) {
+        if (Array.isArray(json.selectors[k])) {
+          const list = json.selectors[k].filter((s) => typeof s === "string" && s.trim().length > 0 && s.length < 160);
+          if (list.length) clean[k] = list.slice(0, 10);
+        }
+      }
+      if (Object.keys(clean).length) {
+        toSave.ccRemoteSelectors = clean;
+        toSave.ccRemoteSelectorsAt = Date.now();
+      }
+    }
+    await chrome.storage.local.set(toSave);
+  } catch (_) {}
+}
+
+chrome.runtime.onStartup?.addListener(() => { refreshRemoteConfigIfNeeded(); });
 chrome.runtime.onInstalled?.addListener((details) => {
-  refreshRemoteSelectorsIfNeeded();
+  refreshRemoteConfigIfNeeded(true);
   if (details && details.reason === "install") {
     try {
       chrome.tabs.create({ url: chrome.runtime.getURL("library.html?welcome=1") });
     } catch (_) {}
   }
 });
-refreshRemoteSelectorsIfNeeded();
+refreshRemoteConfigIfNeeded();
 
 async function openOrFocusLibraryTab() {
   const url = chrome.runtime.getURL("library.html");

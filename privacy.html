@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CCbuddy Privacy Policy · 隐私政策</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b1120;
+        --card: #111827;
+        --text: #f1f5f9;
+        --muted: #94a3b8;
+        --border: #1e293b;
+        --accent: #60a5fa;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 32px 16px 64px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+    }
+    .wrap {
+      max-width: 780px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 36px 32px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+    }
+    h1 { margin: 0 0 6px; font-size: 26px; }
+    .meta { color: var(--muted); font-size: 14px; margin-bottom: 28px; }
+    h2 { font-size: 18px; margin: 26px 0 10px; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+    p, li { color: var(--text); font-size: 15px; }
+    ul { padding-left: 20px; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    hr { border: none; border-top: 1px dashed var(--border); margin: 36px 0; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <h1>CCbuddy Privacy Policy · 隐私政策</h1>
+    <div class="meta">Last Updated / 更新日期：2026-12-20</div>
+
+    <h2>1. Local-First Data Storage</h2>
+    <p>CCbuddy does not operate a user tracking backend. All saved inspirations, author notes, companion preferences, theme settings, and user-provided AI API keys are stored strictly locally in your browser via <code>chrome.storage.local</code>.</p>
+
+    <h2>2. No Browsing Tracking or Analytics</h2>
+    <p>CCbuddy does not monitor your general web browsing history, does not collect personally identifiable information (PII), and does not use third-party analytics or advertising trackers.</p>
+
+    <h2>3. AI API Requests (BYOK)</h2>
+    <p>When you explicitly trigger an AI analysis, the selected post text and prompt are sent directly from your browser to the AI provider you configured (such as xAI, Google Gemini, DeepSeek, or your custom OpenAI-compatible/local endpoint) using your own API key. CCbuddy does not intercept or store your API keys or prompts on our servers.</p>
+
+    <h2>4. Static Assets &amp; Configuration</h2>
+    <p>CCbuddy fetches static media assets (companion sprites, Lo-Fi/ambient audio files) and pure static JSON configuration files (such as <code>catalog.json</code> and <code>prompts.json</code>) from <code>https://ccbuddy.mycici.top</code>. No remote executable code is loaded or run.</p>
+
+    <h2>5. Contact</h2>
+    <p>For privacy questions or support, please contact us via GitHub: <a href="https://github.com/laochenjames/CCbuddy" target="_blank" rel="noopener">https://github.com/laochenjames/CCbuddy</a></p>
+
+    <hr />
+
+    <h2>中文说明</h2>
+    <ul>
+      <li><strong>数据全存本地</strong>：CCbuddy 不设用户行为追踪后台。你的 API Key、收录的灵感库、作者档案、主题与老铁陪伴偏好均仅保存在浏览器本地（<code>chrome.storage.local</code>）。</li>
+      <li><strong>零网页行为监控</strong>：不监控你的日常浏览历史，不收集个人身份信息，不接入第三方统计或广告追踪。</li>
+      <li><strong>AI 请求直连（BYOK）</strong>：仅在你主动点击分析时，将当前选中内容直接从浏览器发送至你自行配置的 AI 服务商（如 Grok / Gemini / DeepSeek / 自定义或本地接口），不经由我们的服务器中转或留存。</li>
+      <li><strong>静态素材与纯 JSON 配置</strong>：仅从 <code>https://ccbuddy.mycici.top</code> 拉取静态图片、音频及纯 JSON 配置文件（<code>catalog.json</code> / <code>prompts.json</code>），不加载或执行任何远程代码。</li>
+    </ul>
+  </main>
+</body>
+</html>

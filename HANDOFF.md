@@ -35,7 +35,8 @@
   - `sprites/`：94 套重抠 5 帧透明 `.webp` 时装 + `versions.json`
   - `audio/lofi/`：10 首真 `.mp3`（`coffee_shop.mp3` 等）
   - `audio/ambient/`：4 个白噪音 `.mp3`（`rain.mp3`、`forest.mp3`、`ocean.mp3`、`cafe.mp3`）
-  - `catalog.json`：云端热更新清单（新增音乐/音效/天气无需重新打包插件）
+  - `catalog.json`：素材热更新清单（服装 `roles`、天气场景 `scenes`、音乐 `lofi`、白噪音 `ambient`、老铁气泡台词 `persona`、快捷人设预设 `stylePresets`，每 30 分钟同步，无需重打包）
+  - `prompts.json`：AI 与业务热更新清单（系统提示词、各视角模板 `templates`、`deepReqs`、动态分析视角 `lenses`、默认模型 `models`、X 选择器兜底 `selectors`，每 30 分钟同步，无需重打包；本地模板见 `tools/remote_configs/`）
 - **GitHub Pages**：`CNAME` = `buddy.mycici.top`
 
 ---

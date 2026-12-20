@@ -32,6 +32,51 @@
   const LENS_LETTER = { money: "M", invest: "I", learn: "L", reply: "R", custom: "C" };
   const LETTER_LENS = { M: "money", I: "invest", L: "learn", R: "reply", C: "custom" };
   const LETTER_ICON = { M: "💰", I: "📈", L: "🤖", R: "💬", C: "✏️" };
+
+  function mergeRemoteLenses(list) {
+    if (!Array.isArray(list) || !list.length) return;
+    for (const item of list) {
+      if (!item || typeof item.id !== "string" || !item.id.trim()) continue;
+      const id = item.id.trim().toLowerCase();
+      const label = item.label || id;
+      const fullLabel = item.fullLabel || label;
+      const shortLabel = item.shortLabel || label;
+      const existing = PERSONAS.find((p) => p.id === id);
+      if (existing) {
+        existing.label = label;
+      } else {
+        const customIdx = PERSONAS.findIndex((p) => p.id === "custom");
+        if (customIdx >= 0) PERSONAS.splice(customIdx, 0, { id, label });
+        else PERSONAS.push({ id, label });
+      }
+      PERSONA_MAP[id] = fullLabel;
+      PERSONA_SHORT[id] = shortLabel;
+      if (!PERSONA_ORDER.includes(id)) {
+        const cIdx = PERSONA_ORDER.indexOf("custom");
+        if (cIdx >= 0) PERSONA_ORDER.splice(cIdx, 0, id);
+        else PERSONA_ORDER.push(id);
+      }
+      if (!switchPersonas.includes(id)) {
+        switchPersonas.push(id);
+      }
+      if (typeof item.letter === "string" && /^[A-Z]$/.test(item.letter)) {
+        LENS_LETTER[id] = item.letter;
+        LETTER_LENS[item.letter] = id;
+        if (item.icon) LETTER_ICON[item.letter] = item.icon;
+      }
+    }
+  }
+
+  try {
+    chrome.storage.local.get(["ccRemoteLenses"], (res) => {
+      if (res && Array.isArray(res.ccRemoteLenses)) mergeRemoteLenses(res.ccRemoteLenses);
+    });
+    chrome.storage.onChanged.addListener((changes, area) => {
+      if (area === "local" && changes.ccRemoteLenses && Array.isArray(changes.ccRemoteLenses.newValue)) {
+        mergeRemoteLenses(changes.ccRemoteLenses.newValue);
+      }
+    });
+  } catch (_) {}
   const FILTER_DWELL_MS = 1000;
   const FILTER_BATCH_MAX = 12;
   const FILTER_FLUSH_MS = 300;

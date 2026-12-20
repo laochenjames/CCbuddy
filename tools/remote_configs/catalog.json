@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "updatedAt": "2026-12-20",
+  "roles": [],
+  "scenes": [],
+  "lofi": [],
+  "ambient": [],
+  "persona": {
+    "clickLines": [],
+    "pomoStartLines": [],
+    "pomoDoneLines": [],
+    "wakeLines": []
+  },
+  "stylePresets": []
+}

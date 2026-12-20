@@ -155,10 +155,17 @@
     return Math.min(100, Math.round((Math.max(0, total - sec) / total) * 100));
   }
 
-  const ROLE_GROUPS =
+  let ROLE_GROUPS =
     typeof logic.groupRolesByFamily === "function"
       ? logic.groupRolesByFamily(ROLES)
       : [{ key: "all", label: "全部", roles: ROLES }];
+
+  function rebuildRoleGroups() {
+    ROLE_GROUPS =
+      typeof logic.groupRolesByFamily === "function"
+        ? logic.groupRolesByFamily(ROLES)
+        : [{ key: "all", label: "全部", roles: ROLES }];
+  }
 
   function findFamilyKeyForRole(roleId) {
     const found = ROLE_GROUPS.find((g) => g.roles.some((r) => r.id === roleId));
@@ -1953,6 +1960,61 @@
     if (!cat || typeof cat !== "object") return;
     let sceneChanged = false;
     let audioChanged = false;
+    let roleChanged = false;
+
+    if (Array.isArray(cat.roles)) {
+      cat.roles.forEach((r) => {
+        if (!r || typeof r.id !== "string" || !r.id.trim()) return;
+        const id = r.id.trim();
+        const label = typeof r.label === "string" && r.label.trim() ? r.label.trim() : id;
+        const existing = ROLES.find((x) => x.id === id);
+        if (existing) {
+          existing.label = label;
+        } else {
+          ROLES.push({ id, label });
+          if (roleSel) {
+            const opt = document.createElement("option");
+            opt.value = id;
+            opt.textContent = label;
+            roleSel.appendChild(opt);
+          }
+        }
+        if (typeof r.unlockDay === "number" && Number.isFinite(r.unlockDay)) {
+          UNLOCK_DAY_MAP[id] = Math.max(0, Math.floor(r.unlockDay));
+        }
+        if (r.layeredEye === true) {
+          LAYERED_EYE_ROLES.add(id);
+        }
+        roleChanged = true;
+      });
+    }
+
+    if (cat.persona && typeof cat.persona === "object") {
+      ["clickLines", "pomoStartLines", "pomoDoneLines", "wakeLines"].forEach((k) => {
+        if (Array.isArray(cat.persona[k])) {
+          const clean = cat.persona[k].filter((s) => typeof s === "string" && s.trim());
+          if (clean.length) DEFAULT_PERSONA[k] = clean;
+        }
+      });
+    }
+
+    if (Array.isArray(cat.stylePresets) && cat.stylePresets.length) {
+      const box = $("ccb-style-presets");
+      if (box) {
+        cat.stylePresets.forEach((p) => {
+          if (!p || typeof p.label !== "string" || typeof p.style !== "string") return;
+          const exists = Array.from(box.querySelectorAll("button")).some((b) => b.dataset.style === p.style);
+          if (!exists) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "ccb-style-chip";
+            btn.dataset.style = p.style;
+            btn.textContent = p.label;
+            box.appendChild(btn);
+          }
+        });
+      }
+    }
 
     if (Array.isArray(cat.scenes)) {
       cat.scenes.forEach((s) => {
@@ -2019,6 +2081,10 @@
       });
     }
 
+    if (roleChanged) {
+      rebuildRoleGroups();
+      if (typeof renderRoleStrip === "function") renderRoleStrip();
+    }
     if (sceneChanged) {
       renderSceneStrip();
       applyScene(currentScene, false);

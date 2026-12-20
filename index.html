@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CCbuddy · 赛博老铁 — 本地灵感收录、AI 多视角分析与沉浸桌面陪伴</title>
+  <meta name="description" content="纯本地 Chrome/Edge 扩展：在 X 和知乎一键收录与 AI 多视角拆解，搭配番茄钟、Lo-Fi 白噪音与换装赛博老铁陪伴，零网页行为监控。">
+  <link rel="icon" type="image/png" href="extension/icons/icon128.png">
+  <style>
+    :root {
+      --bg: #0b0a09;
+      --surface: rgba(24, 21, 18, 0.82);
+      --border: rgba(255, 255, 255, 0.10);
+      --text: #fafaf9;
+      --muted: #a8a29e;
+      --accent: #ea580c;
+      --accent-hi: #f97316;
+      --cyan: #38bdf8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", Roboto, sans-serif;
+      line-height: 1.6;
+      overflow-x: hidden;
+      position: relative;
+    }
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      mask-image: radial-gradient(circle at 50% 25%, #000 25%, transparent 80%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .glow {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(110px);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.45;
+    }
+    .glow-1 {
+      width: 520px;
+      height: 520px;
+      top: -160px;
+      left: 18%;
+      background: radial-gradient(circle, rgba(249, 115, 22, 0.42), transparent 70%);
+    }
+    .glow-2 {
+      width: 480px;
+      height: 480px;
+      top: 120px;
+      right: 12%;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.28), transparent 70%);
+    }
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+    }
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 44px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: 0.2px;
+    }
+    .brand img {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      box-shadow: 0 4px 14px rgba(249, 115, 22, 0.35);
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .nav-link {
+      font-size: 13px;
+      color: var(--muted);
+      text-decoration: none;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      transition: all 0.18s;
+    }
+    .nav-link:hover {
+      color: var(--text);
+      border-color: var(--border);
+      background: rgba(255, 255, 255, 0.04);
+    }
+    .hero {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #fdba74;
+      background: rgba(249, 115, 22, 0.12);
+      border: 1px solid rgba(249, 115, 22, 0.32);
+      margin-bottom: 18px;
+    }
+    h1 {
+      font-size: clamp(30px, 5vw, 48px);
+      font-weight: 900;
+      line-height: 1.18;
+      letter-spacing: -0.5px;
+      background: linear-gradient(180deg, #ffffff 15%, #fed7aa 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 14px;
+    }
+    .subtitle {
+      max-width: 660px;
+      margin: 0 auto 28px;
+      font-size: clamp(15px, 2vw, 17px);
+      color: #d6d3d1;
+    }
+    .cta-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 24px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+      cursor: pointer;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary {
+      background: linear-gradient(135deg, #f97316, #c2410c);
+      color: #fff;
+      box-shadow: 0 10px 30px rgba(234, 88, 12, 0.38);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+    .btn-primary:hover {
+      box-shadow: 0 14px 36px rgba(249, 115, 22, 0.52);
+    }
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.06);
+      color: #fafaf9;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(8px);
+    }
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.11);
+      border-color: rgba(255, 255, 255, 0.32);
+    }
+    .video-shell {
+      position: relative;
+      margin: 0 auto 44px;
+      padding: 10px;
+      border-radius: 20px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02));
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65), 0 0 60px rgba(249, 115, 22, 0.14);
+    }
+    .video-inner {
+      position: relative;
+      border-radius: 13px;
+      overflow: hidden;
+      background: #000;
+      aspect-ratio: 16 / 9;
+    }
+    video {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+    }
+    .sound-btn {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 5;
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(15, 13, 12, 0.72);
+      backdrop-filter: blur(8px);
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .sound-btn:hover {
+      background: rgba(234, 88, 12, 0.9);
+      border-color: rgba(255, 255, 255, 0.4);
+    }
+    .features {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 44px;
+    }
+    .feat-card {
+      padding: 20px;
+      border-radius: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+    }
+    .feat-ico {
+      font-size: 22px;
+      margin-bottom: 10px;
+    }
+    .feat-card h3 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: #fff;
+    }
+    .feat-card p {
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+    footer {
+      text-align: center;
+      font-size: 12.5px;
+      color: #78716c;
+      padding-top: 18px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    footer a { color: #a8a29e; text-decoration: none; }
+    footer a:hover { color: #fff; }
+    @media (max-width: 760px) {
+      .features { grid-template-columns: 1fr; }
+      nav { margin-bottom: 28px; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="glow glow-1"></div>
+  <div class="glow glow-2"></div>
+
+  <div class="wrap">
+    <nav>
+      <a class="brand" href="#">
+        <img src="extension/icons/icon128.png" alt="CCbuddy">
+        <span>CCbuddy · 赛博老铁</span>
+      </a>
+      <div class="nav-links">
+        <a class="nav-link" id="nav-store" href="https://chromewebstore.google.com/detail/%E4%BB%80%E4%B9%88%E5%80%BC%E5%BE%97%E7%9C%8B/nplhjjnmbdjcagjafbclppedfigbcoie?authuser=0&hl=zh-CN" target="_blank" rel="noopener">Chrome 商店</a>
+        <a class="nav-link" id="nav-privacy" href="privacy.html">隐私政策</a>
+        <a class="nav-link" href="https://github.com/laochenjames/CCbuddy" target="_blank" rel="noopener">GitHub</a>
+        <button id="lang-toggle" class="nav-link" type="button" style="cursor:pointer;background:rgba(255,255,255,0.06);border-color:var(--border);color:var(--text);">EN</button>
+      </div>
+    </nav>
+
+    <section class="hero">
+      <div class="badge">Chrome &amp; Edge MV3 · 纯本地零监控 · 开源免费</div>
+      <h1>本地灵感收录 · AI 多视角拆解 · 赛博老铁陪伴</h1>
+      <p class="subtitle">
+        在 X 和知乎一键收录高价值干货，按赚钱 / 交易 / AI / 互动 / 引用多视角拆解并联网深挖；更有跨页面同步的换装老铁悬浮球、番茄钟与 Lo-Fi 白噪音陪你专注创作。
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://chromewebstore.google.com/detail/%E4%BB%80%E4%B9%88%E5%80%BC%E5%BE%97%E7%9C%8B/nplhjjnmbdjcagjafbclppedfigbcoie?authuser=0&hl=zh-CN" target="_blank" rel="noopener">
+          🧩 Chrome 应用商店安装
+        </a>
+        <a class="btn btn-secondary" href="https://github.com/laochenjames/CCbuddy" target="_blank" rel="noopener">
+          ⭐ GitHub 开源仓库
+        </a>
+      </div>
+    </section>
+
+    <section class="video-shell" aria-label="CCbuddy 功能演示视频">
+      <div class="video-inner">
+        <video id="promo-video" src="promo/ccbuddy_promo_final.mp4" autoplay muted loop playsinline controls preload="metadata"></video>
+        <button id="sound-toggle" class="sound-btn" type="button">🔊 开启声音</button>
+      </div>
+    </section>
+
+    <section class="features">
+      <div class="feat-card">
+        <div class="feat-ico">📚</div>
+        <h3>X &amp; 知乎灵感收录 · 6 视角 AI 拆解</h3>
+        <p>内置 💰赚钱 / 📈交易 / 🤖AI / 💬互动 / 🔥引用 / ✏️自定义视角，支持快速拆解、联网深挖核实与作者档案沉淀。</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-ico">🐾</div>
+        <h3>赛博老铁悬浮球 · 沉浸专注陪伴</h3>
+        <p>四边吸边缩进 + Alt+P 老板键，内置番茄钟、Lo-Fi 音乐、白噪音、每日轮流解锁时装与高清老铁工位卡。</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-ico">🔒</div>
+        <h3>100% 纯本地运行 · 零网页行为监控</h3>
+        <p>直连 Grok / Gemini / DeepSeek 或自定义接口，所有收录内容与 API Key 仅保存在浏览器本地，开源可审计。</p>
+      </div>
+    </section>
+
+    <footer>
+      CCbuddy · 赛博老铁 ·
+      <a href="privacy.html" id="footer-privacy">隐私政策</a> ·
+      <a href="https://github.com/laochenjames/CCbuddy" target="_blank" rel="noopener">GitHub</a> ·
+      <a href="https://chromewebstore.google.com/detail/%E4%BB%80%E4%B9%88%E5%80%BC%E5%BE%97%E7%9C%8B/nplhjjnmbdjcagjafbclppedfigbcoie?authuser=0&hl=zh-CN" target="_blank" rel="noopener">Chrome Web Store</a>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var video = document.getElementById("promo-video");
+      var btn = document.getElementById("sound-toggle");
+      var langBtn = document.getElementById("lang-toggle");
+      var COPY = {
+        zh: {
+          title: "CCbuddy · 赛博老铁 — 本地灵感收录、AI 多视角分析与沉浸桌面陪伴",
+          brand: "CCbuddy · 赛博老铁",
+          navStore: "Chrome 商店",
+          navPrivacy: "隐私政策",
+          badge: "Chrome & Edge MV3 · 纯本地零监控 · 开源免费",
+          h1: "本地灵感收录 · AI 多视角拆解 · 赛博老铁陪伴",
+          sub: "在 X 和知乎一键收录高价值干货，按赚钱 / 交易 / AI / 互动 / 引用多视角拆解并联网深挖；更有跨页面同步的换装老铁悬浮球、番茄钟与 Lo-Fi 白噪音陪你专注创作。",
+          ctaStore: "🧩 Chrome 应用商店安装",
+          ctaGh: "⭐ GitHub 开源仓库",
+          soundOn: "🔊 开启声音",
+          soundOff: "🔇 静音",
+          f1t: "X & 知乎灵感收录 · 6 视角 AI 拆解",
+          f1d: "内置 💰赚钱 / 📈交易 / 🤖AI / 💬互动 / 🔥引用 / ✏️自定义视角，支持快速拆解、联网深挖核实与作者档案沉淀。",
+          f2t: "赛博老铁悬浮球 · 沉浸专注陪伴",
+          f2d: "四边吸边缩进 + Alt+P 老板键，内置番茄钟、Lo-Fi 音乐、白噪音、每日轮流解锁时装与高清老铁工位卡。",
+          f3t: "100% 纯本地运行 · 零网页行为监控",
+          f3d: "直连 Grok / Gemini / DeepSeek 或自定义接口，所有收录内容与 API Key 仅保存在浏览器本地，开源可审计。",
+          toggle: "EN"
+        },
+        en: {
+          title: "CCbuddy — Local Inspiration Clipper, AI Lens & Desk Companion",
+          brand: "CCbuddy",
+          navStore: "Chrome Store",
+          navPrivacy: "Privacy",
+          badge: "Chrome & Edge MV3 · 100% Local BYOK · Open Source",
+          h1: "Inspiration Clipper, AI Lens & Cyber Desk Companion",
+          sub: "Clip high-signal posts from X and Zhihu with 6 AI analysis lenses and web-verified deep dives, paired with a customizable desk companion, Pomodoro timer, and Lo-Fi audio.",
+          ctaStore: "🧩 Install from Chrome Web Store",
+          ctaGh: "⭐ View on GitHub",
+          soundOn: "🔊 Unmute",
+          soundOff: "🔇 Mute",
+          f1t: "X & Zhihu Clipper · 6 AI Lenses",
+          f1d: "Analyze posts through 💰Money / 📈Trading / 🤖AI / 💬Reply / 🔥Quote / ✏️Custom lenses with web deep dives and author notes.",
+          f2t: "Cyber Desk Companion & Focus Studio",
+          f2d: "Edge-docking companion orb with Alt+P boss key, Pomodoro timer, Lo-Fi tracks, ambient sounds, daily outfits, and shareable cards.",
+          f3t: "100% Local · Zero Tracking",
+          f3d: "Direct BYOK connection to Grok, Gemini, DeepSeek, or custom endpoints. Your library and API keys never leave your browser.",
+          toggle: "中文"
+        }
+      };
+      var lang = (navigator.language || "zh").toLowerCase().startsWith("zh") ? "zh" : "en";
+      function applyLang(l) {
+        lang = l;
+        var c = COPY[l];
+        document.documentElement.lang = l === "en" ? "en" : "zh-CN";
+        document.title = c.title;
+        document.querySelector(".brand span").textContent = c.brand;
+        document.getElementById("nav-store").textContent = c.navStore;
+        document.getElementById("nav-privacy").textContent = c.navPrivacy;
+        document.getElementById("footer-privacy").textContent = c.navPrivacy;
+        document.querySelector(".badge").textContent = c.badge;
+        document.querySelector(".hero h1").textContent = c.h1;
+        document.querySelector(".subtitle").textContent = c.sub;
+        document.querySelector(".btn-primary").textContent = c.ctaStore;
+        document.querySelector(".btn-secondary").textContent = c.ctaGh;
+        var cards = document.querySelectorAll(".feat-card");
+        if (cards[0]) { cards[0].querySelector("h3").textContent = c.f1t; cards[0].querySelector("p").textContent = c.f1d; }
+        if (cards[1]) { cards[1].querySelector("h3").textContent = c.f2t; cards[1].querySelector("p").textContent = c.f2d; }
+        if (cards[2]) { cards[2].querySelector("h3").textContent = c.f3t; cards[2].querySelector("p").textContent = c.f3d; }
+        if (btn && video) btn.textContent = video.muted ? c.soundOn : c.soundOff;
+        if (langBtn) langBtn.textContent = c.toggle;
+      }
+      applyLang(lang);
+      if (langBtn) langBtn.addEventListener("click", function () { applyLang(lang === "zh" ? "en" : "zh"); });
+      if (video && btn) {
+        btn.addEventListener("click", function () {
+          video.muted = !video.muted;
+          if (!video.muted) {
+            video.currentTime = 0;
+            video.play().catch(function () {});
+          }
+          btn.textContent = video.muted ? COPY[lang].soundOn : COPY[lang].soundOff;
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
