@@ -14,30 +14,27 @@
     { id: "ai", label: "AI 定制" },
   ];
 
+  const AUDIO_CDN = "https://ccbuddy.mycici.top/audio";
+
   const LOFI_TRACKS = [
-    { id: "midnight_tea", title: "深夜茶香", sub: "暖韵电钢", file: "audio/lofi/midnight_tea.mp3", colors: ["#1e293b", "#334155", "#f59e0b"] },
-    { id: "rainy_window", title: "雨落窗台", sub: "钢琴大提", file: "audio/lofi/rainy_window.mp3", colors: ["#1e3a5f", "#2b5278", "#7dd3fc"] },
-    { id: "sunday_coffee", title: "周日手冲", sub: "爵士吉他", file: "audio/lofi/sunday_coffee.mp3", colors: ["#451a03", "#78350f", "#fbbf24"] },
-    { id: "tokyo_dusk", title: "黄昏电车", sub: "黄昏长笛", file: "audio/lofi/tokyo_dusk.mp3", colors: ["#4c1d4b", "#7e2256", "#fb7185"] },
-    { id: "paper_notes", title: "纸页微风", sub: "指弹吉他", file: "audio/lofi/paper_notes.mp3", colors: ["#3f3f36", "#57534e", "#e7e5e4"] },
-    { id: "sakura_breeze", title: "樱吹雪", sub: "古风竖琴", file: "audio/lofi/sakura_breeze.mp3", colors: ["#50203a", "#832b54", "#fbcfe8"] },
-    { id: "study_lamp", title: "台灯微光", sub: "深夜爵士", file: "audio/lofi/study_lamp.mp3", colors: ["#27272a", "#3f3f46", "#fde047"] },
-    { id: "cloud_drift", title: "云端漫步", sub: "治愈钢琴", file: "audio/lofi/cloud_drift.mp3", colors: ["#1e3a4c", "#2c5364", "#a5f3fc"] },
-    { id: "autumn_walk", title: "秋日散步", sub: "秋日律动", file: "audio/lofi/autumn_walk.mp3", colors: ["#4a2511", "#7c3f1c", "#fdba74"] },
-    { id: "starry_desk", title: "星空工位", sub: "竖琴摇篮", file: "audio/lofi/starry_desk.mp3", colors: ["#172554", "#1e3a8a", "#c4b5fd"] },
+    { id: "coffee_shop", title: "咖啡馆爵士", sub: "爵士咖啡", file: `${AUDIO_CDN}/lofi/coffee_shop.mp3`, colors: ["#451a03", "#78350f", "#fbbf24"] },
+    { id: "jazz_bistro", title: "午后小酒馆", sub: "爵士旋律", file: `${AUDIO_CDN}/lofi/jazz_bistro.mp3`, colors: ["#4c1d4b", "#7e2256", "#fb7185"] },
+    { id: "chill_breeze", title: "慵懒微风", sub: "Chill 节拍", file: `${AUDIO_CDN}/lofi/chill_breeze.mp3`, colors: ["#1e3a5f", "#2b5278", "#7dd3fc"] },
+    { id: "midnight_groove", title: "深夜律动", sub: "轻快律动", file: `${AUDIO_CDN}/lofi/midnight_groove.mp3`, colors: ["#1e293b", "#334155", "#f59e0b"] },
+    { id: "velvet_chill", title: "丝绒慢调", sub: "舒缓放松", file: `${AUDIO_CDN}/lofi/velvet_chill.mp3`, colors: ["#3f3f36", "#57534e", "#e7e5e4"] },
+    { id: "velvet_jazz", title: "霓虹爵士", sub: "夜色爵士", file: `${AUDIO_CDN}/lofi/velvet_jazz.mp3`, colors: ["#50203a", "#832b54", "#fbcfe8"] },
+    { id: "cloud_lofi", title: "云端放空", sub: "轻盈治愈", file: `${AUDIO_CDN}/lofi/cloud_lofi.mp3`, colors: ["#1e3a4c", "#2c5364", "#a5f3fc"] },
+    { id: "sunset_chill", title: "日落余晖", sub: "晚风慢拍", file: `${AUDIO_CDN}/lofi/sunset_chill.mp3`, colors: ["#4a2511", "#7c3f1c", "#fdba74"] },
+    { id: "deep_focus", title: "沉浸专注", sub: "专注伴写", file: `${AUDIO_CDN}/lofi/deep_focus.mp3`, colors: ["#27272a", "#3f3f46", "#fde047"] },
+    { id: "night_jazz", title: "深夜蓝调", sub: "蓝调爵士", file: `${AUDIO_CDN}/lofi/night_jazz.mp3`, colors: ["#172554", "#1e3a8a", "#c4b5fd"] },
   ];
 
   const AMBIENT_SOUNDS = [
-    { id: "rain", title: "窗外细雨", sub: "雨滴敲窗", colors: ["#1e3a5f", "#335c81", "#93c5fd"] },
-    { id: "warm", title: "柔和暖风", sub: "暖风轻拂", colors: ["#5c3a21", "#8a5a36", "#fcd34d"] },
-    { id: "cafe", title: "咖啡馆", sub: "低语杯声", colors: ["#3e2723", "#5d4037", "#d7ccc8"] },
-    { id: "ocean", title: "海浪潮汐", sub: "海浪拍岸", colors: ["#0c4a6e", "#0369a1", "#7dd3fc"] },
+    { id: "rain", title: "窗外细雨", sub: "轻柔雨声", file: `${AUDIO_CDN}/ambient/rain.mp3`, colors: ["#1e3a5f", "#335c81", "#93c5fd"] },
+    { id: "forest", title: "森林风雨", sub: "林风细雨", file: `${AUDIO_CDN}/ambient/forest.mp3`, colors: ["#14532d", "#166534", "#86efac"] },
+    { id: "ocean", title: "海浪潮汐", sub: "缓浪拍岸", file: `${AUDIO_CDN}/ambient/ocean.mp3`, colors: ["#0c4a6e", "#0369a1", "#7dd3fc"] },
+    { id: "cafe", title: "咖啡馆", sub: "低语氛围", file: `${AUDIO_CDN}/ambient/cafe.mp3`, colors: ["#3e2723", "#5d4037", "#d7ccc8"] },
     { id: "campfire", title: "壁炉篝火", sub: "木柴噼啪", colors: ["#7c2d12", "#b45309", "#fdba74"] },
-    { id: "forest", title: "清晨森林", sub: "林风鸟鸣", colors: ["#14532d", "#166534", "#86efac"] },
-    { id: "crickets", title: "夏夜虫鸣", sub: "夏夜蟋蟀", colors: ["#1e1b4b", "#312e81", "#a5b4fc"] },
-    { id: "library", title: "安静书房", sub: "钟摆翻页", colors: ["#44403c", "#57534e", "#e7e5e4"] },
-    { id: "train", title: "夜行铁轨", sub: "铁轨节奏", colors: ["#1f2937", "#374151", "#9ca3af"] },
-    { id: "keyboard", title: "轻柔键盘", sub: "机械打字", colors: ["#27272a", "#3f3f46", "#d4d4d8"] },
   ];
 
   function toggleSingleTrack(currentId, clickedId) {
@@ -684,6 +681,28 @@
       if (!sound) {
         currentAmbientId = null;
         return null;
+      }
+      if (sound.file && typeof Audio === "function") {
+        const audio = new Audio(resolveUrl(sound.file));
+        audio.loop = true;
+        audio.volume = Math.max(0, Math.min(1, ambientVolume / 100));
+        let stopped = false;
+        const handle = {
+          setVol: (v) => { audio.volume = Math.max(0, Math.min(1, clampVolume(v, ambientVolume) / 100)); },
+          stop: () => {
+            stopped = true;
+            try { audio.pause(); audio.currentTime = 0; } catch (_) {}
+          },
+        };
+        activeAmbientHandle = handle;
+        const p = audio.play();
+        if (p && typeof p.catch === "function") {
+          p.catch(() => {
+            if (stopped || currentAmbientId !== nextId) return;
+            activeAmbientHandle = startAmbientSynth(nextId, ambientVolume);
+          });
+        }
+        return currentAmbientId;
       }
       activeAmbientHandle = startAmbientSynth(nextId, ambientVolume);
       return currentAmbientId;
